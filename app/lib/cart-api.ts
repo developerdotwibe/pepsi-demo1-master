@@ -1,12 +1,25 @@
-
 const CART_API = "/api/cart";
 const CART_TOKEN_KEY = "woocommerce_cart_token";
+
+class WooCommerceApiError extends Error {
+  status: number;
+  code?: string;
+  data: any;
+
+  constructor(message: string, status: number, data: any) {
+    super(message);
+    this.name = "WooCommerceApiError";
+    this.status = status;
+    this.code = data?.code;
+    this.data = data;
+  }
+}
 
 async function fetchCartWithToken(
   endpoint: string,
   method: string,
   token?: string,
-  body?: Record<string, unknown>
+  body?: object
 ) {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -16,6 +29,8 @@ async function fetchCartWithToken(
     headers["Cart-Token"] = token;
   }
 
+  console.log(`[${endpoint}] Request Cart-Token:`, token);
+
   const response = await fetch(`${CART_API}/${endpoint}`, {
     method,
     headers,
@@ -23,16 +38,35 @@ async function fetchCartWithToken(
     cache: "no-store",
   });
 
+  console.log(`[${endpoint}] Response Cart-Token:`,
+  response.headers.get("Cart-Token")
+);
+
   const text = await response.text();
-  const data = text ? JSON.parse(text) : {};
+
+  let data: any = {};
+
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = { message: text };
+    }
+  }
+
+  const updatedToken = response.headers.get("Cart-Token") || token || null;
 
   if (!response.ok) {
-    throw new Error(data.message || "Unable to process cart request.");
+    throw new WooCommerceApiError(
+      data.message || "Unable to process cart request.",
+      response.status,
+      data
+    );
   }
 
   return {
     data,
-    token: response.headers.get("Cart-Token") || token || null,
+    token: updatedToken,
   };
 }
 
@@ -121,7 +155,7 @@ export async function mergeGuestCart(
 export async function cartRequest(
   endpoint = "cart",
   method = "GET",
-  body?: Record<string, unknown>
+  body?: object
 ) {
   const token = await ensureCartToken();
 
@@ -137,4 +171,64 @@ export async function cartRequest(
   }
 
   return result.data;
+}
+
+export interface WooCommerceCheckoutRequest {
+  billing_address: {
+    first_name: string;
+    last_name: string;
+    company?: string;
+    address_1: string;
+    address_2?: string;
+    city: string;
+    state: string;
+    postcode: string;
+    country: string;
+    email: string;
+    phone: string;
+  };
+
+  shipping_address: {
+    first_name: string;
+    last_name: string;
+    company?: string;
+    address_1: string;
+    address_2?: string;
+    city: string;
+    state: string;
+    postcode: string;
+    country: string;
+    phone?: string;
+  };
+
+  customer_note?: string;
+  payment_method: string;
+  payment_data: Array<{
+    key: string;
+    value: string;
+  }>;
+  expected_total?: string;
+}
+
+export interface WooCommerceCheckoutUpdateRequest {
+  payment_method?: string;
+  order_notes?: string;
+  additional_fields?: Record<string, string | boolean | number>;
+}
+
+// Update checkout details before placing the order.
+export async function updateCheckout(
+  checkoutData: WooCommerceCheckoutUpdateRequest
+) {
+  return cartRequest(
+    "checkout?__experimental_calc_totals=true",
+    "PUT",
+    checkoutData
+  );
+}
+
+export async function processCheckout(
+  checkoutData: WooCommerceCheckoutRequest
+) {
+  return cartRequest("checkout", "POST", checkoutData);
 }

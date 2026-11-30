@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { cartRequest } from "@/app/lib/cart-api";
+import { cartRequest, updateCheckout, processCheckout } from "@/app/lib/cart-api";
 
 interface CartItem {
   key: string;
@@ -93,7 +93,6 @@ interface WooCheckoutResponse {
     email: string;
   };
   shipping_address: Address;
-  __experimentalCart: CartData;
 }
 
 const WORDPRESS_API = process.env.NEXT_PUBLIC_WORDPRESS_API_URL || "https://pepsihomedelivery.com/wp-json/custom/v1";
@@ -380,7 +379,9 @@ export default function CheckoutContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [formError, setFormError] = useState("");
-  const [validated, setValidated] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [placingOrder, setPlacingOrder] = useState(false);
+  const [orderSuccess, setOrderSuccess] = useState<{ orderId: number; status: string; orderKey: string } | null>(null);
   const dateBounds = useMemo(() => getDateBounds(new Date()), []);
   const [checkoutFields, setCheckoutFields] = useState<CheckoutFields | null>(null);
 
@@ -446,16 +447,22 @@ export default function CheckoutContent() {
           }
         }
 
-        const wooCheckoutResponse = await cartRequest("checkout");
+        const cartResponse = await cartRequest("cart");
 
-        if (!wooCheckoutResponse.__experimentalCart?.items?.length) {
+        console.log("Cart response:", cartResponse);
+
+        if (!cartResponse?.items?.length) {
           router.replace("/cart");
           return;
         }
 
-        const checkoutData = wooCheckoutResponse as WooCheckoutResponse;
+        const wooCheckoutResponse = await cartRequest("checkout");
 
-        setCart(checkoutData.__experimentalCart);
+        console.log("WooCommerce checkout response:", wooCheckoutResponse);
+
+        setCart(cartResponse as CartData);
+
+        const checkoutData = wooCheckoutResponse as WooCheckoutResponse;
 
         setBillingAddress((previous) => ({
           ...previous,
@@ -575,7 +582,6 @@ export default function CheckoutContent() {
     setDeliveryOption(option);
     localStorage.setItem("delivery_or_pickup", option);
     setFormError("");
-    setValidated(false);
   };
 
   const validateAddress = (address: Address) => {
@@ -590,63 +596,47 @@ export default function CheckoutContent() {
     );
   };
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
+    if (placingOrder) return;
+
     setFormError("");
-    setValidated(false);
+    setOrderSuccess(null);
+
+    if (!termsAccepted) {
+      setFormError("Please agree to the terms and conditions before placing your order.");
+      return;
+    }
 
     if (deliveryOption === "delivery") {
       if (cart && cart.items_count < 3) {
-        setFormError(
-          "Free home delivery requires a minimum purchase of 3 items."
-        );
+        setFormError("Free home delivery requires a minimum purchase of 3 items.");
         return;
       }
 
       if (!validateAddress(deliveryAddress)) {
-        setFormError(
-          "Please complete all required delivery address fields."
-        );
+        setFormError("Please complete all required delivery address fields.");
         return;
       }
 
-      if (!deliveryDay) {
-        setFormError("Please select your delivery date.");
-        return;
-      }
-
-      if (!isDateSelectable(
+      if (!deliveryDay || !isDateSelectable(
         parseLocalDate(deliveryDay),
         dateBounds.minDate,
         dateBounds.maxDate,
         holidays
       )) {
-        setFormError("The selected delivery date is unavailable. Please choose an available date.");
+        setFormError("Please select an available delivery date.");
         return;
       }
-
-      localStorage.setItem("delivery_day", deliveryDay);
-      localStorage.setItem("delivery_note", deliveryNote);
-      localStorage.setItem(
-        "checkout_delivery_address",
-        JSON.stringify(deliveryAddress)
-      );
     } else {
-      if (!pickupDay) {
-        setFormError("Please select your pickup date.");
-        return;
-      }
-
-      if (!isDateSelectable(
+      if (!pickupDay || !isDateSelectable(
         parseLocalDate(pickupDay),
         dateBounds.minDate,
         dateBounds.maxDate,
         holidays
       )) {
-        setFormError("The selected pickup date is unavailable. Please choose an available date.");
+        setFormError("Please select an available pickup date.");
         return;
       }
-
-      localStorage.setItem("deliverypickup_day", pickupDay);
     }
 
     if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -655,19 +645,84 @@ export default function CheckoutContent() {
     }
 
     if (!validateAddress(billingAddress)) {
-      setFormError(
-        "Please complete all required billing address fields."
-      );
+      setFormError("Please complete all required billing address fields.");
       return;
     }
 
-    localStorage.setItem("checkout_email", email);
-    localStorage.setItem(
-      "checkout_billing_address",
-      JSON.stringify(billingAddress)
-    );
+    const selectedDate = deliveryOption === "delivery" ? deliveryDay : pickupDay;
+    const fulfilmentNote = [
+      `Fulfilment: ${deliveryOption === "delivery" ? "Free Home Delivery" : "Warehouse Pickup"}`,
+      `Requested date: ${selectedDate}`,
+      deliveryOption === "delivery" && deliveryNote.trim()
+        ? `Delivery instructions: ${deliveryNote.trim()}`
+        : "",
+    ].filter(Boolean).join("\n");
 
-    setValidated(true);
+    const checkoutPayload = {
+      billing_address: {
+        first_name: billingAddress.first_name,
+        last_name: billingAddress.last_name,
+        company: "",
+        address_1: billingAddress.address_1,
+        address_2: billingAddress.address_2 || "",
+        city: billingAddress.city,
+        state: billingAddress.state,
+        postcode: billingAddress.postcode,
+        country: "US",
+        email: email.trim(),
+        phone: billingAddress.phone,
+      },
+      shipping_address: {
+        first_name: deliveryOption === "delivery" ? deliveryAddress.first_name : billingAddress.first_name,
+        last_name: deliveryOption === "delivery" ? deliveryAddress.last_name : billingAddress.last_name,
+        company: "",
+        address_1: deliveryOption === "delivery" ? deliveryAddress.address_1 : billingAddress.address_1,
+        address_2: deliveryOption === "delivery" ? deliveryAddress.address_2 || "" : billingAddress.address_2 || "",
+        city: deliveryOption === "delivery" ? deliveryAddress.city : billingAddress.city,
+        state: deliveryOption === "delivery" ? deliveryAddress.state : billingAddress.state,
+        postcode: deliveryOption === "delivery" ? deliveryAddress.postcode : billingAddress.postcode,
+        country: "US",
+        phone: deliveryOption === "delivery" ? deliveryAddress.phone : billingAddress.phone,
+      },
+      customer_note: fulfilmentNote,
+      payment_method: "cod",
+      payment_data: [],
+      expected_total: cart?.totals.total_price,
+    };
+
+    try {
+      setPlacingOrder(true);
+      await updateCheckout({payment_method: "cod", order_notes: fulfilmentNote});
+      const result = await processCheckout(checkoutPayload) as {
+        order_id?: number;
+        status?: string;
+        order_key?: string;
+        payment_result?: {
+          payment_status?: string;
+          redirect_url?: string;
+        };
+      };
+
+      if (!result?.order_id) {
+        throw new Error("WooCommerce did not return a valid order confirmation.");
+      }
+
+      setOrderSuccess({
+        orderId: result.order_id,
+        status: result.status || "pending",
+        orderKey: result.order_key || "",
+      });
+
+      // Keep checkout details available for reference, but remove the selected cart data.
+      localStorage.removeItem("delivery_day");
+      localStorage.removeItem("deliverypickup_day");
+      localStorage.removeItem("delivery_note");
+      localStorage.removeItem("delivery_or_pickup");
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Unable to place your order. Please try again.");
+    } finally {
+      setPlacingOrder(false);
+    }
   };
 
   if (loading) {
@@ -1121,7 +1176,12 @@ export default function CheckoutContent() {
             </p>
 
             <label className="checkout-checkbox checkout-terms">
-              <input type="checkbox" id="checkout-terms" />
+              <input
+                type="checkbox"
+                id="checkout-terms"
+                checked={termsAccepted}
+                onChange={(e) => setTermsAccepted(e.target.checked)}
+              />
               <span>
                 I have read and agree to the website{" "}
                 <Link href="/terms-and-conditions">
@@ -1135,16 +1195,18 @@ export default function CheckoutContent() {
               type="button"
               className="checkout-place-order"
               onClick={handleContinue}
+              disabled={placingOrder}
             >
-              Validate Checkout Details
+              {placingOrder ? "Placing Order..." : "Place Order"}
             </button>
 
-            {validated && (
-              <p className="checkout-success">
-                Your checkout details have been validated and saved
-                in this browser. Payment and order placement still
-                need to be connected to WooCommerce.
-              </p>
+            {orderSuccess && (
+              <div className="checkout-success" role="status">
+                <h3>Order placed successfully!</h3>
+                <p>Order number: <strong>#{orderSuccess.orderId}</strong></p>
+                <p>Order status: {orderSuccess.status}</p>
+                <p>Payment method: Cash on Delivery</p>
+              </div>
             )}
           </div>
         </aside>

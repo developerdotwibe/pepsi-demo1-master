@@ -110,3 +110,10 @@ export async function DELETE(
 ) {
   return handleCartRequest(request, context);
 }
+
+export async function PUT(
+  request: NextRequest,
+  context: { params: Promise<{ path?: string[] }> }
+) {
+  return handleCartRequest(request, context);
+}
