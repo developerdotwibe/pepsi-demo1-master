@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -20,6 +19,7 @@ interface CartItem {
   }[];
   totals: {
     line_total: string;
+    line_subtotal: string;
   };
 }
 
@@ -33,15 +33,26 @@ interface CartTotals {
   currency_suffix: string;
 }
 
+interface CartCoupon {
+  code: string;
+  discount_type: string;
+  totals: {
+    total_discount: string;
+    total_discount_tax: string;
+  };
+}
+
 interface CartData {
   items: CartItem[];
   items_count: number;
   totals: CartTotals;
+  coupons?: CartCoupon[];
 }
 
 interface Address {
   first_name: string;
   last_name: string;
+  country: string;
   address_1: string;
   address_2: string;
   city: string;
@@ -62,17 +73,38 @@ interface CheckoutPageData {
   "wck-meta"?: CheckoutMeta;
 }
 
-const WORDPRESS_API =
-  process.env.NEXT_PUBLIC_WORDPRESS_API_URL ||
-  "https://pepsihomedelivery.com/wp-json/custom/v1";
+interface CheckoutField {
+  label: string;
+  required: boolean;
+  type: string;
+  placeholder?: string;
+  options?: Record<string, string>;
+  country?: string;
+}
+
+interface CheckoutFields {
+  billing: Record<string, CheckoutField>;
+  shipping: Record<string, CheckoutField>;
+}
+
+interface WooCheckoutResponse {
+  billing_address: Address & {
+    email: string;
+  };
+  shipping_address: Address;
+  __experimentalCart: CartData;
+}
+
+const WORDPRESS_API = process.env.NEXT_PUBLIC_WORDPRESS_API_URL || "https://pepsihomedelivery.com/wp-json/custom/v1";
 
 const emptyAddress: Address = {
   first_name: "",
   last_name: "",
+  country: "US",
   address_1: "",
   address_2: "",
   city: "",
-  state: "Illinois",
+  state: "IL",
   postcode: "",
   phone: "",
 };
@@ -138,40 +170,49 @@ const getToday = () => {
   return `${year}-${month}-${day}`;
 };
 
+function CheckoutFieldInput({ field, value, onChange, }: { field: CheckoutField; value: string; onChange: (value: string) => void; }) { if (field.type === "select" || field.type === "country") { return (
+<select value={value} onChange={(e)=> onChange(e.target.value)} required={field.required} >
+    <option value="">
+        {field.options?.[""] || `Select ${field.label}`}
+    </option>
+
+    {Object.entries(field.options || {}) .filter(([key]) => key !== "") .map(([key, label]) => (
+    <option key={key} value={key}>
+        {label}
+    </option>
+    ))}
+</select>
+); } return (
+<input type={ field.type==="email" || field.type==="tel" ? field.type : "text" } placeholder={field.placeholder || ""} value={value} onChange={(e)=> onChange(e.target.value)} required={field.required} /> ); }
+
 export default function CheckoutContent() {
   const router = useRouter();
-
   const [cart, setCart] = useState<CartData | null>(null);
-  const [deliveryOption, setDeliveryOption] = useState<
-    "delivery" | "pickup"
-  >("delivery");
-
-  const [deliveryAddress, setDeliveryAddress] =
-    useState<Address>(emptyAddress);
-
-  const [billingAddress, setBillingAddress] =
-    useState<Address>(emptyAddress);
-
+  const [deliveryOption, setDeliveryOption] = useState<"delivery" | "pickup" >("delivery");
+  const [deliveryAddress, setDeliveryAddress] = useState<Address>(emptyAddress);
+  const [billingAddress, setBillingAddress] = useState<Address>(emptyAddress);
   const [email, setEmail] = useState("");
   const [sameAsDelivery, setSameAsDelivery] = useState(false);
-
   const [deliveryDay, setDeliveryDay] = useState("");
   const [pickupDay, setPickupDay] = useState("");
   const [deliveryNote, setDeliveryNote] = useState("");
-
   const [holidays, setHolidays] = useState<string[]>([]);
   const [pickupMessage, setPickupMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [formError, setFormError] = useState("");
   const [validated, setValidated] = useState(false);
-
   const today = useMemo(() => getToday(), []);
+  const [checkoutFields, setCheckoutFields] = useState<CheckoutFields | null>(null);
 
   useEffect(() => {
     const loadCheckout = async () => {
       try {
         setLoading(true);
+        const fieldsResponse = await fetch(`${WORDPRESS_API}/checkout-fields`, { cache: "no-store" });
+        if (!fieldsResponse.ok) {throw new Error("Unable to load checkout fields.");}
+        const fieldsData: CheckoutFields = await fieldsResponse.json();
+        setCheckoutFields(fieldsData);
 
         const savedOption = localStorage.getItem(
           "delivery_or_pickup"
@@ -226,14 +267,28 @@ export default function CheckoutContent() {
           }
         }
 
-        const data = await cartRequest("cart");
+        const wooCheckoutResponse = await cartRequest("checkout");
 
-        if (!data.items || data.items.length === 0) {
+        if (!wooCheckoutResponse.__experimentalCart?.items?.length) {
           router.replace("/cart");
           return;
         }
 
-        setCart(data);
+        const checkoutData = wooCheckoutResponse as WooCheckoutResponse;
+
+        setCart(checkoutData.__experimentalCart);
+
+        setBillingAddress((previous) => ({
+          ...previous,
+          ...checkoutData.billing_address,
+        }));
+
+        setEmail(checkoutData.billing_address.email || "");
+
+        setDeliveryAddress((previous) => ({
+          ...previous,
+          ...checkoutData.shipping_address,
+        }));
 
         // Load checkout holiday dates.
         const checkoutResponse = await fetch(
@@ -287,11 +342,7 @@ export default function CheckoutContent() {
 
   const formatPrice = (value: string) => {
     if (!cart) return "";
-
-    const amount =
-      Number(value) /
-      Math.pow(10, cart.totals.currency_minor_unit);
-
+    const amount = Number(value) / Math.pow(10, cart.totals.currency_minor_unit);
     return `${cart.totals.currency_prefix}${amount.toFixed(
       cart.totals.currency_minor_unit
     )}${cart.totals.currency_suffix}`;
@@ -552,116 +603,47 @@ export default function CheckoutContent() {
                 <h3>Delivery Address</h3>
 
                 <div className="checkout-form-grid">
-                  <div className="checkout-field">
-                    <label>First name *</label>
-                    <input
-                      value={deliveryAddress.first_name}
-                      onChange={(e) =>
-                        handleDeliveryAddressChange(
-                          "first_name",
-                          e.target.value
-                        )
-                      }
-                      required
-                    />
-                  </div>
+                  <div className="checkout-form-grid">
+                    {checkoutFields &&
+                      Object.entries(checkoutFields.shipping).map(([key, field]) => {
+                        const addressKey = key.replace(
+                          "shipping_",
+                          ""
+                        ) as keyof Address;
 
-                  <div className="checkout-field">
-                    <label>Last name *</label>
-                    <input
-                      value={deliveryAddress.last_name}
-                      onChange={(e) =>
-                        handleDeliveryAddressChange(
-                          "last_name",
-                          e.target.value
-                        )
-                      }
-                      required
-                    />
-                  </div>
+                        const isStateField = addressKey === "state";
+                        const value = isStateField
+                          ? "IL"
+                          : deliveryAddress[addressKey] || "";
 
-                  <div className="checkout-field checkout-full">
-                    <label>Street address *</label>
-                    <input
-                      placeholder="House number and street name"
-                      value={deliveryAddress.address_1}
-                      onChange={(e) =>
-                        handleDeliveryAddressChange(
-                          "address_1",
-                          e.target.value
-                        )
-                      }
-                      required
-                    />
+                        return (
+                          <div
+                            className={`checkout-field ${
+                              addressKey === "address_1" ? "checkout-full" : ""
+                            }`}
+                            key={key}
+                          >
+                            <label>
+                              {field.label}
+                              {field.required && " *"}
+                            </label>
 
-                    <input
-                      placeholder="Apartment, suite, unit, etc. (optional)"
-                      value={deliveryAddress.address_2}
-                      onChange={(e) =>
-                        handleDeliveryAddressChange(
-                          "address_2",
-                          e.target.value
-                        )
-                      }
-                    />
-                  </div>
-
-                  <div className="checkout-field">
-                    <label>Town / City *</label>
-                    <input
-                      value={deliveryAddress.city}
-                      onChange={(e) =>
-                        handleDeliveryAddressChange(
-                          "city",
-                          e.target.value
-                        )
-                      }
-                      required
-                    />
-                  </div>
-
-                  <div className="checkout-field">
-                    <label>State *</label>
-                    <input
-                      value={deliveryAddress.state}
-                      onChange={(e) =>
-                        handleDeliveryAddressChange(
-                          "state",
-                          e.target.value
-                        )
-                      }
-                      required
-                    />
-                  </div>
-
-                  <div className="checkout-field">
-                    <label>ZIP *</label>
-                    <input
-                      value={deliveryAddress.postcode}
-                      onChange={(e) =>
-                        handleDeliveryAddressChange(
-                          "postcode",
-                          e.target.value
-                        )
-                      }
-                      required
-                    />
-                  </div>
-
-                  <div className="checkout-field">
-                    <label>Phone *</label>
-                    <input
-                      type="tel"
-                      placeholder="(XXX) XXX-XXXX"
-                      value={deliveryAddress.phone}
-                      onChange={(e) =>
-                        handleDeliveryAddressChange(
-                          "phone",
-                          e.target.value
-                        )
-                      }
-                      required
-                    />
+                            {isStateField ? (
+                              <select value="IL" disabled>
+                                <option value="IL">Illinois</option>
+                              </select>
+                            ) : (
+                              <CheckoutFieldInput
+                                field={field}
+                                value={value}
+                                onChange={(newValue) =>
+                                  handleDeliveryAddressChange(addressKey, newValue)
+                                }
+                              />
+                            )}
+                          </div>
+                        );
+                    })}
                   </div>
 
                   <div className="checkout-field">
@@ -787,108 +769,70 @@ export default function CheckoutContent() {
             </label>
 
             <div className="checkout-form-grid">
-              <div className="checkout-field checkout-full">
-                <label>Email address *</label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </div>
+              {checkoutFields && (
+                <>
+                  {/* Billing Email */}
+                  {Object.entries(checkoutFields.billing)
+                    .filter(([key]) => key === "billing_email")
+                    .map(([key, field]) => (
+                      <div className="checkout-field checkout-full" key={key}>
+                        <label>
+                          {field.label}
+                          {field.required && " *"}
+                        </label>
 
-              <div className="checkout-field">
-                <label>First name *</label>
-                <input
-                  value={billingAddress.first_name}
-                  onChange={(e) =>
-                    updateBillingAddress("first_name", e.target.value)
-                  }
-                  required
-                />
-              </div>
+                        <CheckoutFieldInput
+                          field={field}
+                          value={email}
+                          onChange={setEmail}
+                        />
+                      </div>
+                    ))}
 
-              <div className="checkout-field">
-                <label>Last name *</label>
-                <input
-                  value={billingAddress.last_name}
-                  onChange={(e) =>
-                    updateBillingAddress("last_name", e.target.value)
-                  }
-                  required
-                />
-              </div>
+                  {/* Remaining Billing Fields */}
+                  {Object.entries(checkoutFields.billing)
+                    .filter(([key]) => key !== "billing_email")
+                    .map(([key, field]) => {
+                      const addressKey = key.replace(
+                        "billing_",
+                        ""
+                      ) as keyof Address;
 
-              <div className="checkout-field checkout-full">
-                <label>Country / Region *</label>
-                <input value="United States (US)" disabled />
-              </div>
+                      const value = billingAddress[addressKey] || "";
 
-              <div className="checkout-field checkout-full">
-                <label>Street address *</label>
-                <input
-                  placeholder="House number and street name"
-                  value={billingAddress.address_1}
-                  onChange={(e) =>
-                    updateBillingAddress("address_1", e.target.value)
-                  }
-                  required
-                />
+                      return (
+                        <div
+                          className={`checkout-field ${
+                            addressKey === "address_1" ||
+                            addressKey === "country"
+                              ? "checkout-full"
+                              : ""
+                          }`}
+                          key={key}
+                        >
+                          <label>
+                            {field.label}
+                            {field.required && " *"}
+                          </label>
 
-                <input
-                  placeholder="Apartment, suite, unit, etc. (optional)"
-                  value={billingAddress.address_2}
-                  onChange={(e) =>
-                    updateBillingAddress("address_2", e.target.value)
-                  }
-                />
-              </div>
-
-              <div className="checkout-field checkout-full">
-                <label>Town / City *</label>
-                <input
-                  value={billingAddress.city}
-                  onChange={(e) =>
-                    updateBillingAddress("city", e.target.value)
-                  }
-                  required
-                />
-              </div>
-
-              <div className="checkout-field">
-                <label>State *</label>
-                <input
-                  value={billingAddress.state}
-                  onChange={(e) =>
-                    updateBillingAddress("state", e.target.value)
-                  }
-                  required
-                />
-              </div>
-
-              <div className="checkout-field">
-                <label>ZIP Code *</label>
-                <input
-                  value={billingAddress.postcode}
-                  onChange={(e) =>
-                    updateBillingAddress("postcode", e.target.value)
-                  }
-                  required
-                />
-              </div>
-
-              <div className="checkout-field checkout-full">
-                <label>Phone *</label>
-                <input
-                  type="tel"
-                  placeholder="(XXX) XXX-XXXX"
-                  value={billingAddress.phone}
-                  onChange={(e) =>
-                    updateBillingAddress("phone", e.target.value)
-                  }
-                  required
-                />
-              </div>
+                          {addressKey === "country" ? (
+                            <select value="US" disabled>
+                              <option value="US">United States (US)</option>
+                            </select>
+                          ) : (
+                            <CheckoutFieldInput
+                              field={field}
+                              value={value}
+                              onChange={(newValue) =>
+                                updateBillingAddress(addressKey, newValue)
+                              }
+                            />
+                          )}
+                        </div>
+                      );
+                    })}
+                </>
+              )}
             </div>
           </section>
         </div>
@@ -922,7 +866,7 @@ export default function CheckoutContent() {
                 </div>
 
                 <strong>
-                  {formatPrice(item.totals.line_total)}
+                  {formatPrice(item.totals.line_subtotal)}
                 </strong>
               </div>
             ))}
@@ -932,6 +876,17 @@ export default function CheckoutContent() {
             <span>Subtotal</span>
             <span>{formatPrice(cart.totals.total_items)}</span>
           </div>
+
+          {cart.coupons?.map((coupon) => (
+            <div className="checkout-total-row" key={coupon.code}>
+              <span>
+                Coupon Discount ({coupon.code})
+              </span>
+              <span>
+                -{formatPrice(coupon.totals.total_discount)}
+              </span>
+            </div>
+          ))}
 
           <div className="checkout-total-row">
             <span>Tax</span>
