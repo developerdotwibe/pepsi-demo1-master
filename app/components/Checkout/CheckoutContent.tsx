@@ -62,7 +62,7 @@ interface Address {
 }
 
 interface CheckoutMeta {
-  [key: string]: string[] | string | undefined;
+  [key: string]: unknown;
 }
 
 interface GeneralSettings {
@@ -85,6 +85,7 @@ interface CheckoutField {
 interface CheckoutFields {
   billing: Record<string, CheckoutField>;
   shipping: Record<string, CheckoutField>;
+  billing_states: Record<string, string>;
 }
 
 interface WooCheckoutResponse {
@@ -116,59 +117,237 @@ const getMetaValue = (
   const value = meta?.[key];
 
   if (Array.isArray(value)) {
-    return String(value[0] || "");
+    return typeof value[0] === "string" ? value[0] : "";
   }
 
   return typeof value === "string" ? value : "";
 };
 
+// Supports the current repeater response [{ hdate: "YYYY-MM-DD" }],
+// the older serialized value, and the legacy individual hdate fields.
 const getHolidayDates = (meta?: CheckoutMeta): string[] => {
   if (!meta) return [];
 
   const dates = new Set<string>();
+  const repeater = meta.holydaydatenew;
 
-  // New repeater field. The API returns this as serialized PHP data.
-  const serialized = getMetaValue(meta, "holydaydatenew");
-
-  if (serialized) {
-    const matches = serialized.match(/\d{4}-\d{2}-\d{2}/g) || [];
-    matches.forEach((date) => dates.add(date));
+  if (Array.isArray(repeater)) {
+    repeater.forEach((entry) => {
+      if (entry && typeof entry === "object" && "hdate" in entry) {
+        const date = (entry as { hdate?: unknown }).hdate;
+        if (typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+          dates.add(date);
+        }
+      } else if (typeof entry === "string") {
+        const match = entry.match(/\d{4}-\d{2}-\d{2}/);
+        if (match) dates.add(match[0]);
+      }
+    });
+  } else if (typeof repeater === "string") {
+    (repeater.match(/\d{4}-\d{2}-\d{2}/g) || []).forEach((date) => dates.add(date));
   }
 
-  // Older individual date fields.
   Object.entries(meta).forEach(([key, value]) => {
     if (key === "holydaydatenew" || key.startsWith("_")) return;
+    if (key !== "hdate" && !/^hdate_\d+$/.test(key)) return;
 
-    if (
-      key === "hdate" ||
-      /^hdate_\d+$/.test(key)
-    ) {
-      const date = Array.isArray(value) ? value[0] : value;
+    const date = Array.isArray(value) ? value[0] : value;
+    if (typeof date !== "string") return;
 
-      if (typeof date === "string") {
-        const normalized = date.replace(
-          /^(\d{4})(\d{2})(\d{2})$/,
-          "$1-$2-$3"
-        );
-
-        if (/^\d{4}-\d{2}-\d{2}$/.test(normalized)) {
-          dates.add(normalized);
-        }
-      }
-    }
+    const normalized = date.replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3");
+    if (/^\d{4}-\d{2}-\d{2}$/.test(normalized)) dates.add(normalized);
   });
 
   return [...dates];
 };
 
-const getToday = () => {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-
+const formatLocalDate = (date: Date): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 };
+
+const parseLocalDate = (value: string): Date => {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(year, month - 1, day);
+};
+
+const addCalendarDays = (date: Date, days: number): Date => {
+  const result = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  result.setDate(result.getDate() + days);
+  return result;
+};
+
+const getDateBounds = (now: Date) => {
+  const weekday = now.getDay();
+  const hour = now.getHours();
+  let minimumOffset: number;
+
+  if (weekday === 5) {
+    minimumOffset = hour >= 14 ? 6 : 5;
+  } else if (weekday === 4 && hour >= 14) {
+    minimumOffset = 5;
+  } else {
+    minimumOffset = hour >= 14 ? 3 : 2;
+  }
+
+  return {
+    minDate: addCalendarDays(now, minimumOffset),
+    maxDate: addCalendarDays(now, 13),
+  };
+};
+
+const isDateSelectable = (
+  date: Date,
+  minDate: Date,
+  maxDate: Date,
+  holidays: string[]
+): boolean => {
+  const dateKey = formatLocalDate(date);
+  const weekday = date.getDay();
+
+  return (
+    dateKey >= formatLocalDate(minDate) &&
+    dateKey <= formatLocalDate(maxDate) &&
+    weekday !== 0 &&
+    weekday !== 1 &&
+    weekday !== 6 &&
+    !holidays.includes(dateKey)
+  );
+};
+
+const formatDateForDisplay = (value: string): string => {
+  if (!value) return "";
+  const [year, month, day] = value.split("-");
+  return `${month}/${day}/${year}`;
+};
+
+function CheckoutDatePicker({
+  label,
+  value,
+  onChange,
+  minDate,
+  maxDate,
+  holidays,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  minDate: Date;
+  maxDate: Date;
+  holidays: string[];
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [visibleMonth, setVisibleMonth] = useState(() => {
+    const initial = value ? parseLocalDate(value) : minDate;
+    return new Date(initial.getFullYear(), initial.getMonth(), 1);
+  });
+
+  const monthStart = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 1);
+  const firstWeekday = monthStart.getDay();
+  const daysInMonth = new Date(
+    visibleMonth.getFullYear(),
+    visibleMonth.getMonth() + 1,
+    0
+  ).getDate();
+  const calendarCells = Array.from({ length: 42 }, (_, index) => {
+    const dayNumber = index - firstWeekday + 1;
+    return dayNumber >= 1 && dayNumber <= daysInMonth
+      ? new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), dayNumber)
+      : null;
+  });
+
+  const changeMonth = (amount: number) => {
+    setVisibleMonth((current) =>
+      new Date(current.getFullYear(), current.getMonth() + amount, 1)
+    );
+  };
+
+  return (
+    <div className="checkout-date-picker" style={{ position: "relative" }}>
+      <label>{label}</label>
+      <div className="checkout-date-picker-control" style={{ display: "flex", gap: "8px" }}>
+        <input
+          type="text"
+          value={formatDateForDisplay(value)}
+          placeholder="MM/DD/YYYY"
+          readOnly
+          onClick={() => setIsOpen((open) => !open)}
+          aria-label={label}
+          aria-haspopup="dialog"
+          aria-expanded={isOpen}
+        />
+        <button
+          type="button"
+          onClick={() => setIsOpen((open) => !open)}
+          aria-label={`Open ${label} calendar`}
+        >
+          Calendar
+        </button>
+      </div>
+
+      {isOpen && (
+        <div
+          className="checkout-calendar"
+          role="dialog"
+          aria-label={label}
+          style={{ position: "absolute", zIndex: 20, background: "#fff", border: "1px solid #ddd", borderRadius: "8px", padding: "12px", width: "min(100%, 320px)", boxShadow: "0 4px 16px rgba(0,0,0,0.12)" }}
+        >
+          <div className="checkout-calendar-header" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" }}>
+            <button type="button" onClick={() => changeMonth(-1)} aria-label="Previous month">
+              ‹
+            </button>
+            <strong>
+              {visibleMonth.toLocaleString("en-US", { month: "long" })} {visibleMonth.getFullYear()}
+            </strong>
+            <button type="button" onClick={() => changeMonth(1)} aria-label="Next month">
+              ›
+            </button>
+          </div>
+          <div className="checkout-calendar-grid" style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: "4px", textAlign: "center" }}>
+            {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
+              <span className="checkout-calendar-weekday" key={day} style={{ fontSize: "12px", fontWeight: 600, padding: "6px 0" }}>{day}</span>
+            ))}
+            {calendarCells.map((date, index) => {
+              if (!date) return <span className="checkout-calendar-empty" key={`empty-${index}`} />;
+
+              const selectable = isDateSelectable(date, minDate, maxDate, holidays);
+              const dateKey = formatLocalDate(date);
+              const selected = value === dateKey;
+
+              return (
+                <button
+                  type="button"
+                  key={dateKey}
+                  className={`checkout-calendar-day${selected ? " is-selected" : ""}${!selectable ? " is-unavailable" : ""}`}
+                  disabled={!selectable}
+                  aria-pressed={selected}
+                  style={{
+                    minWidth: 0,
+                    padding: "8px 2px",
+                    border: selected ? "1px solid #1467b2" : "1px solid transparent",
+                    borderRadius: "5px",
+                    background: selected ? "#1467b2" : "transparent",
+                    color: selected ? "#fff" : "inherit",
+                    opacity: selectable ? 1 : 0.35,
+                    cursor: selectable ? "pointer" : "not-allowed",
+                  }}
+                  onClick={() => {
+                    onChange(dateKey);
+                    setIsOpen(false);
+                  }}
+                >
+                  {date.getDate()}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function CheckoutFieldInput({ field, value, onChange, }: { field: CheckoutField; value: string; onChange: (value: string) => void; }) { if (field.type === "select" || field.type === "country") { return (
 <select value={value} onChange={(e)=> onChange(e.target.value)} required={field.required} >
@@ -202,7 +381,7 @@ export default function CheckoutContent() {
   const [error, setError] = useState("");
   const [formError, setFormError] = useState("");
   const [validated, setValidated] = useState(false);
-  const today = useMemo(() => getToday(), []);
+  const dateBounds = useMemo(() => getDateBounds(new Date()), []);
   const [checkoutFields, setCheckoutFields] = useState<CheckoutFields | null>(null);
 
   useEffect(() => {
@@ -435,15 +614,13 @@ export default function CheckoutContent() {
         return;
       }
 
-      if (deliveryDay < today) {
-        setFormError("Please select a future delivery date.");
-        return;
-      }
-
-      if (holidays.includes(deliveryDay)) {
-        setFormError(
-          "The selected delivery date is a holiday. Please choose another date."
-        );
+      if (!isDateSelectable(
+        parseLocalDate(deliveryDay),
+        dateBounds.minDate,
+        dateBounds.maxDate,
+        holidays
+      )) {
+        setFormError("The selected delivery date is unavailable. Please choose an available date.");
         return;
       }
 
@@ -459,15 +636,13 @@ export default function CheckoutContent() {
         return;
       }
 
-      if (pickupDay < today) {
-        setFormError("Please select a future pickup date.");
-        return;
-      }
-
-      if (holidays.includes(pickupDay)) {
-        setFormError(
-          "The selected pickup date is a holiday. Please choose another date."
-        );
+      if (!isDateSelectable(
+        parseLocalDate(pickupDay),
+        dateBounds.minDate,
+        dateBounds.maxDate,
+        holidays
+      )) {
+        setFormError("The selected pickup date is unavailable. Please choose an available date.");
         return;
       }
 
@@ -647,21 +822,25 @@ export default function CheckoutContent() {
                   </div>
 
                   <div className="checkout-field">
-                    <label>Choose Your Delivery Day *</label>
-                    <input
-                      type="date"
-                      min={today}
+                    <CheckoutDatePicker
+                      label="Choose Your Delivery Day *"
                       value={deliveryDay}
-                      onChange={(e) => {
-                        setDeliveryDay(e.target.value);
+                      onChange={(date) => {
+                        setDeliveryDay(date);
                         setFormError("");
                       }}
-                      required
+                      minDate={dateBounds.minDate}
+                      maxDate={dateBounds.maxDate}
+                      holidays={holidays}
                     />
-
-                    {deliveryDay && holidays.includes(deliveryDay) && (
+                    {deliveryDay && !isDateSelectable(
+                      parseLocalDate(deliveryDay),
+                      dateBounds.minDate,
+                      dateBounds.maxDate,
+                      holidays
+                    ) && (
                       <small className="checkout-field-error">
-                        This date is a holiday. Please choose another date.
+                        This delivery date is unavailable. Please choose an available date.
                       </small>
                     )}
                   </div>
@@ -690,21 +869,25 @@ export default function CheckoutContent() {
             ) : (
               <>
                 <div className="checkout-field checkout-pickup-date">
-                  <label>Choose Your Pick Up Day *</label>
-                  <input
-                    type="date"
-                    min={today}
+                  <CheckoutDatePicker
+                    label="Choose Your Pick Up Day *"
                     value={pickupDay}
-                    onChange={(e) => {
-                      setPickupDay(e.target.value);
+                    onChange={(date) => {
+                      setPickupDay(date);
                       setFormError("");
                     }}
-                    required
+                    minDate={dateBounds.minDate}
+                    maxDate={dateBounds.maxDate}
+                    holidays={holidays}
                   />
-
-                  {pickupDay && holidays.includes(pickupDay) && (
+                  {pickupDay && !isDateSelectable(
+                    parseLocalDate(pickupDay),
+                    dateBounds.minDate,
+                    dateBounds.maxDate,
+                    holidays
+                  ) && (
                     <small className="checkout-field-error">
-                      This date is a holiday. Please choose another date.
+                      This pickup date is unavailable. Please choose an available date.
                     </small>
                   )}
                 </div>
@@ -818,6 +1001,23 @@ export default function CheckoutContent() {
                           {addressKey === "country" ? (
                             <select value="US" disabled>
                               <option value="US">United States (US)</option>
+                            </select>
+                          ) : addressKey === "state" ? (
+                            <select
+                              value={value}
+                              required={field.required}
+                              onChange={(e) =>
+                                updateBillingAddress("state", e.target.value)
+                              }
+                            >
+                              <option value="">Select State</option>
+                              {Object.entries(checkoutFields.billing_states || {}).map(
+                                ([stateCode, stateName]) => (
+                                  <option key={stateCode} value={stateCode}>
+                                    {stateName}
+                                  </option>
+                                )
+                              )}
                             </select>
                           ) : (
                             <CheckoutFieldInput
