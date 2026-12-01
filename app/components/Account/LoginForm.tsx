@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import UserProfile from "./UserProfile";
-import {initializeCustomerCart, mergeGuestCart} from "@/app/lib/cart-api";
+import {initializeCustomerCart, mergeGuestCart, isCustomerCartToken} from "@/app/lib/cart-api";
+import { useCart } from "@/app/context/CartContext";
 
 interface User {
   id: number;
@@ -13,6 +14,7 @@ interface User {
 }
 
 export default function LoginForm() {
+  const { refreshCartCount } = useCart();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
 
@@ -55,8 +57,17 @@ export default function LoginForm() {
       }
 
       try {
-        const customerCartToken = await initializeCustomerCart(token);
-        localStorage.setItem("woocommerce_cart_token", customerCartToken);
+        // Keep the latest customer Cart-Token WooCommerce already gave us;
+        // only initialize when the stored token is missing or a guest token.
+        if (!isCustomerCartToken(localStorage.getItem("woocommerce_cart_token"))) {
+          const guestToken = localStorage.getItem("woocommerce_cart_token");
+          const customerCartToken = await initializeCustomerCart(token);
+          if (guestToken) {
+            await mergeGuestCart(guestToken, customerCartToken);
+          } else {
+            localStorage.setItem("woocommerce_cart_token", customerCartToken);
+          }
+        }
         await fetchProfile(token);
       } catch (error) {
         localStorage.removeItem("auth_token");
@@ -72,6 +83,9 @@ export default function LoginForm() {
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setMessage("");
+
+    // Capture guest cart token before anything is overwritten
+    const guestCartToken = localStorage.getItem("woocommerce_cart_token");
 
     try {
       setLoading(true);
@@ -96,9 +110,6 @@ export default function LoginForm() {
         throw new Error(data.message || "Invalid username or password.");
       }
 
-      // Capture guest cart token before initializing customer cart
-      const guestCartToken = localStorage.getItem("woocommerce_cart_token");
-
       // Save authentication token
       localStorage.setItem("auth_token", data.token);
 
@@ -106,7 +117,11 @@ export default function LoginForm() {
       const customerCartToken = await initializeCustomerCart(data.token);
 
       // Merge guest cart products into the customer's existing cart
-      if (guestCartToken && guestCartToken !== customerCartToken) {
+      if (
+        guestCartToken &&
+        guestCartToken !== customerCartToken &&
+        !isCustomerCartToken(guestCartToken)
+      ) {
         await mergeGuestCart(guestCartToken, customerCartToken);
       } else {
         localStorage.setItem("woocommerce_cart_token", customerCartToken);
@@ -115,12 +130,22 @@ export default function LoginForm() {
       // Fetch profile details
       await fetchProfile(data.token);
 
+      refreshCartCount();
       setMessage("Login successful.");
       setMessageType("success");
 
       setPassword("");
     } catch (error) {
       localStorage.removeItem("auth_token");
+
+      // Failed login: never keep a customer Cart-Token without a login.
+      if (isCustomerCartToken(localStorage.getItem("woocommerce_cart_token"))) {
+        if (guestCartToken && !isCustomerCartToken(guestCartToken)) {
+          localStorage.setItem("woocommerce_cart_token", guestCartToken);
+        } else {
+          localStorage.removeItem("woocommerce_cart_token");
+        }
+      }
 
       setMessage(
         error instanceof Error
@@ -161,6 +186,7 @@ export default function LoginForm() {
     } finally {
       localStorage.removeItem("auth_token");
       localStorage.removeItem("woocommerce_cart_token");
+      refreshCartCount();
 
       setUser(null);
       setUsername("");

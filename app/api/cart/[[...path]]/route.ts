@@ -10,7 +10,7 @@ async function handleCartRequest(
     const { path = [] } = await context.params;
 
     const endpoint = path.join("/");
-    const url = `${WOOCOMMERCE_API}/${endpoint}`;
+    const url = `${WOOCOMMERCE_API}/${endpoint}${request.nextUrl.search}`;
 
     const headers = new Headers({
       "Content-Type": "application/json",
@@ -20,10 +20,12 @@ async function handleCartRequest(
     const cookie = request.headers.get("cookie");
     const cartToken = request.headers.get("Cart-Token");
     const nonce = request.headers.get("Nonce");
+    const authorization = request.headers.get("Authorization");
 
     if (cookie) headers.set("Cookie", cookie);
     if (cartToken) headers.set("Cart-Token", cartToken);
     if (nonce) headers.set("Nonce", nonce);
+    if (authorization) headers.set("Authorization", authorization);
 
     const body =
       request.method !== "GET" && request.method !== "HEAD"

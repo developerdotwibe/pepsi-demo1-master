@@ -449,16 +449,12 @@ export default function CheckoutContent() {
 
         const cartResponse = await cartRequest("cart");
 
-        console.log("Cart response:", cartResponse);
-
         if (!cartResponse?.items?.length) {
           router.replace("/cart");
           return;
         }
 
         const wooCheckoutResponse = await cartRequest("checkout");
-
-        console.log("WooCommerce checkout response:", wooCheckoutResponse);
 
         setCart(cartResponse as CartData);
 
