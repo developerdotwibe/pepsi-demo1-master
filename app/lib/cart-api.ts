@@ -272,6 +272,7 @@ export interface WooCommerceCheckoutRequest {
   };
 
   customer_note?: string;
+  extensions?: Record<string, Record<string, string>>;
   payment_method: string;
   payment_data: Array<{
     key: string;
