@@ -689,7 +689,7 @@ export default function CheckoutContent() {
           ...(deliveryOption === "delivery"
             ? {
                 delivery_or_pickup: "Free home delivery to my door",
-                delivery_day: selectedDate,
+                delivery_day: (() => { const [year, month, day] = selectedDate.split("-"); return `${day}/${month}/${year}`; })(),
                 ...(deliveryNote.trim()
                   ? { delivery_note: deliveryNote.trim() }
                   : {}),
@@ -697,7 +697,7 @@ export default function CheckoutContent() {
             : {
                 delivery_or_pickup:
                   "Free Warehouse Pick Up at door #2 at 1306 W. Anthony Dr. Champaign, IL 61821",
-                deliverypickup_day: selectedDate,
+                deliverypickup_day: (() => { const [year, month, day] = selectedDate.split("-"); return `${day}/${month}/${year}`; })(),
               }),
         },
       },
