@@ -71,6 +71,10 @@ export default function LoginForm() {
         await fetchProfile(token);
       } catch (error) {
         localStorage.removeItem("auth_token");
+        // Never let the former customer's cart session continue as a guest cart.
+        if (isCustomerCartToken(localStorage.getItem("woocommerce_cart_token"))) {
+          localStorage.removeItem("woocommerce_cart_token");
+        }
         console.error("Profile verification failed:", error);
       } finally {
         setCheckingProfile(false);

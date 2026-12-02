@@ -284,6 +284,9 @@ export interface WooCommerceCheckoutRequest {
 export interface WooCommerceCheckoutUpdateRequest {
   payment_method?: string;
   order_notes?: string;
+  billing_address?: WooCommerceCheckoutRequest["billing_address"];
+  shipping_address?: WooCommerceCheckoutRequest["shipping_address"];
+  extensions?: Record<string, Record<string, string>>;
   additional_fields?: Record<string, string | boolean | number>;
 }
 
@@ -298,11 +301,143 @@ export async function updateCheckout(
   );
 }
 
-export function selectShippingRate(rateId: string) {
+export function selectShippingRate(rateId: string, packageId = 0) {
   return cartRequest("cart/select-shipping-rate", "POST", {
-    package_id: 0,
+    package_id: packageId,
     rate_id: rateId,
   });
+}
+
+// ---- Guest checkout helpers (the logged-in flow does not call these) ----
+
+type AddressLike = Record<string, string | undefined> | undefined;
+
+const norm = (value?: string) => (value || "").trim().toLowerCase();
+
+// WooCommerce only applies a customer's address to the cart session through
+// POST /cart/update-customer. PUT /checkout without a draft order returns the
+// order's (empty) address and does NOT update the session, which is why guest
+// shipping rates were calculated for an empty destination.
+export function updateCustomerAddresses(
+  billing: object,
+  shipping: object
+) {
+  return cartRequest("cart/update-customer", "POST", {
+    billing_address: billing,
+    shipping_address: shipping,
+  });
+}
+
+// Compare only the fields that decide shipping and are normalised the same
+// way by WooCommerce (case-insensitive; postcode first 5 digits). Fields the
+// customer left empty are not compared.
+function addressMatches(applied: AddressLike, sent: AddressLike) {
+  if (!applied || !sent) return false;
+
+  const same = (key: string, length?: number) => {
+    const wanted = norm(sent[key]);
+    if (!wanted) return true;
+    const got = norm(applied[key]);
+    return length
+      ? got.slice(0, length) === wanted.slice(0, length)
+      : got === wanted;
+  };
+
+  return (
+    same("address_1") && same("city") && same("state") && same("postcode", 5)
+  );
+}
+
+// Authoritative source: the CART object (WC()->customer) returned by
+// /cart/update-customer (or __experimentalCart). Top-level billing_address /
+// shipping_address on a /checkout response come from the order and are empty
+// until a draft order exists, so they are not used.
+export function assertAddressesApplied(
+  cartResponse: any,
+  sentBilling: AddressLike,
+  sentShipping: AddressLike
+) {
+  const cart = cartResponse?.__experimentalCart ?? cartResponse;
+  const destination = cart?.shipping_rates?.[0]?.destination;
+
+  const billingOk = addressMatches(cart?.billing_address, sentBilling);
+  const shippingOk = addressMatches(cart?.shipping_address, sentShipping);
+  // A missing destination is not a mismatch; an empty/different one is.
+  const destinationOk = destination
+    ? addressMatches(destination, sentShipping)
+    : true;
+
+  console.debug("[cart-api] guest address check", {
+    billingApplied: billingOk,
+    shippingApplied: shippingOk,
+    destinationApplied: destinationOk,
+    hasDestination: !!destination,
+    sentState: sentShipping?.state,
+    appliedState: cart?.shipping_address?.state || "",
+  });
+
+  if (!billingOk || !shippingOk || !destinationOk) {
+    throw new Error(
+      "WooCommerce did not apply your address. Please check it and try again."
+    );
+  }
+}
+
+// Guest: read the shipping rates WooCommerce really returned, pick the one
+// with the required method_id (and its package), select it, then re-read the
+// cart to confirm it is selected. Never invents or substitutes a rate.
+export async function selectShippingRateByMethod(
+  methodId: string,
+  unavailableMessage: string
+) {
+  const cart = await cartRequest("cart");
+
+  const packages: any[] = cart?.shipping_rates || [];
+
+  console.debug(
+    "[cart-api] guest shipping rates returned",
+    packages.map((pkg) => ({
+      package_id: pkg.package_id,
+      rates: (pkg.shipping_rates || []).map((rate: any) => ({
+        rate_id: rate.rate_id,
+        method_id: rate.method_id,
+        selected: rate.selected,
+      })),
+    }))
+  );
+
+  let packageId = 0;
+  let rateId = "";
+
+  for (const pkg of packages) {
+    const found = (pkg.shipping_rates || []).find(
+      (rate: any) => rate.method_id === methodId
+    );
+    if (found) {
+      packageId = pkg.package_id ?? 0;
+      rateId = found.rate_id;
+      break;
+    }
+  }
+
+  if (!rateId) {
+    throw new Error(unavailableMessage);
+  }
+
+  console.debug("[cart-api] guest selecting shipping rate", { rateId, packageId });
+
+  await selectShippingRate(rateId, packageId);
+
+  const verify = await cartRequest("cart");
+  const selected = (verify?.shipping_rates || [])
+    .find((pkg: any) => pkg.package_id === packageId)
+    ?.shipping_rates?.find((rate: any) => rate.rate_id === rateId)?.selected;
+
+  if (!selected) {
+    throw new Error("Shipping method could not be selected. Please try again.");
+  }
+
+  return { rateId, packageId };
 }
 
 export function processCheckout(checkoutData: WooCommerceCheckoutRequest) {

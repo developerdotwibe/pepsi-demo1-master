@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { cartRequest, updateCheckout, selectShippingRate, processCheckout } from "@/app/lib/cart-api";
+import { cartRequest, updateCheckout, selectShippingRate, processCheckout, assertAddressesApplied, selectShippingRateByMethod, updateCustomerAddresses } from "@/app/lib/cart-api";
 
 interface CartItem {
   key: string;
@@ -708,8 +708,39 @@ export default function CheckoutContent() {
 
     try {
       setPlacingOrder(true);
-      await updateCheckout({payment_method: "cod", order_notes: fulfilmentNote});
-      await selectShippingRate(deliveryOption === "delivery" ? "free_shipping:1" : "local_pickup:2");
+      if (!localStorage.getItem("auth_token")) {
+        // Guest checkout (separate path; logged-in customers use the else branch).
+        // 1) Apply the addresses to the cart session, 2) verify, 3) pick the
+        // rate WooCommerce actually returned for that destination, 4) update
+        // the checkout (COD is only offered once a rate is selected).
+        const customerCart = await updateCustomerAddresses(
+          checkoutPayload.billing_address,
+          checkoutPayload.shipping_address
+        );
+        assertAddressesApplied(
+          customerCart,
+          checkoutPayload.billing_address,
+          checkoutPayload.shipping_address
+        );
+        await selectShippingRateByMethod(
+          deliveryOption === "delivery" ? "free_shipping" : "local_pickup",
+          deliveryOption === "delivery"
+            ? "Free home delivery is not available for this address."
+            : "Warehouse pickup is not available."
+        );
+        const guestUpdate = {
+          billing_address: checkoutPayload.billing_address,
+          shipping_address: checkoutPayload.shipping_address,
+          payment_method: "cod",
+          order_notes: fulfilmentNote,
+          extensions: checkoutPayload.extensions,
+        };
+        console.debug("[checkout] guest PUT fields", Object.keys(guestUpdate));
+        await updateCheckout(guestUpdate);
+      } else {
+        await updateCheckout({payment_method: "cod", order_notes: fulfilmentNote});
+        await selectShippingRate(deliveryOption === "delivery" ? "free_shipping:1" : "local_pickup:2");
+      }
       const result = await processCheckout(checkoutPayload) as {
         order_id?: number;
         status?: string;
@@ -723,6 +754,12 @@ export default function CheckoutContent() {
       if (!result?.order_id) {
         throw new Error("WooCommerce did not return a valid order confirmation.");
       }
+
+      console.debug("[checkout] order created", {
+        orderId: result.order_id,
+        customerId: (result as { customer_id?: number }).customer_id,
+        guest: !localStorage.getItem("auth_token"),
+      });
 
       setOrderSuccess({
         orderId: result.order_id,

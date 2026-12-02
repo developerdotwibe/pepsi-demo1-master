@@ -32,6 +32,12 @@ async function handleCartRequest(
         ? await request.text()
         : undefined;
 
+    console.debug("[cart proxy]", request.method, endpoint, {
+      cartToken: !!cartToken,
+      authorization: !!authorization,
+      bodyBytes: body ? body.length : 0,
+    });
+
     const response = await fetch(url, {
       method: request.method,
       headers,
