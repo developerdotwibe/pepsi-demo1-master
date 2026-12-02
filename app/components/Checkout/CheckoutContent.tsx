@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { cartRequest, updateCheckout, processCheckout } from "@/app/lib/cart-api";
+import { cartRequest, updateCheckout, selectShippingRate, processCheckout } from "@/app/lib/cart-api";
 
 interface CartItem {
   key: string;
@@ -709,6 +709,7 @@ export default function CheckoutContent() {
     try {
       setPlacingOrder(true);
       await updateCheckout({payment_method: "cod", order_notes: fulfilmentNote});
+      await selectShippingRate(deliveryOption === "delivery" ? "free_shipping:1" : "local_pickup:2");
       const result = await processCheckout(checkoutPayload) as {
         order_id?: number;
         status?: string;

@@ -298,6 +298,13 @@ export async function updateCheckout(
   );
 }
 
+export function selectShippingRate(rateId: string) {
+  return cartRequest("cart/select-shipping-rate", "POST", {
+    package_id: 0,
+    rate_id: rateId,
+  });
+}
+
 export function processCheckout(checkoutData: WooCommerceCheckoutRequest) {
   return enqueue(async () => {
     // Logged in: ask WooCommerce who the draft order belongs to BEFORE the
