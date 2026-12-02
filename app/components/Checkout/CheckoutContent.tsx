@@ -826,7 +826,7 @@ export default function CheckoutContent() {
         <h1>Checkout</h1>
       </div>
 
-      <div className="checkout-coupon">
+      {/* <div className="checkout-coupon">
         <span>Have a coupon?</span>{" "}
         <button
           type="button"
@@ -838,7 +838,7 @@ export default function CheckoutContent() {
         >
           Click here to enter your code
         </button>
-      </div>
+      </div> */}
 
       <div className="checkout-layout">
         <div className="checkout-main">

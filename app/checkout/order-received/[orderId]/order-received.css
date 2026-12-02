@@ -1,6 +1,14 @@
+/* The page keeps the site-wide black body background (globals.css); only the
+   text colours are set here, because body has no colour of its own. */
 .order-received-page {
   padding: 70px 0;
   min-height: 550px;
+  color: #fff;
+}
+
+.order-received-page h1,
+.order-received-page h2 {
+  color: #fff;
 }
 
 .order-received-heading h1 {
@@ -8,20 +16,50 @@
 }
 
 .order-received-thanks {
-  color: #555;
+  color: #ccc;
   margin-bottom: 30px;
 }
 
+.order-received-page a:not(.order-received-button) {
+  color: #8ab4ff;
+}
+
+.order-received-status {
+  color: #fff;
+}
+
+.order-received-status h1 {
+  color: #fff;
+}
+
+.order-received-status p {
+  color: #ccc;
+}
+
+.order-received-table {
+  color: #fff;
+}
+
+.order-received address {
+  color: #fff;
+}
+
+.order-received-button,
+.order-received-button:hover {
+  color: #fff;
+}
+
 .order-received-summary {
+  color: #ccc;
   display: flex;
   flex-wrap: wrap;
   gap: 0;
   margin: 0 0 40px;
   padding: 0;
   list-style: none;
-  border: 1px dashed #c9d6ea;
+  border: 1px dashed rgba(255, 255, 255, 0.35);
   border-radius: 6px;
-  background: #f5f9ff;
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .order-received-summary li {
@@ -29,9 +67,9 @@
   flex-direction: column;
   gap: 4px;
   padding: 18px 24px;
-  border-right: 1px dashed #c9d6ea;
+  border-right: 1px dashed rgba(255, 255, 255, 0.35);
   font-size: 13px;
-  color: #666;
+  color: #ccc;
   min-width: 0;
 }
 
@@ -40,7 +78,7 @@
 }
 
 .order-received-summary strong {
-  color: #111;
+  color: #fff;
   font-size: 15px;
   overflow-wrap: anywhere;
 }
@@ -57,7 +95,7 @@
 .order-received-fulfilment {
   padding: 18px 22px;
   border-left: 4px solid #0755c7;
-  background: #f5f9ff;
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .order-received-fulfilment p {
@@ -72,7 +110,7 @@
 .order-received-table th,
 .order-received-table td {
   padding: 14px 12px;
-  border-bottom: 1px solid #e5e5e5;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
   text-align: left;
   vertical-align: middle;
 }
@@ -81,7 +119,7 @@
   font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  color: #777;
+  color: #bbb;
 }
 
 .order-received-table tfoot th {
@@ -128,12 +166,17 @@
 }
 
 .order-received-error h1 {
-  color: #b32626;
+  color: #ff6b6b;
+}
+
+.order-received-email-form input {
+  background: #fff;
+  color: #111;
 }
 
 .order-received-error-text {
   margin-top: 14px;
-  color: #b32626;
+  color: #ff6b6b;
 }
 
 .order-received-email-form {
@@ -170,7 +213,7 @@
 @media (max-width: 900px) {
   .order-received-summary li {
     flex: 1 1 33%;
-    border-bottom: 1px dashed #c9d6ea;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.35);
   }
 }
 
@@ -204,7 +247,7 @@
 
   .order-received-table tbody tr {
     padding: 12px 0;
-    border-bottom: 1px solid #e5e5e5;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
   }
 
   .order-received-table tbody td {
@@ -217,14 +260,14 @@
 
   .order-received-table tbody td::before {
     content: attr(data-label);
-    color: #777;
+    color: #bbb;
     font-size: 13px;
   }
 
   .order-received-table tfoot tr {
     display: flex;
     justify-content: space-between;
-    border-bottom: 1px solid #e5e5e5;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
   }
 
   .order-received-table tfoot th,
