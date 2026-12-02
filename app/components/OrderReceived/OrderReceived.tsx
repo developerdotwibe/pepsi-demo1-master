@@ -384,11 +384,9 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
   return (
     <div className="order-received">
       <div className="order-received-heading">
-        <h1>{placed ? "Order received" : `Order ${statusLabel.toLowerCase() || "update"}`}</h1>
+        <h1>Order received</h1>
         <p className="order-received-thanks">
-          {placed
-            ? "Thank you. Your order has been received."
-            : `This order's status is "${statusLabel || "unknown"}", so it has not been completed.`}
+          Thank you. Your order has been received.
         </p>
       </div>
 
