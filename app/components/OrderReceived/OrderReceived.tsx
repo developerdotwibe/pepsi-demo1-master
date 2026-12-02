@@ -1,0 +1,564 @@
+"use client";
+
+import { FormEvent, useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import {
+  loadOrderSnapshot,
+  saveOrderSnapshot,
+  type OrderSnapshot,
+} from "@/app/lib/order-snapshot";
+
+interface OrderItem {
+  key: string;
+  id: number;
+  name: string;
+  quantity: number;
+  images?: { src: string; thumbnail?: string; alt?: string }[];
+  totals: { line_subtotal: string; line_total: string };
+}
+
+interface OrderTotals {
+  subtotal: string;
+  total_discount: string;
+  total_shipping: string | null;
+  total_tax: string;
+  total_price: string;
+  currency_minor_unit?: number;
+  currency_decimal_separator?: string;
+  currency_thousand_separator?: string;
+  currency_prefix?: string;
+  currency_suffix?: string;
+}
+
+interface OrderAddress {
+  first_name?: string;
+  last_name?: string;
+  company?: string;
+  address_1?: string;
+  address_2?: string;
+  city?: string;
+  state?: string;
+  postcode?: string;
+  country?: string;
+  email?: string;
+  phone?: string;
+}
+
+interface OrderCoupon {
+  code: string;
+  totals?: { total_discount?: string };
+}
+
+interface OrderData {
+  id: number;
+  order_number?: string;
+  date_created?: string;
+  payment_method?: string;
+  payment_method_title?: string;
+  status?: string;
+  items: OrderItem[];
+  coupons?: OrderCoupon[];
+  totals: OrderTotals;
+  billing_address?: OrderAddress;
+  shipping_address?: OrderAddress;
+}
+
+type ViewState =
+  | { kind: "loading" }
+  | { kind: "ready"; order: OrderData }
+  | { kind: "email" ; wrongEmail: boolean }
+  | { kind: "login" }
+  | { kind: "unavailable"; status: string }
+  | { kind: "error"; title: string; message: string };
+
+const WAREHOUSE_ADDRESS = "Door #2, 1306 W. Anthony Dr., Champaign, IL 61821";
+
+// Statuses that mean an order was really placed.
+const PLACED_STATUSES = ["pending", "processing", "on-hold", "completed"];
+// The order exists, but it is not something to present as a purchase.
+const UNAVAILABLE_STATUSES = ["trash", "auto-draft", "checkout-draft"];
+
+const formatStatus = (status?: string) =>
+  status ? status.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase()) : "";
+
+const formatAddress = (address: OrderAddress) =>
+  [
+    [address.first_name, address.last_name].filter(Boolean).join(" "),
+    address.company,
+    address.address_1,
+    address.address_2,
+    [address.city, address.state, address.postcode].filter(Boolean).join(", "),
+    address.country,
+  ].filter(Boolean);
+
+const formatIsoDate = (value: string) => {
+  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return match ? `${match[2]}/${match[3]}/${match[1]}` : value;
+};
+
+// Reads the text the checkout stores in customer_note, e.g.
+//   Fulfilment: Warehouse Pickup
+//   Requested date: 2026-12-11
+//   Delivery instructions: ...
+function parseFulfilment(note?: string) {
+  if (!note) return null;
+
+  const read = (label: string) =>
+    note
+      .split("\n")
+      .find((line) => line.startsWith(`${label}:`))
+      ?.slice(label.length + 1)
+      .trim();
+
+  const type = read("Fulfilment");
+  if (!type) return null;
+
+  const isPickup = /pick\s?up/i.test(type);
+
+  return {
+    isPickup,
+    label: isPickup ? "Free Warehouse Pick Up" : "Free Home Delivery",
+    date: read("Requested date"),
+    instructions: read("Delivery instructions"),
+  };
+}
+
+export default function OrderReceived({ orderId }: { orderId: string }) {
+  const searchParams = useSearchParams();
+  const orderKey = searchParams.get("key") || "";
+
+  const [state, setState] = useState<ViewState>({ kind: "loading" });
+  const [snapshot, setSnapshot] = useState<OrderSnapshot>({});
+  const [emailInput, setEmailInput] = useState("");
+
+  const loadOrder = useCallback(
+    async (billingEmail: string, signal?: AbortSignal) => {
+      if (!/^\d+$/.test(orderId) || !orderKey) {
+        setState({
+          kind: "error",
+          title: "Invalid order",
+          message: "This order link is not valid.",
+        });
+        return;
+      }
+
+      setState({ kind: "loading" });
+
+      const authToken = localStorage.getItem("auth_token");
+      const query = new URLSearchParams({ key: orderKey });
+      if (billingEmail) query.set("billing_email", billingEmail);
+
+      try {
+        const response = await fetch(`/api/orders/${orderId}?${query}`, {
+          cache: "no-store",
+          signal,
+          headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
+        });
+
+        // Distinguish an unreadable body from a missing order.
+        let data: (Partial<OrderData> & { code?: string }) | null = null;
+        let parseFailed = false;
+        try {
+          data = await response.json();
+        } catch {
+          parseFailed = true;
+        }
+
+        if (response.ok) {
+          // 1) Is this really an order object for the requested ID?
+          if (parseFailed || !data || typeof data !== "object") {
+            setState({
+              kind: "error",
+              title: "Something went wrong",
+              message: "We received an unreadable response. Please try again.",
+            });
+            return;
+          }
+          if (Number(data.id) !== Number(orderId)) {
+            setState({
+              kind: "error",
+              title: "Order not found",
+              message: "The response did not match the requested order.",
+            });
+            return;
+          }
+          // 2) The order exists; is it presentable? (status is not existence)
+          if (UNAVAILABLE_STATUSES.includes(data.status || "")) {
+            setState({ kind: "unavailable", status: data.status || "" });
+            return;
+          }
+          setState({
+            kind: "ready",
+            order: { ...(data as OrderData), items: data.items || [] },
+          });
+          return;
+        }
+
+        const code: string = data?.code || "";
+
+        if (code === "woocommerce_rest_invalid_billing_email") {
+          setState({ kind: "email", wrongEmail: !!billingEmail });
+        } else if (code === "woocommerce_rest_invalid_user") {
+          // Belongs to a registered customer: only that customer may view it.
+          setState(
+            authToken
+              ? {
+                  kind: "error",
+                  title: "Access denied",
+                  message: "This order belongs to a different customer.",
+                }
+              : { kind: "login" }
+          );
+        } else if (response.status === 404 || code === "woocommerce_rest_invalid_order") {
+          setState({
+            kind: "error",
+            title: "Order not found",
+            message: "We could not find this order. Please check your link.",
+          });
+        } else if (response.status === 400 || code === "invalid_order_id") {
+          setState({
+            kind: "error",
+            title: "Invalid order",
+            message: "This order link is not valid.",
+          });
+        } else if (response.status === 401 || response.status === 403) {
+          setState({
+            kind: "error",
+            title: "Access denied",
+            message: "You are not allowed to view this order.",
+          });
+        } else {
+          setState({
+            kind: "error",
+            title: "Something went wrong",
+            message: "We could not load your order. Please try again.",
+          });
+        }
+      } catch (error) {
+        if ((error as Error).name === "AbortError") return;
+        setState({
+          kind: "error",
+          title: "Something went wrong",
+          message: "We could not load your order. Please try again.",
+        });
+      }
+    },
+    [orderId, orderKey]
+  );
+
+  useEffect(() => {
+    const saved = loadOrderSnapshot(orderId);
+    setSnapshot(saved);
+
+    const controller = new AbortController();
+    loadOrder(saved.email || "", controller.signal);
+
+    return () => controller.abort();
+  }, [orderId, loadOrder]);
+
+  const submitEmail = (event: FormEvent) => {
+    event.preventDefault();
+    const email = emailInput.trim();
+    if (!email) return;
+
+    const next = { ...snapshot, email };
+    setSnapshot(next);
+    saveOrderSnapshot(orderId, next);
+    loadOrder(email);
+  };
+
+  if (state.kind === "loading") {
+    return <div className="order-received-status">Loading your order...</div>;
+  }
+
+  if (state.kind === "error") {
+    return (
+      <div className="order-received-status order-received-error" role="alert">
+        <h1>{state.title}</h1>
+        <p>{state.message}</p>
+        <Link href="/shop" className="order-received-button">
+          Continue shopping
+        </Link>
+      </div>
+    );
+  }
+
+  if (state.kind === "unavailable") {
+    return (
+      <div className="order-received-status order-received-error" role="alert">
+        <h1>Order unavailable</h1>
+        <p>
+          This order exists but is not available to view (status:{" "}
+          {formatStatus(state.status)}). It is not a completed purchase. Please
+          contact us if you think this is a mistake.
+        </p>
+        <Link href="/shop" className="order-received-button">
+          Continue shopping
+        </Link>
+      </div>
+    );
+  }
+
+  if (state.kind === "login") {
+    return (
+      <div className="order-received-status" role="alert">
+        <h1>Please log in</h1>
+        <p>This order belongs to a customer account. Log in to view it.</p>
+        <Link href="/my-account" className="order-received-button">
+          Log in
+        </Link>
+      </div>
+    );
+  }
+
+  if (state.kind === "email") {
+    return (
+      <div className="order-received-status">
+        <h1>Confirm your email</h1>
+        <p>Enter the billing email used for this order to view it.</p>
+        <form onSubmit={submitEmail} className="order-received-email-form">
+          <input
+            type="email"
+            required
+            value={emailInput}
+            onChange={(e) => setEmailInput(e.target.value)}
+            placeholder="Billing email address"
+            aria-label="Billing email address"
+          />
+          <button type="submit" className="order-received-button">
+            View order
+          </button>
+        </form>
+        {state.wrongEmail && (
+          <p className="order-received-error-text" role="alert">
+            That email does not match this order.
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  const { order } = state;
+  const totals = order.totals;
+  const minorUnit = totals.currency_minor_unit ?? 2;
+
+  const formatPrice = (value: string | null | undefined) => {
+    // Store API amounts are integers in the currency's minor unit.
+    const amount = Number(value ?? 0) / Math.pow(10, minorUnit);
+    const [whole, fraction] = amount.toFixed(minorUnit).split(".");
+    const thousands = totals.currency_thousand_separator ?? ",";
+    const decimal = totals.currency_decimal_separator ?? ".";
+    const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, thousands);
+    return `${totals.currency_prefix ?? "$"}${grouped}${
+      fraction ? decimal + fraction : ""
+    }${totals.currency_suffix ?? ""}`;
+  };
+
+  const billing = order.billing_address || {};
+  const email = billing.email || snapshot.email || "";
+  const fulfilment = parseFulfilment(snapshot.customerNote);
+  const discount = Number(totals.total_discount || 0);
+  const shipping = totals.total_shipping;
+
+  const placed = PLACED_STATUSES.includes(order.status || "");
+  const orderNumber = order.order_number || String(order.id);
+  const paymentLabel = order.payment_method_title || snapshot.paymentMethod || "";
+  const dateSource = order.date_created || snapshot.placedAt;
+  const placedAt = dateSource ? new Date(dateSource) : null;
+  const placedAtLabel =
+    placedAt && !Number.isNaN(placedAt.getTime())
+      ? placedAt.toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        })
+      : "";
+
+  const addressLines = formatAddress(billing);
+  const shipping_ = order.shipping_address || {};
+  const shippingLines = shipping_.address_1 ? formatAddress(shipping_) : [];
+  const statusLabel = formatStatus(order.status);
+  const coupons = order.coupons || [];
+
+  return (
+    <div className="order-received">
+      <div className="order-received-heading">
+        <h1>{placed ? "Order received" : `Order ${statusLabel.toLowerCase() || "update"}`}</h1>
+        <p className="order-received-thanks">
+          {placed
+            ? "Thank you. Your order has been received."
+            : `This order's status is "${statusLabel || "unknown"}", so it has not been completed.`}
+        </p>
+      </div>
+
+      <ul className="order-received-summary">
+        <li>
+          <span>Order number</span>
+          <strong>{orderNumber}</strong>
+        </li>
+        {statusLabel && (
+          <li>
+            <span>Status</span>
+            <strong>{statusLabel}</strong>
+          </li>
+        )}
+        {placedAtLabel && (
+          <li>
+            <span>Date</span>
+            <strong>{placedAtLabel}</strong>
+          </li>
+        )}
+        {email && (
+          <li>
+            <span>Email</span>
+            <strong>{email}</strong>
+          </li>
+        )}
+        <li>
+          <span>Total</span>
+          <strong>{formatPrice(totals.total_price)}</strong>
+        </li>
+        {paymentLabel && (
+          <li>
+            <span>Payment method</span>
+            <strong>{paymentLabel}</strong>
+          </li>
+        )}
+      </ul>
+
+      {fulfilment && (
+        <section className="order-received-section order-received-fulfilment">
+          <h2>{fulfilment.isPickup ? "Pickup details" : "Delivery details"}</h2>
+          <p>
+            <strong>{fulfilment.label}</strong>
+          </p>
+          {fulfilment.date && (
+            <p>
+              {fulfilment.isPickup ? "Pickup date" : "Delivery date"}:{" "}
+              <strong>{formatIsoDate(fulfilment.date)}</strong>
+            </p>
+          )}
+          {fulfilment.isPickup && <p>Pick up at: {WAREHOUSE_ADDRESS}</p>}
+          {!fulfilment.isPickup && fulfilment.instructions && (
+            <p>Delivery instructions: {fulfilment.instructions}</p>
+          )}
+        </section>
+      )}
+
+      <section className="order-received-section">
+        <h2>Order details</h2>
+
+        <table className="order-received-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Qty</th>
+              <th>Price</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {order.items.map((item) => {
+              const image = item.images?.[0];
+              const unit = item.quantity
+                ? Math.round(Number(item.totals.line_subtotal) / item.quantity)
+                : 0;
+
+              return (
+                <tr key={item.key || item.id}>
+                  <td data-label="Product">
+                    <div className="order-received-product">
+                      {image?.src && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={image.thumbnail || image.src}
+                          alt={image.alt || item.name}
+                          width={64}
+                          height={64}
+                        />
+                      )}
+                      <span>{item.name}</span>
+                    </div>
+                  </td>
+                  <td data-label="Qty">{item.quantity}</td>
+                  <td data-label="Price">{formatPrice(String(unit))}</td>
+                  <td data-label="Total">{formatPrice(item.totals.line_subtotal)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th colSpan={3}>Subtotal</th>
+              <td>{formatPrice(totals.subtotal)}</td>
+            </tr>
+            {coupons.map((coupon) => (
+              <tr key={coupon.code}>
+                <th colSpan={3}>Coupon ({coupon.code})</th>
+                <td>-{formatPrice(coupon.totals?.total_discount)}</td>
+              </tr>
+            ))}
+            {discount > 0 && coupons.length === 0 && (
+              <tr>
+                <th colSpan={3}>Discount</th>
+                <td>-{formatPrice(totals.total_discount)}</td>
+              </tr>
+            )}
+            <tr>
+              <th colSpan={3}>Shipping</th>
+              <td>
+                {shipping === null || shipping === undefined
+                  ? "—"
+                  : Number(shipping) === 0
+                  ? "Free"
+                  : formatPrice(shipping)}
+              </td>
+            </tr>
+            <tr>
+              <th colSpan={3}>Tax</th>
+              <td>{formatPrice(totals.total_tax)}</td>
+            </tr>
+            <tr className="order-received-grand-total">
+              <th colSpan={3}>Total</th>
+              <td>{formatPrice(totals.total_price)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </section>
+
+      <section className="order-received-section">
+        <h2>Billing address</h2>
+        <address>
+          {addressLines.map((line, index) => (
+            <span key={index}>
+              {line}
+              <br />
+            </span>
+          ))}
+          {billing.phone && <span>Phone: {billing.phone}<br /></span>}
+          {email && <span>Email: {email}</span>}
+        </address>
+      </section>
+
+      {shippingLines.length > 0 && (
+        <section className="order-received-section">
+          <h2>Shipping details</h2>
+          <address>
+            {shippingLines.map((line, index) => (
+              <span key={index}>
+                {line}
+                <br />
+              </span>
+            ))}
+            {shipping_.phone && <span>Phone: {shipping_.phone}</span>}
+          </address>
+        </section>
+      )}
+
+      <Link href="/shop" className="order-received-button">
+        Continue shopping
+      </Link>
+    </div>
+  );
+}

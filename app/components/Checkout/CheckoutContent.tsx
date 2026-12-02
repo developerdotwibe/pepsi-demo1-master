@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import { useCart } from "@/app/context/CartContext";
+import { saveOrderSnapshot } from "@/app/lib/order-snapshot";
 import { cartRequest, updateCheckout, selectShippingRate, processCheckout, assertAddressesApplied, selectShippingRateByMethod, updateCustomerAddresses } from "@/app/lib/cart-api";
 
 interface CartItem {
@@ -365,6 +367,7 @@ function CheckoutFieldInput({ field, value, onChange, }: { field: CheckoutField;
 
 export default function CheckoutContent() {
   const router = useRouter();
+  const { refreshCartCount } = useCart();
   const [cart, setCart] = useState<CartData | null>(null);
   const [deliveryOption, setDeliveryOption] = useState<"delivery" | "pickup" >("delivery");
   const [deliveryAddress, setDeliveryAddress] = useState<Address>(emptyAddress);
@@ -745,6 +748,7 @@ export default function CheckoutContent() {
         order_id?: number;
         status?: string;
         order_key?: string;
+        billing_address?: { email?: string };
         payment_result?: {
           payment_status?: string;
           redirect_url?: string;
@@ -772,6 +776,22 @@ export default function CheckoutContent() {
       localStorage.removeItem("deliverypickup_day");
       localStorage.removeItem("delivery_note");
       localStorage.removeItem("delivery_or_pickup");
+
+      // Send the customer to our own confirmation page (never WooCommerce's
+      // WordPress redirect_url). The key comes from the order response; the
+      // billing email stays in this tab's sessionStorage, not in the URL.
+      if (result.order_key) {
+        saveOrderSnapshot(result.order_id, {
+          email: result.billing_address?.email || email.trim(),
+          customerNote: fulfilmentNote,
+          paymentMethod: "Cash on Delivery",
+          placedAt: new Date().toISOString(),
+        });
+        refreshCartCount();
+        router.push(
+          `/checkout/order-received/${result.order_id}/?key=${encodeURIComponent(result.order_key)}&utm_nooverride=1`
+        );
+      }
     } catch (err) {
       setFormError(err instanceof Error ? err.message : "Unable to place your order. Please try again.");
     } finally {

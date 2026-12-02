@@ -1,0 +1,235 @@
+.order-received-page {
+  padding: 70px 0;
+  min-height: 550px;
+}
+
+.order-received-heading h1 {
+  margin-bottom: 8px;
+}
+
+.order-received-thanks {
+  color: #555;
+  margin-bottom: 30px;
+}
+
+.order-received-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin: 0 0 40px;
+  padding: 0;
+  list-style: none;
+  border: 1px dashed #c9d6ea;
+  border-radius: 6px;
+  background: #f5f9ff;
+}
+
+.order-received-summary li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 24px;
+  border-right: 1px dashed #c9d6ea;
+  font-size: 13px;
+  color: #666;
+  min-width: 0;
+}
+
+.order-received-summary li:last-child {
+  border-right: none;
+}
+
+.order-received-summary strong {
+  color: #111;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.order-received-section {
+  margin-bottom: 40px;
+}
+
+.order-received-section h2 {
+  margin-bottom: 16px;
+  font-size: 22px;
+}
+
+.order-received-fulfilment {
+  padding: 18px 22px;
+  border-left: 4px solid #0755c7;
+  background: #f5f9ff;
+}
+
+.order-received-fulfilment p {
+  margin: 4px 0;
+}
+
+.order-received-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.order-received-table th,
+.order-received-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #e5e5e5;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.order-received-table thead th {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #777;
+}
+
+.order-received-table tfoot th {
+  text-align: right;
+}
+
+.order-received-table tfoot td {
+  white-space: nowrap;
+}
+
+.order-received-grand-total th,
+.order-received-grand-total td {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.order-received-product {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.order-received-product img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.order-received address {
+  font-style: normal;
+  line-height: 1.7;
+}
+
+.order-received-status {
+  max-width: 560px;
+  margin: 40px auto;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.order-received-status h1 {
+  margin-bottom: 12px;
+}
+
+.order-received-error h1 {
+  color: #b32626;
+}
+
+.order-received-error-text {
+  margin-top: 14px;
+  color: #b32626;
+}
+
+.order-received-email-form {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.order-received-email-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid #ccc;
+  border-radius: 20px;
+}
+
+.order-received-button {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 10px 22px;
+  border: none;
+  border-radius: 20px;
+  background: #0755c7;
+  color: #fff;
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.order-received-button:hover {
+  background: #063e91;
+}
+
+@media (max-width: 900px) {
+  .order-received-summary li {
+    flex: 1 1 33%;
+    border-bottom: 1px dashed #c9d6ea;
+  }
+}
+
+@media (max-width: 640px) {
+  .order-received-page {
+    padding: 40px 0;
+  }
+
+  .order-received-summary li {
+    flex: 1 1 100%;
+    border-right: none;
+  }
+
+  .order-received-email-form {
+    flex-direction: column;
+  }
+
+  .order-received-table thead {
+    display: none;
+  }
+
+  .order-received-table,
+  .order-received-table tbody,
+  .order-received-table tfoot,
+  .order-received-table tr,
+  .order-received-table td,
+  .order-received-table th {
+    display: block;
+    width: 100%;
+  }
+
+  .order-received-table tbody tr {
+    padding: 12px 0;
+    border-bottom: 1px solid #e5e5e5;
+  }
+
+  .order-received-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    border: none;
+  }
+
+  .order-received-table tbody td::before {
+    content: attr(data-label);
+    color: #777;
+    font-size: 13px;
+  }
+
+  .order-received-table tfoot tr {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #e5e5e5;
+  }
+
+  .order-received-table tfoot th,
+  .order-received-table tfoot td {
+    width: auto;
+    border: none;
+  }
+}
