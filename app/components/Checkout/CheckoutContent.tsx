@@ -99,6 +99,13 @@ interface WooCheckoutResponse {
   shipping_address: Address;
 }
 
+type CheckoutPageResponse = {
+  "wck-meta"?: {
+    "free-home-delivery-content"?: string[];
+    "warehouse-pick-up-content"?: string[];
+  };
+};
+
 const WORDPRESS_API = process.env.NEXT_PUBLIC_WORDPRESS_API_URL || "https://pepsihomedelivery.com/wp-json/custom/v1";
 
 const emptyAddress: Address = {
@@ -381,6 +388,8 @@ export default function CheckoutContent() {
   const [deliveryNote, setDeliveryNote] = useState("");
   const [holidays, setHolidays] = useState<string[]>([]);
   const [pickupMessage, setPickupMessage] = useState("");
+  const [freeDeliveryContent, setFreeDeliveryContent] = useState("");
+  const [warehousePickupContent, setWarehousePickupContent] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [formError, setFormError] = useState("");
@@ -479,19 +488,16 @@ export default function CheckoutContent() {
           ...checkoutData.shipping_address,
         }));
 
-        // Load checkout holiday dates.
-        const checkoutResponse = await fetch(
-          `${WORDPRESS_API}/page/checkout`,
-          { cache: "no-store" }
-        );
-
+        // Load checkout holiday dates and dynamic checkout content.
+        const checkoutResponse = await fetch(`${WORDPRESS_API}/page/checkout`, {
+          cache: "no-store"
+        });
         if (checkoutResponse.ok) {
-          const checkoutData: CheckoutPageData =
-            await checkoutResponse.json();
-
-          setHolidays(
-            getHolidayDates(checkoutData["wck-meta"])
-          );
+          const checkoutData: CheckoutPageData = await checkoutResponse.json();
+          const meta = checkoutData["wck-meta"];
+          setHolidays(getHolidayDates(meta));
+          setFreeDeliveryContent(getMetaValue(meta, "free-home-delivery-content"));
+          setWarehousePickupContent(getMetaValue(meta, "warehouse-pick-up-content"));
         }
 
         // Load warehouse pickup message from General Settings.
@@ -921,13 +927,13 @@ export default function CheckoutContent() {
                   : "You Chose Warehouse Pick Up"}
               </h2>
 
-              <button
+              {/* <button
                 type="button"
                 className="checkout-change-btn"
                 onClick={() => router.push("/cart")}
               >
                 Change
-              </button>
+              </button> */}
             </div>
 
             <div className="checkout-option-switch">
@@ -958,13 +964,14 @@ export default function CheckoutContent() {
 
             {deliveryOption === "delivery" ? (
               <>
-                <p className="checkout-info-text">
-                  All deliveries placed before 2:00 P.M. will be
-                  delivered on the 2nd business day between 7:00 A.M.
-                  and 4:00 P.M. Orders placed after 2:00 P.M. will be
-                  delivered the 3rd business day between 7:00 A.M.
-                  and 4:00 P.M.
-                </p>
+                {freeDeliveryContent && (
+                  <div
+                    className="checkout-info-text"
+                    dangerouslySetInnerHTML={{
+                      __html: freeDeliveryContent,
+                    }}
+                  />
+                )}
 
                 {cart.items_count < 3 && (
                   <p className="checkout-warning">
@@ -1091,39 +1098,12 @@ export default function CheckoutContent() {
                   )}
                 </div>
 
-                <p className="checkout-info-text">
-                  Orders placed by 2:00 P.M. will be available for
-                  pick up from 7:00 A.M. until 4:00 P.M. the 2nd
-                  business day. If you placed your order after
-                  2:00 P.M. your order will be ready for pickup
-                  the 3rd business day.
-                </p>
-
-                <div className="checkout-warehouse">
-                  <strong>Pepsi Cola C-U Bottling Co.</strong>
-                  <p>
-                    1306 W. Anthony Dr.
-                    <br />
-                    Champaign, IL 61821
-                  </p>
-
-                  <p>
-                    We are located on Anthony Drive North of
-                    Interstate 74 not far from Rural King &amp;
-                    Sams Club. Pull through our main gate and park
-                    in the first lot on the left. First go to the
-                    office to sign for your order, and then you
-                    will be directed where to pick up your order.
-                  </p>
-
-                  <a
-                    href="https://maps.app.goo.gl/9tLZPRUDaicsup7S8"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    View On Google Maps
-                  </a>
-                </div>
+                <div
+                  className="checkout-warehouse"
+                  dangerouslySetInnerHTML={{
+                    __html: warehousePickupContent,
+                  }}
+                />
 
                 {pickupMessage && (
                   <div className="checkout-pickup-notice">
