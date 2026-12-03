@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/app/context/CartContext";
 import { saveOrderSnapshot } from "@/app/lib/order-snapshot";
+import StripeCardForm, { STRIPE_ENABLED, type StripeCardHandle } from "./StripeCardForm";
+import { buildStripePaymentData, parseStripeNextAction, waitForPaidOrder, STRIPE_GATEWAY_ID } from "@/app/lib/stripe-checkout";
 import { cartRequest, updateCheckout, selectShippingRate, processCheckout, assertAddressesApplied, selectShippingRateByMethod, updateCustomerAddresses } from "@/app/lib/cart-api";
 
 interface CartItem {
@@ -384,6 +386,8 @@ export default function CheckoutContent() {
   const [formError, setFormError] = useState("");
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [placingOrder, setPlacingOrder] = useState(false);
+  const [paymentChoice, setPaymentChoice] = useState<"cod" | "stripe">("cod");
+  const stripeCardRef = useRef<StripeCardHandle>(null);
   const [orderSuccess, setOrderSuccess] = useState<{ orderId: number; status: string; orderKey: string } | null>(null);
   const dateBounds = useMemo(() => getDateBounds(new Date()), []);
   const [checkoutFields, setCheckoutFields] = useState<CheckoutFields | null>(null);
@@ -705,12 +709,37 @@ export default function CheckoutContent() {
         },
       },
       payment_method: "cod",
-      payment_data: [],
+      payment_data: [] as { key: string; value: string }[],
       expected_total: cart?.totals.total_price,
     };
 
     try {
       setPlacingOrder(true);
+
+      // Card payments: create the Stripe PaymentMethod FIRST. Nothing is sent
+      // to WooCommerce unless this succeeds. Only the pm_ id is kept.
+      const useStripe = STRIPE_ENABLED && paymentChoice === "stripe";
+      if (useStripe) {
+        if (!stripeCardRef.current) {
+          throw new Error("The card form is not ready. Please try again.");
+        }
+        const paymentMethodId = await stripeCardRef.current.createPaymentMethod({
+          name: `${billingAddress.first_name} ${billingAddress.last_name}`.trim(),
+          email: email.trim(),
+          phone: billingAddress.phone,
+          address: {
+            line1: billingAddress.address_1,
+            line2: billingAddress.address_2 || undefined,
+            city: billingAddress.city,
+            state: billingAddress.state,
+            postal_code: billingAddress.postcode,
+            country: "US",
+          },
+        });
+        checkoutPayload.payment_method = STRIPE_GATEWAY_ID;
+        checkoutPayload.payment_data = buildStripePaymentData(paymentMethodId);
+      }
+
       if (!localStorage.getItem("auth_token")) {
         // Guest checkout (separate path; logged-in customers use the else branch).
         // 1) Apply the addresses to the cart session, 2) verify, 3) pick the
@@ -734,14 +763,14 @@ export default function CheckoutContent() {
         const guestUpdate = {
           billing_address: checkoutPayload.billing_address,
           shipping_address: checkoutPayload.shipping_address,
-          payment_method: "cod",
+          payment_method: checkoutPayload.payment_method,
           order_notes: fulfilmentNote,
           extensions: checkoutPayload.extensions,
         };
         console.debug("[checkout] guest PUT fields", Object.keys(guestUpdate));
         await updateCheckout(guestUpdate);
       } else {
-        await updateCheckout({payment_method: "cod", order_notes: fulfilmentNote});
+        await updateCheckout({payment_method: checkoutPayload.payment_method, order_notes: fulfilmentNote});
         await selectShippingRate(deliveryOption === "delivery" ? "free_shipping:1" : "local_pickup:2");
       }
       const result = await processCheckout(checkoutPayload) as {
@@ -752,11 +781,52 @@ export default function CheckoutContent() {
         payment_result?: {
           payment_status?: string;
           redirect_url?: string;
+          payment_details?: { key: string; value: string }[];
         };
       };
 
       if (!result?.order_id) {
         throw new Error("WooCommerce did not return a valid order confirmation.");
+      }
+
+      if (useStripe) {
+        // WooCommerce decides the outcome; the browser only completes any
+        // authentication step and then checks the real order status.
+        const paymentResult = result.payment_result;
+        const nextAction = parseStripeNextAction(paymentResult?.redirect_url);
+
+        if (nextAction) {
+          if (nextAction.kind !== "pi") {
+            throw new Error("This card requires an authentication step we do not support.");
+          }
+          await stripeCardRef.current!.confirmNextAction(nextAction.clientSecret);
+        } else if (paymentResult?.payment_status !== "success") {
+          const detail = paymentResult?.payment_details?.find(
+            (item) => item.key === "errorMessage"
+          )?.value;
+          throw new Error(
+            detail || "Your card payment was not completed. You have not been charged."
+          );
+        }
+
+        if (!result.order_key) {
+          throw new Error("WooCommerce did not return an order key.");
+        }
+
+        const outcome = await waitForPaidOrder(
+          result.order_id,
+          result.order_key,
+          result.billing_address?.email || email.trim()
+        );
+
+        if (outcome === "failed") {
+          throw new Error("Your payment failed. Please try another card.");
+        }
+        if (outcome === "unconfirmed") {
+          throw new Error(
+            `We could not confirm your payment yet for order #${result.order_id}. Please do not pay again; contact us to check the order.`
+          );
+        }
       }
 
       console.debug("[checkout] order created", {
@@ -784,7 +854,7 @@ export default function CheckoutContent() {
         saveOrderSnapshot(result.order_id, {
           email: result.billing_address?.email || email.trim(),
           customerNote: fulfilmentNote,
-          paymentMethod: "Cash on Delivery",
+          paymentMethod: useStripe ? "Credit card (Stripe)" : "Cash on Delivery",
           placedAt: new Date().toISOString(),
         });
         refreshCartCount();
@@ -1238,10 +1308,38 @@ export default function CheckoutContent() {
 
           <div className="checkout-payment">
             <h3>Payment options</h3>
-            <p>
-              Payment methods will be displayed here when the
-              WooCommerce payment gateway is connected.
-            </p>
+            {STRIPE_ENABLED ? (
+              <>
+                <label className="checkout-checkbox">
+                  <input
+                    type="radio"
+                    name="payment-choice"
+                    checked={paymentChoice === "cod"}
+                    onChange={() => setPaymentChoice("cod")}
+                    disabled={placingOrder}
+                  />
+                  <span>Cash on Delivery</span>
+                </label>
+                <label className="checkout-checkbox">
+                  <input
+                    type="radio"
+                    name="payment-choice"
+                    checked={paymentChoice === "stripe"}
+                    onChange={() => setPaymentChoice("stripe")}
+                    disabled={placingOrder}
+                  />
+                  <span>Credit / debit card</span>
+                </label>
+                {paymentChoice === "stripe" && (
+                  <StripeCardForm handleRef={stripeCardRef} disabled={placingOrder} />
+                )}
+              </>
+            ) : (
+              <p>
+                Payment methods will be displayed here when the
+                WooCommerce payment gateway is connected.
+              </p>
+            )}
 
             <p className="checkout-payment-security">
               Your personal data will be used to process your order,
@@ -1271,7 +1369,11 @@ export default function CheckoutContent() {
               onClick={handleContinue}
               disabled={placingOrder}
             >
-              {placingOrder ? "Placing Order..." : "Place Order"}
+              {placingOrder
+                ? paymentChoice === "stripe" && STRIPE_ENABLED
+                  ? "Processing payment..."
+                  : "Placing Order..."
+                : "Place Order"}
             </button>
 
             {orderSuccess && (
@@ -1279,7 +1381,7 @@ export default function CheckoutContent() {
                 <h3>Order placed successfully!</h3>
                 <p>Order number: <strong>#{orderSuccess.orderId}</strong></p>
                 <p>Order status: {orderSuccess.status}</p>
-                <p>Payment method: Cash on Delivery</p>
+                <p>Payment method: {paymentChoice === "stripe" && STRIPE_ENABLED ? "Credit card (Stripe)" : "Cash on Delivery"}</p>
               </div>
             )}
           </div>

@@ -205,7 +205,7 @@ async function runCartRequest(
     localStorage.setItem(CART_TOKEN_KEY, result.token);
   }
 
-  assertCustomerOrder(endpoint, method, result.data);
+  await assertCustomerOrder(endpoint, method, result.data);
 
   return result.data;
 }
@@ -224,7 +224,7 @@ const LOGIN_NOT_VERIFIED_MESSAGE =
 // A logged-in customer must never silently fall back to a guest checkout.
 // The check uses the customer_id WooCommerce itself reports for the draft
 // order (backend-confirmed), not anything decoded on the frontend.
-function assertCustomerOrder(endpoint: string, method: string, data: any) {
+async function assertCustomerOrder(endpoint: string, method: string, data: any) {
   if (!endpoint.startsWith("checkout")) return;
   if (!localStorage.getItem(AUTH_TOKEN_KEY)) return;
 
@@ -240,6 +240,39 @@ function assertCustomerOrder(endpoint: string, method: string, data: any) {
   console.error(
     `[cart-api] ${method} ${endpoint}: backend did not confirm the logged-in customer (customer_id=${customerId})`
   );
+
+  // Find out WHY: is the stored token still valid on WordPress itself?
+  // (The profile endpoint validates the same Bearer token.)
+  const profileUrl = process.env.NEXT_PUBLIC_WORDPRESS_API_URL
+    ? `${process.env.NEXT_PUBLIC_WORDPRESS_API_URL}/profile`
+    : "";
+  if (profileUrl) {
+    try {
+      const profile = await fetch(profileUrl, {
+        headers: { Authorization: `Bearer ${localStorage.getItem(AUTH_TOKEN_KEY)}` },
+        cache: "no-store",
+      });
+
+      if (profile.status === 401 || profile.status === 403) {
+        // Expired, replaced by a newer login elsewhere, or revoked.
+        console.error("[cart-api] diagnosis: the login token is no longer valid on WordPress (expired or replaced).");
+        localStorage.removeItem(AUTH_TOKEN_KEY);
+        throw new Error("Your login has expired. Please sign in again.");
+      }
+
+      if (profile.ok) {
+        console.error(
+          "[cart-api] diagnosis: the token IS valid on WordPress, but the Store API did not apply it. The determine_current_user hook for /wc/store/* is missing or not matching this request."
+        );
+      }
+    } catch (diagnosisError) {
+      if (diagnosisError instanceof Error && diagnosisError.message.startsWith("Your login has expired")) {
+        throw diagnosisError;
+      }
+      // Network problem while diagnosing: fall through to the generic message.
+    }
+  }
+
   throw new Error(LOGIN_NOT_VERIFIED_MESSAGE);
 }
 
