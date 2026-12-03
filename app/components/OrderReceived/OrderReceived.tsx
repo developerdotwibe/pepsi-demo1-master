@@ -554,6 +554,18 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
         </section>
       )}
 
+      <section className="order-received-section order-received-survey">
+        <h2>Share Your Feedback</h2>
+        <iframe
+          src="https://pepsihomedelivery.com/survey-page/"
+          width="100%"
+          height="750"
+          style={{ border: "none" }}
+          title="Customer Feedback Survey"
+          loading="lazy"
+        />
+      </section>
+
       <Link href="/shop" className="order-received-button">
         Continue shopping
       </Link>
