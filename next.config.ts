@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
+  // The WordPress survey proxy (/wp-survey/...) must keep WordPress's own
+  // trailing-slash URLs; otherwise Next and WordPress redirect each other.
+  skipTrailingSlashRedirect: true,
   cacheComponents: false,
   partialPrefetching: false,
   turbopack: {

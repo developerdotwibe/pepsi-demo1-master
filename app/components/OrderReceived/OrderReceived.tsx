@@ -124,6 +124,50 @@ function parseFulfilment(note?: string) {
   };
 }
 
+// Same-origin survey iframe. For a logged-in customer, WordPress first issues
+// a session for the existing Bearer login (via /api/survey-session) so that
+// Survey Maker records the real user; guests simply load the survey.
+function SurveyFrame() {
+  const [src, setSrc] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const authToken = localStorage.getItem("auth_token");
+
+    const start = async () => {
+      if (authToken) {
+        try {
+          await fetch("/api/survey-session", {
+            method: "POST",
+            cache: "no-store",
+            headers: { Authorization: `Bearer ${authToken}` },
+          });
+        } catch {
+          // The survey still works as a guest if the session bridge fails.
+        }
+      }
+      if (!cancelled) setSrc("/wp-survey/survey-page/");
+    };
+
+    start();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!src) return <p>Loading survey...</p>;
+
+  return (
+    <iframe
+      src={src}
+      width="100%"
+      height="750"
+      style={{ border: "none" }}
+      title="Customer Feedback Survey"
+    />
+  );
+}
+
 export default function OrderReceived({ orderId }: { orderId: string }) {
   const searchParams = useSearchParams();
   const orderKey = searchParams.get("key") || "";
@@ -556,14 +600,7 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
 
       <section className="order-received-section order-received-survey">
         <h2>Share Your Feedback</h2>
-        <iframe
-          src="https://pepsihomedelivery.com/survey-page/"
-          width="100%"
-          height="750"
-          style={{ border: "none" }}
-          title="Customer Feedback Survey"
-          loading="lazy"
-        />
+        <SurveyFrame />
       </section>
 
       <Link href="/shop" className="order-received-button">
