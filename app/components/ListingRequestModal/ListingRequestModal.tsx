@@ -1,131 +1,289 @@
+
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import "./ListingRequestModal.css";
 
+interface EverestField {
+  id: string;
+  type: string;
+  label: string;
+  required?: string;
+  placeholder?: string;
+  description?: string;
+  default_value?: string;
+}
+
+interface FormConfig {
+  success: boolean;
+  formId: number;
+  title: string;
+  fields: EverestField[];
+}
+
 export default function ListingRequestModal() {
-    const [open, setOpen] = useState(false);
-    const atBottomRef = useRef(false);
-    const shownRef = useRef(false);
+  const [open, setOpen] = useState(false);
+  const [fields, setFields] = useState<EverestField[]>([]);
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [message, setMessage] = useState("");
+  const [isSuccess, setIsSuccess] = useState(false);
 
-    // Open once each time the user scrolls down to the bottom of the page.
-    useEffect(() => {
-        const onScroll = () => {
-            const reachedBottom =
-                window.innerHeight + window.scrollY >=
-                document.documentElement.scrollHeight - 8;
+  const atBottomRef = useRef(false);
+  const shownRef = useRef(false);
 
-            if (reachedBottom && !shownRef.current) {
-                shownRef.current = true;
-                setOpen(true);
-            }
-        };
+  // Load Everest Forms configuration.
+  useEffect(() => {
+    const loadForm = async () => {
+      try {
+        setLoading(true);
 
-        window.addEventListener("scroll", onScroll, { passive: true });
+        const response = await fetch("/api/everest-form");
+        const data: FormConfig = await response.json();
 
-        return () => window.removeEventListener("scroll", onScroll);
-    }, []);
+        if (!response.ok || !data.success) {
+          throw new Error("Unable to load the form");
+        }
 
-    // Lock page scroll while open + close with the Escape key.
-useEffect(() => {
-  if (!open) return;
+        setFields(data.fields);
 
-  const html = document.documentElement;
-  const body = document.body;
-  const prevHtml = html.style.overflow;
-  const prevBody = body.style.overflow;
+        const initialValues: Record<string, string> = {};
 
-  html.style.overflow = "hidden";
-  body.style.overflow = "hidden";
+        data.fields.forEach((field) => {
+          initialValues[field.id] = field.default_value || "";
+        });
 
-  const onKey = (e: KeyboardEvent) => {
-    if (e.key === "Escape") setOpen(false);
+        setValues(initialValues);
+      } catch (error) {
+        console.error("Form loading error:", error);
+        setMessage("Unable to load the request form. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadForm();
+  }, []);
+
+  // Open once when the user reaches the bottom of the page.
+  useEffect(() => {
+    const onScroll = () => {
+      const reachedBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 8;
+
+      if (reachedBottom && !shownRef.current) {
+        shownRef.current = true;
+        setOpen(true);
+      }
+
+      atBottomRef.current = reachedBottom;
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Lock page scrolling while open and close with Escape.
+  useEffect(() => {
+    if (!open) return;
+
+    const html = document.documentElement;
+    const body = document.body;
+
+    const prevHtml = html.style.overflow;
+    const prevBody = body.style.overflow;
+
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+
+    window.addEventListener("keydown", onKey);
+
+    return () => {
+      html.style.overflow = prevHtml;
+      body.style.overflow = prevBody;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const handleChange = (fieldId: string, value: string) => {
+    setValues((prev) => ({
+      ...prev,
+      [fieldId]: value,
+    }));
   };
-  window.addEventListener("keydown", onKey);
 
-  return () => {
-    html.style.overflow = prevHtml;
-    body.style.overflow = prevBody;
-    window.removeEventListener("keydown", onKey);
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    setSubmitting(true);
+    setMessage("");
+    setIsSuccess(false);
+
+    try {
+      const response = await fetch("/api/everest-form", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          form_fields: values,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Form submission failed");
+      }
+
+      setIsSuccess(true);
+      setMessage(result.message);
+
+      // Reset the fields after successful submission.
+      const resetValues: Record<string, string> = {};
+
+      fields.forEach((field) => {
+        resetValues[field.id] = field.default_value || "";
+      });
+
+      setValues(resetValues);
+    } catch (error) {
+      setIsSuccess(false);
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
-}, [open]);
+
+  const renderField = (field: EverestField) => {
+    const required = field.required === "1";
+    const value = values[field.id] || "";
+
     return (
-        <div
-            className={`lrm${open ? " is-open" : ""}`}
-            onClick={() => setOpen(false)}
-            aria-hidden={!open}
-        >
-            <div
-                className="lrm-dialog"
-                role="dialog"
-                aria-modal="true"
-                aria-label="Request a product"
-                onClick={(e) => e.stopPropagation()}
-            >
-                <button
-                    type="button"
-                    className="lrm-close"
-                    onClick={() => setOpen(false)}
-                    aria-label="Close"
-                >
-                    &times;
-                </button>
-                <div className="product-form-scroll-div" data-lenis-prevent >
-                    <h2>We carry a wide selection of products</h2>
-                    <p>
-                        <span>keep adding more for free home delivery or curbside pickup.</span>
-                       
-                        If you don&apos;t see your favorite beverage,please let us know!
-                    </p>
+      <div className="lrm-field" key={field.id}>
+        <label htmlFor={`lrm-${field.id}`}>
+          {field.label}
+          {required && " *"}
+        </label>
 
-                    <form className="lrm-form" onSubmit={(e) => e.preventDefault()}>
-                        <div className="lrm-row">
-                            <div className="lrm-field">
-                                <label htmlFor="lrm-name">Name *</label>
-                                <input id="lrm-name" name="name" type="text" required />
-                            </div>
+        {field.type === "textarea" ? (
+          <textarea
+            id={`lrm-${field.id}`}
+            name={field.id}
+            rows={4}
+            placeholder={field.placeholder || ""}
+            value={value}
+            required={required}
+            onChange={(e) => handleChange(field.id, e.target.value)}
+          />
+        ) : (
+          <input
+            id={`lrm-${field.id}`}
+            name={field.id}
+            type={
+              field.type === "email"
+                ? "email"
+                : field.type === "phone"
+                  ? "tel"
+                  : "text"
+            }
+            placeholder={field.placeholder || ""}
+            value={value}
+            required={required}
+            onChange={(e) => handleChange(field.id, e.target.value)}
+          />
+        )}
 
-                            <div className="lrm-field">
-                                <label htmlFor="lrm-email">Email *</label>
-                                <input id="lrm-email" name="email" type="email" required />
-                            </div>
-
-                            <div className="lrm-field">
-                                <label htmlFor="lrm-phone">Phone *</label>
-                                <div className="lrm-phone">
-                                    <select name="country" defaultValue="+31" aria-label="Country code">
-                                        <option value="+31">+31</option>
-                                    </select>
-                                    <input
-                                        id="lrm-phone"
-                                        name="phone"
-                                        type="tel"
-                                        defaultValue="06 12345678"
-                                        required
-                                    />
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="lrm-field">
-                            <label htmlFor="lrm-comment">Comment *</label>
-                            <textarea
-                                id="lrm-comment"
-                                name="comment"
-                                rows={4}
-                                defaultValue="Which drink or flavor should we carry?"
-                                required
-                            />
-                        </div>
-
-                        <button type="submit" className="lrm-submit">
-                            Send request
-                        </button>
-                    </form>
-                </div>
-
-            </div>
-        </div>
+        {field.description && (
+          <small>{field.description}</small>
+        )}
+      </div>
     );
+  };
+
+  return (
+    <div
+      className={`lrm${open ? " is-open" : ""}`}
+      onClick={() => setOpen(false)}
+      aria-hidden={!open}
+    >
+      <div
+        className="lrm-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Request a product"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          className="lrm-close"
+          onClick={() => setOpen(false)}
+          aria-label="Close"
+        >
+          &times;
+        </button>
+
+        <div className="product-form-scroll-div" data-lenis-prevent>
+          <h2>We carry a wide selection of products</h2>
+
+          <p>
+            <span>
+              Keep adding more for free home delivery or curbside pickup.
+            </span>
+            If you don't see your favorite beverage, please let us know!
+          </p>
+
+          {loading ? (
+            <p>Loading form...</p>
+          ) : (
+            <form className="lrm-form" onSubmit={handleSubmit}>
+              {fields.length > 0 && (
+                <>
+                  <div className="lrm-row">
+                    {fields
+                      .filter((field) => field.type !== "textarea")
+                      .map(renderField)}
+                  </div>
+
+                  {fields
+                    .filter((field) => field.type === "textarea")
+                    .map(renderField)}
+                </>
+              )}
+
+              {message && (
+                <p
+                  className={`lrm-message ${
+                    isSuccess ? "success" : "error"
+                  }`}
+                  role="status"
+                >
+                  {message}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                className="lrm-submit"
+                disabled={submitting || fields.length === 0}
+              >
+                {submitting ? "Submitting..." : "Send request"}
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 }
