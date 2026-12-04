@@ -1,13 +1,7 @@
 
 // import Header from "../components/header/Header";
 // import Footer from "../components/footer/Footer";
-import {
-    mapCategoryProducts,
-    mapFilteredProducts,
-    ApiCategory,
-    FilteredProductsResponse,
-    ProductCategory,
-} from "../data/products";
+import { mapCategoryProducts, mapFilteredProducts, ApiCategory, FilteredProductsResponse, ProductCategory } from "../data/products";
 import ProductsClient from "./ProductsClient";
 import { FilterValues } from "../components/pruduct-list/prd-filter";
 

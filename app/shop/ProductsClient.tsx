@@ -4,11 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-
-import PrdFilter, {
-    FilterValues,
-} from "../components/pruduct-list/prd-filter";
-
+import PrdFilter, { FilterValues, } from "../components/pruduct-list/prd-filter";
 import { ProductCategory } from "../data/products";
 import FloatingCart from "../components/FloatingCart";
 import SmoothScroll from "../components/SmoothScroll";
