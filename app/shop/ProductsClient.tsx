@@ -41,6 +41,8 @@ export default function ProductsClient({
         return textarea.value;
     };
 
+    const hasProducts = categories.some( (category) => category.products && category.products.length > 0 );
+
     // Update product data whenever the server provides new data.
     useEffect(() => {
         setCategories(initialCategories);
@@ -121,6 +123,17 @@ export default function ProductsClient({
     };
 
     const resetFilters = () => {
+        const defaultFilters: FilterValues = {
+            search: "",
+            brand: "all",
+            type: "all",
+            size: "all",
+            sort: "",
+        };
+        setFilters(defaultFilters);
+        setCategories(initialCategories);
+        setError("");
+        setIsFiltered(false);
         router.push("/shop");
     };
 
@@ -139,7 +152,7 @@ export default function ProductsClient({
                             onChange={handleFilterChange}
                         />
 
-                        { error ? (
+                        {error ? (
                             <div className="products-empty-state">
                                 <h3>{error}</h3>
 
@@ -150,26 +163,28 @@ export default function ProductsClient({
                                     Try Again
                                 </button>
                             </div>
-                        ) : categories.length > 0 ? (
+                        ) : hasProducts ? (
                             <div className="products-category-list">
-                                {categories.map((category) => (
-                                    <section
-                                        className="products-category-section"
-                                        key={category.id}
-                                    >
-                                        {!isFiltered && (
-                                            <h2 className="products-category-title">
-                                                {decodeHtmlEntities(category.name)}
-                                            </h2>
-                                        )}
+                                {categories.map((category) => {
+                                    // Do not render categories without products.
+                                    if (!category.products || category.products.length === 0) {
+                                        return null;
+                                    }
 
-                                        <div className="products-grid">
-                                            {category.products.map(
-                                                (product, idx) => (
-                                                    <div
-                                                        className="products-card"
-                                                        key={product.id}
-                                                    >
+                                    return (
+                                        <section
+                                            className="products-category-section"
+                                            key={category.id}
+                                        >
+                                            {!isFiltered && (
+                                                <h2 className="products-category-title">
+                                                    {decodeHtmlEntities(category.name)}
+                                                </h2>
+                                            )}
+
+                                            <div className="products-grid">
+                                                {category.products.map((product, idx) => (
+                                                    <div className="products-card" key={product.id}>
                                                         <div className="product-card-img-wrap">
                                                             <div className="product-card-glow" />
 
@@ -186,8 +201,10 @@ export default function ProductsClient({
                                                         <div className="product-card-info">
                                                             <h3>{product.name}</h3>
                                                             <p>{product.desc}</p>
+
                                                             <p>
-                                                                {product.type === "variable" && product.priceRange
+                                                                {product.type === "variable" &&
+                                                                product.priceRange
                                                                     ? `$${product.priceRange.min.toFixed(2)} - $${product.priceRange.max.toFixed(2)}`
                                                                     : `$${product.price.toFixed(2)}`}
                                                             </p>
@@ -200,24 +217,23 @@ export default function ProductsClient({
                                                             </Link>
                                                         </div>
                                                     </div>
-                                                )
-                                            )}
-                                        </div>
-                                    </section>
-                                ))}
+                                                ))}
+                                            </div>
+                                        </section>
+                                    );
+                                })}
                             </div>
                         ) : (
                             <div className="products-empty-state">
-                                <h3>No products match your selection</h3>
+                                <h3>No Products Found</h3>
+
                                 <p>
-                                    Try clearing filters or search terms.
+                                    We couldn't find any products matching your selected filters.
+                                    Try adjusting your search or removing some filters.
                                 </p>
 
-                                <button
-                                    type="button"
-                                    onClick={resetFilters}
-                                >
-                                    Reset Filters
+                                <button type="button" onClick={resetFilters}>
+                                    Clear All Filters
                                 </button>
                             </div>
                         )}

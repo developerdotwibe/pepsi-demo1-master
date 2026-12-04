@@ -73,6 +73,8 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
 
     const currentValues = values || localValues;
 
+    useEffect(() => { if (values) { setLocalValues(values); } }, [values]);
+
     useEffect(() => {
         const fetchFilterOptions = async () => {
             try {
