@@ -31,12 +31,12 @@ interface HeaderProps {
         facebooklink?: string[];
         linkedinlink?: string[];
     };
+    menuItems: ApiMenuItem[];
 }
 
-export default function Header({ generalSettings }: HeaderProps) {
+export default function Header({ generalSettings, menuItems }: HeaderProps) {
     const [open, setOpen] = useState(false);
     const pathname = usePathname();
-    const [menuItems, setMenuItems] = useState<ApiMenuItem[]>([]);
     const headerText = generalSettings?.header_text_new?.[0] || "";
     const logoId = generalSettings?.site_logo_new?.[0];
     const facebookUrl = generalSettings?.facebooklink?.[0] || "#";
@@ -44,28 +44,6 @@ export default function Header({ generalSettings }: HeaderProps) {
     const logoUrl = logoId
         ? `${process.env.NEXT_PUBLIC_WORDPRESS_API_URL?.replace("/wp-json/custom/v1", "")}/wp-content/uploads/`
         : "/images/icons/header-logo.svg";
-
-    useEffect(() => {
-        const fetchMenu = async () => {
-            try {
-                const response = await fetch(
-                    `${process.env.NEXT_PUBLIC_WORDPRESS_API_URL}/menu/top`
-                );
-
-                if (!response.ok) {
-                    throw new Error("Failed to fetch menu");
-                }
-
-                const data: ApiMenuItem[] = await response.json();
-
-                setMenuItems(data);
-            } catch (error) {
-                console.error("Error fetching header menu:", error);
-            }
-        };
-
-        fetchMenu();
-    }, []);
 
     // Close the menu and search bar when the page changes
     useEffect(() => {

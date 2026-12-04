@@ -84,10 +84,28 @@ async function getGeneralSettings() {
     }
 }
 
+async function getHeaderMenu() {
+    try {
+        const response = await fetch(
+            `${process.env.NEXT_PUBLIC_WORDPRESS_API_URL}/menu/top`,
+            { cache: "no-store" }
+        );
+
+        if (!response.ok) {
+            throw new Error("Failed to fetch header menu");
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error("Header menu API error:", error);
+        return [];
+    }
+}
+
 export default async function RootLayout({
     children,
 }: Readonly<{ children: React.ReactNode }>) {
-    const generalSettings = await getGeneralSettings();
+    const [generalSettings, menuItems] = await Promise.all([ getGeneralSettings(), getHeaderMenu(), ]);
 
     return (
         <html
@@ -96,7 +114,7 @@ export default async function RootLayout({
         >
             <body className="min-h-full flex flex-col">
                 <CartProvider>
-                    <SiteLayout generalSettings={generalSettings}>
+                    <SiteLayout generalSettings={generalSettings} menuItems={menuItems} >
                         {children}
                     </SiteLayout>
 

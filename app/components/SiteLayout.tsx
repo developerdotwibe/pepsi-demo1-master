@@ -2,6 +2,16 @@ import Header from "./header/Header";
 import Footer from "./footer/Footer";
 import type { ReactNode } from "react";
 
+interface ApiMenuItem {
+    id: number;
+    title: string;
+    url: string;
+    parent: string;
+    order: number;
+    image_id: number | null;
+    image: string | null;
+}
+
 interface SiteLayoutProps {
     children: ReactNode;
     generalSettings: {
@@ -9,16 +19,23 @@ interface SiteLayoutProps {
         linkedinlink?: string[];
         [key: string]: any;
     };
+    menuItems: ApiMenuItem[];
 }
 
 export default function SiteLayout({
     children,
     generalSettings,
+    menuItems,
 }: SiteLayoutProps) {
     return (
         <>
-            <Header generalSettings={generalSettings} />
+            <Header
+                generalSettings={generalSettings}
+                menuItems={menuItems}
+            />
+
             {children}
+
             <Footer generalSettings={generalSettings} />
         </>
     );
