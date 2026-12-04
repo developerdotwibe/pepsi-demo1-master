@@ -10,7 +10,7 @@ const SOCIALS = [
     { icon: "cart-icon.svg", label: "Cart" },
     { icon: "fb-icon.svg", label: "Facebook" },
     { icon: "linkedin-icon.svg", label: "LinkedIn" },
-    { icon: "login-icon.svg", label: "Login" },
+    { icon: "account-icon.svg", label: "Login" },
 ];
 
 interface ApiMenuItem {
