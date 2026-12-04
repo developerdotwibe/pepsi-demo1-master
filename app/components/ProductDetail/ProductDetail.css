@@ -25,13 +25,6 @@
   line-height: 1.65;
 }
 
-/* Centered container matching Figma side margins */
-.product-page .container {
-  width: min(1080px, calc(100% - 48px));
-  max-width: 1080px;
-  margin-inline: auto;
-}
-
 /* ===== Top section ===== */
 .product-top {
   padding: 52px 0 68px;
@@ -584,10 +577,6 @@
 
 /* ===== Tablet (641px - 1023px) ===== */
 @media (min-width: 641px) and (max-width: 1023px) {
-  .product-page .container {
-    width: calc(100% - 40px);
-  }
-
   .product-top {
     padding: 32px 0 44px;
   }
@@ -723,10 +712,6 @@
 
 /* ===== Mobile (<= 640px) ===== */
 @media (max-width: 640px) {
-  .product-page .container {
-    width: calc(100% - 32px);
-  }
-
   .product-top {
     padding: 20px 0 32px;
   }
