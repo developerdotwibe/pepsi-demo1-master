@@ -67,7 +67,7 @@ interface CartData {
 }
 
 interface CartContentProps {
-    pickupMessage: string;
+  pickupMessage: string;
 }
 
 export default function CartContent({ pickupMessage }: CartContentProps) {
@@ -85,6 +85,7 @@ export default function CartContent({ pickupMessage }: CartContentProps) {
   const [checkoutError, setCheckoutError] = useState("");
 
   const decodeHtmlEntities = (text: string) => {
+    if (typeof document === "undefined") return text;
     const textarea = document.createElement("textarea");
     textarea.innerHTML = text;
     return textarea.value;
@@ -136,6 +137,9 @@ export default function CartContent({ pickupMessage }: CartContentProps) {
 
       setCart(updatedCart);
       setCartCount(updatedCart?.items_count || 0);
+      if ((updatedCart?.items_count || 0) >= 3) {
+        setCheckoutError("");
+      }
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Unable to update quantity."
@@ -229,135 +233,310 @@ export default function CartContent({ pickupMessage }: CartContentProps) {
     }
   };
 
+  const renderBreadcrumb = () => (
+    <nav className="cart-breadcrumb" aria-label="Breadcrumb">
+      <Link href="/">Home</Link>
+      <span>/</span>
+      <Link href="/shop">Products</Link>
+      <span>/</span>
+      <span className="current" aria-current="page">Cart</span>
+    </nav>
+  );
+
   if (loading) {
-    return <div className="cart-status">Loading cart...</div>;
+    return (
+      <div className="cart-content">
+        {renderBreadcrumb()}
+        <div className="cart-status" role="status" aria-live="polite">
+          <div className="cart-spinner" aria-hidden="true" />
+          <h2>Loading your cart</h2>
+          <p>Fetching your selected items and order totals...</p>
+        </div>
+      </div>
+    );
   }
 
   if (error && !cart) {
     return (
-      <div className="cart-status">
-        <p>{error}</p>
-        <button onClick={loadCart}>Try Again</button>
+      <div className="cart-content">
+        {renderBreadcrumb()}
+        <div className="cart-status cart-status-error">
+          <h2>Unable to load cart</h2>
+          <p>{error}</p>
+          <button type="button" className="cart-pill-btn" onClick={loadCart}>
+            Try Again
+          </button>
+        </div>
       </div>
     );
   }
 
   if (!cart || !Array.isArray(cart.items) || cart.items.length === 0) {
     return (
-      <div className="cart-empty">
-        <h2>Your cart is empty</h2>
-        <p>You haven't added any products to your cart yet.</p>
-        <Link href="/shop">Continue Shopping</Link>
+      <div className="cart-content">
+        {renderBreadcrumb()}
+        <div className="cart-empty">
+          <div className="cart-empty-icon" aria-hidden="true">
+            <svg
+              width="36"
+              height="36"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="9" cy="21" r="1" />
+              <circle cx="20" cy="21" r="1" />
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+            </svg>
+          </div>
+          <h2>Your cart is empty</h2>
+          <p>You haven&apos;t added any products to your cart yet.</p>
+          <Link href="/shop" className="cart-pill-btn">
+            Continue Shopping
+          </Link>
+        </div>
       </div>
     );
   }
 
   const currency = cart.totals;
+  const itemsRemainingForDelivery = Math.max(0, 3 - cart.items_count);
 
   return (
     <div className="cart-content">
+      {renderBreadcrumb()}
+
       <div className="cart-heading">
-        <h1>Shopping Cart</h1>
-        <p>{cart.items_count} item(s) in your cart</p>
-      </div>
-
-      {error && <p className="cart-error">{error}</p>}
-
-      <div className="cart-layout">
-        <div className="cart-products">
-          {cart.items.map((item) => (
-            <div className="cart-item" key={item.key}>
-              <div className="cart-item-image">
-                {item.images[0]?.src && (
-                  <Image
-                    src={item.images[0].src}
-                    alt={item.images[0].alt || item.name}
-                    width={110}
-                    height={110}
-                  />
-                )}
-              </div>
-
-              <div className="cart-item-details">
-                <h3>
-                  <Link href={item.permalink}>
-                    {decodeHtmlEntities(item.name)}
-                  </Link>
-                </h3>
-
-                <p className="cart-item-price">
-                  {formatPrice(
-                    item.prices.price,
-                    currency.currency_minor_unit,
-                    currency.currency_prefix,
-                    currency.currency_suffix
-                  )}
-                </p>
-
-                <div className="cart-item-actions">
-                  <div className="cart-quantity">
-                    <button
-                      type="button"
-                      disabled={
-                        updatingKey === item.key ||
-                        !item.quantity_limits.editable ||
-                        item.quantity <= item.quantity_limits.minimum
-                      }
-                      onClick={() =>
-                        updateQuantity(item.key, item.quantity - 1)
-                      }
-                    >
-                      −
-                    </button>
-
-                    <span>{item.quantity}</span>
-
-                    <button
-                      type="button"
-                      disabled={
-                        updatingKey === item.key ||
-                        !item.quantity_limits.editable ||
-                        item.quantity >= item.quantity_limits.maximum
-                      }
-                      onClick={() =>
-                        updateQuantity(item.key, item.quantity + 1)
-                      }
-                    >
-                      +
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    className="cart-remove"
-                    disabled={updatingKey === item.key}
-                    onClick={() => removeItem(item.key)}
-                  >
-                    {updatingKey === item.key ? "Updating..." : "Remove"}
-                  </button>
-                </div>
-              </div>
-
-              <div className="cart-item-total">
-                {formatPrice(
-                  item.totals.line_subtotal,
-                  currency.currency_minor_unit,
-                  currency.currency_prefix,
-                  currency.currency_suffix
-                )}
-              </div>
-            </div>
-          ))}
+        <div className="cart-heading-title">
+          <h1>Shopping Cart</h1>
+          <p>
+            {cart.items_count} {cart.items_count === 1 ? "item" : "items"} in your cart
+          </p>
         </div>
 
-        <aside className="cart-summary">
+        <div
+          className={`cart-fulfillment-badge ${
+            deliveryOption === "pickup"
+              ? "is-pickup"
+              : itemsRemainingForDelivery === 0
+              ? "is-ready"
+              : "is-pending"
+          }`}
+        >
+          {deliveryOption === "pickup"
+            ? "Warehouse pickup selected"
+            : itemsRemainingForDelivery === 0
+            ? "Free home delivery unlocked"
+            : `Add ${itemsRemainingForDelivery} more item${itemsRemainingForDelivery === 1 ? "" : "s"} for free home delivery`}
+        </div>
+      </div>
+
+      {error && (
+        <div className="cart-error" role="alert">
+          {error}
+        </div>
+      )}
+
+      <div className="cart-layout">
+        <div className="cart-left">
+          <div className="cart-products">
+            {cart.items.map((item) => {
+              const isUpdating = updatingKey === item.key;
+              const decodedName = decodeHtmlEntities(item.name);
+
+              return (
+                <article
+                  className={`cart-item${isUpdating ? " is-updating" : ""}`}
+                  key={item.key}
+                >
+                  <Link
+                    href={item.permalink}
+                    className="cart-item-image"
+                    aria-label={decodedName}
+                  >
+                    {item.images[0]?.src ? (
+                      <Image
+                        src={item.images[0].src}
+                        alt={item.images[0].alt || decodedName}
+                        width={110}
+                        height={110}
+                      />
+                    ) : (
+                      <span className="cart-item-placeholder" aria-hidden="true">
+                        No Image
+                      </span>
+                    )}
+                  </Link>
+
+                  <div className="cart-item-details">
+                    <h3>
+                      <Link href={item.permalink}>{decodedName}</Link>
+                    </h3>
+
+                    <p className="cart-item-price">
+                      {formatPrice(
+                        item.prices.price,
+                        currency.currency_minor_unit,
+                        currency.currency_prefix,
+                        currency.currency_suffix
+                      )}{" "}
+                      <span>each</span>
+                    </p>
+
+                    <div className="cart-item-actions">
+                      <div
+                        className="cart-quantity"
+                        role="group"
+                        aria-label={`Quantity for ${decodedName}`}
+                      >
+                        <button
+                          type="button"
+                          aria-label={`Decrease quantity of ${decodedName}`}
+                          disabled={
+                            isUpdating ||
+                            !item.quantity_limits.editable ||
+                            item.quantity <= item.quantity_limits.minimum
+                          }
+                          onClick={() =>
+                            updateQuantity(item.key, item.quantity - 1)
+                          }
+                        >
+                          &minus;
+                        </button>
+
+                        <span aria-live="polite">{item.quantity}</span>
+
+                        <button
+                          type="button"
+                          aria-label={`Increase quantity of ${decodedName}`}
+                          disabled={
+                            isUpdating ||
+                            !item.quantity_limits.editable ||
+                            item.quantity >= item.quantity_limits.maximum
+                          }
+                          onClick={() =>
+                            updateQuantity(item.key, item.quantity + 1)
+                          }
+                        >
+                          +
+                        </button>
+                      </div>
+
+                      <button
+                        type="button"
+                        className="cart-remove"
+                        disabled={isUpdating}
+                        onClick={() => removeItem(item.key)}
+                      >
+                        <svg
+                          width="15"
+                          height="15"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <polyline points="3 6 5 6 21 6" />
+                          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                          <path d="M10 11v6" />
+                          <path d="M14 11v6" />
+                          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                        </svg>
+                        <span>{isUpdating ? "Updating..." : "Remove"}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="cart-item-total">
+                    <span className="cart-item-total-label">Subtotal</span>
+                    <strong>
+                      {formatPrice(
+                        item.totals.line_subtotal,
+                        currency.currency_minor_unit,
+                        currency.currency_prefix,
+                        currency.currency_suffix
+                      )}
+                    </strong>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          <section className="delivery-options" aria-labelledby="delivery-options-heading">
+            <h3 id="delivery-options-heading">How would you like to get your order?</h3>
+
+            <div className="delivery-option-list">
+              <label
+                className={`delivery-option-card${
+                  deliveryOption === "delivery" ? " is-selected" : ""
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="delivery_or_pickup"
+                  value="delivery"
+                  checked={deliveryOption === "delivery"}
+                  onChange={() => {
+                    setDeliveryOption("delivery");
+                    localStorage.setItem("delivery_or_pickup", "delivery");
+                    setCheckoutError("");
+                  }}
+                />
+                <span className="delivery-radio-indicator" aria-hidden="true" />
+                <span className="delivery-option-text">
+                  <strong>Free Home Delivery</strong>
+                  <span>Free delivery to my door with a 3 item minimum purchase.</span>
+                </span>
+              </label>
+
+              <label
+                className={`delivery-option-card${
+                  deliveryOption === "pickup" ? " is-selected" : ""
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="delivery_or_pickup"
+                  value="pickup"
+                  checked={deliveryOption === "pickup"}
+                  onChange={() => {
+                    setDeliveryOption("pickup");
+                    localStorage.setItem("delivery_or_pickup", "pickup");
+                    setCheckoutError("");
+                  }}
+                />
+                <span className="delivery-radio-indicator" aria-hidden="true" />
+                <span className="delivery-option-text">
+                  <strong>Warehouse Pick Up</strong>
+                  <span>Warehouse pick up at Pepsi Cola CU Bottling Co. in Champaign.</span>
+                </span>
+              </label>
+            </div>
+
+            {deliveryOption === "pickup" && pickupMessage && (
+              <div className="cart-pickup-banner">
+                {decodeHtmlEntities(pickupMessage)}
+              </div>
+            )}
+          </section>
+        </div>
+
+        <aside className="cart-summary" aria-label="Order summary">
           <h2>Cart Summary</h2>
 
           <form className="cart-coupon-form" onSubmit={applyCoupon}>
-            <h3>Have a coupon?</h3>
+            <label htmlFor="cart-coupon-code">Have a coupon?</label>
 
             <div className="cart-coupon-input">
               <input
+                id="cart-coupon-code"
                 type="text"
                 placeholder="Enter coupon code"
                 value={couponCode}
@@ -374,77 +553,81 @@ export default function CartContent({ pickupMessage }: CartContentProps) {
             </div>
 
             {couponMessage && (
-              <p className={`cart-coupon-message ${couponMessageType}`}>
+              <p className={`cart-coupon-message ${couponMessageType}`} role="status">
                 {decodeHtmlEntities(couponMessage)}
               </p>
             )}
           </form>
 
-          <div className="cart-summary-row">
-            <span>Subtotal</span>
-            <span>
-              {formatPrice(
-                currency.total_items,
-                currency.currency_minor_unit,
-                currency.currency_prefix,
-                currency.currency_suffix
-              )}
-            </span>
-          </div>
-
-          {cart.coupons?.map((coupon) => (
-            <div
-              className="cart-summary-row cart-coupon-discount"
-              key={coupon.code}
-            >
-              <div className="cart-applied-coupon">
-                <span>Coupon ({coupon.code})</span>
-                <span className="cart-coupon-applied-label">Applied</span>
-
-                <button
-                  type="button"
-                  className="cart-remove-coupon"
-                  onClick={() => removeCoupon(coupon.code)}
-                  disabled={couponLoading}
-                >
-                  Remove
-                </button>
-              </div>
-
-              <strong>
-                -
+          <div className="cart-summary-rows">
+            <div className="cart-summary-row">
+              <span>Subtotal</span>
+              <span className="cart-summary-amount">
                 {formatPrice(
-                  coupon.totals.total_discount,
-                  coupon.totals.currency_minor_unit,
-                  coupon.totals.currency_prefix,
-                  coupon.totals.currency_suffix
+                  currency.total_items,
+                  currency.currency_minor_unit,
+                  currency.currency_prefix,
+                  currency.currency_suffix
+                )}
+              </span>
+            </div>
+
+            {cart.coupons?.map((coupon) => (
+              <div
+                className="cart-summary-row cart-coupon-discount"
+                key={coupon.code}
+              >
+                <div className="cart-applied-coupon">
+                  <div className="cart-applied-coupon-top">
+                    <span>Coupon ({coupon.code})</span>
+                    <span className="cart-coupon-applied-label">Applied</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="cart-remove-coupon"
+                    onClick={() => removeCoupon(coupon.code)}
+                    disabled={couponLoading}
+                  >
+                    Remove
+                  </button>
+                </div>
+
+                <strong className="cart-summary-amount">
+                  -
+                  {formatPrice(
+                    coupon.totals.total_discount,
+                    coupon.totals.currency_minor_unit,
+                    coupon.totals.currency_prefix,
+                    coupon.totals.currency_suffix
+                  )}
+                </strong>
+              </div>
+            ))}
+
+            <div className="cart-summary-row">
+              <span>Tax</span>
+              <span className="cart-summary-amount">
+                {formatPrice(
+                  currency.total_tax,
+                  currency.currency_minor_unit,
+                  currency.currency_prefix,
+                  currency.currency_suffix
+                )}
+              </span>
+            </div>
+
+            <div className="cart-summary-row cart-grand-total">
+              <strong>Total</strong>
+              <strong className="cart-summary-amount">
+                {formatPrice(
+                  currency.total_price,
+                  currency.currency_minor_unit,
+                  currency.currency_prefix,
+                  currency.currency_suffix
                 )}
               </strong>
             </div>
-          ))}
-
-          <div className="cart-summary-row">
-            <span>Tax</span>
-            <span>
-              {formatPrice(
-                currency.total_tax,
-                currency.currency_minor_unit,
-                currency.currency_prefix,
-                currency.currency_suffix
-              )}
-            </span>
-          </div>
-
-          <div className="cart-summary-row cart-grand-total">
-            <strong>Total</strong>
-            <strong>
-              {formatPrice(
-                currency.total_price,
-                currency.currency_minor_unit,
-                currency.currency_prefix,
-                currency.currency_suffix
-              )}
-            </strong>
           </div>
 
           <p className="cart-shipping-note">
@@ -470,53 +653,15 @@ export default function CartContent({ pickupMessage }: CartContentProps) {
           </button>
 
           {checkoutError && (
-            <p className="cart-checkout-error">
+            <p className="cart-checkout-error" role="alert">
               {checkoutError}
             </p>
           )}
 
           <Link href="/shop" className="continue-shopping">
-            Continue Shopping
+            &larr; Continue Shopping
           </Link>
         </aside>
-
-        <div className="delivery-options">
-          <h3>How would you like to get your order?</h3>
-
-          <label>
-            <input
-              type="radio"
-              name="delivery_or_pickup"
-              value="delivery"
-              checked={deliveryOption === "delivery"}
-              onChange={() => {
-                setDeliveryOption("delivery");
-                localStorage.setItem("delivery_or_pickup", "delivery");
-              }}
-            />
-            Free delivery to my door with a 3 item minimum purchase.
-          </label>
-
-          <label>
-            <input
-              type="radio"
-              name="delivery_or_pickup"
-              value="pickup"
-              checked={deliveryOption === "pickup"}
-              onChange={() => {
-                setDeliveryOption("pickup");
-                localStorage.setItem("delivery_or_pickup", "pickup");
-              }}
-            />
-            Warehouse pick up at Pepsi Cola CU Bottling Co. in Champaign.
-          </label>
-
-          {deliveryOption === "pickup" && pickupMessage && (
-              <div className="cart-pickup-banner">
-                  {decodeHtmlEntities(pickupMessage)}
-              </div>
-          )}
-        </div>
       </div>
     </div>
   );
