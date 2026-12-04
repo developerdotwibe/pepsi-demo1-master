@@ -15,7 +15,6 @@ export default function DeliveryPickupPage() {
     <>
     <SmoothScroll />
     <PageLoader />
-    <Header />
     <main className="delivery-page">
         <section className="inner-banner-hero">
             <div className="banner-inner">
@@ -69,7 +68,6 @@ export default function DeliveryPickupPage() {
       </div>
     </main>
     <FloatingCart />
-    <Footer />
     </>
   );
 }
