@@ -6,6 +6,7 @@ interface ApiMenuItem {
     id: number;
     title: string;
     url: string;
+    slug: string | null;
     parent: string;
     order: number;
     image_id: number | null;
