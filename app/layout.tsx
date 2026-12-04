@@ -5,77 +5,104 @@ import PepsiFont from "next/font/local";
 import HelveticaFont from "next/font/local";
 import { CartProvider } from "./context/CartContext";
 import GlobalContactPopup from "./components/GlobalContactPopup/GlobalContactPopup";
+import SiteLayout from "./components/SiteLayout";
 
 const pepsifont = PepsiFont({
-  src : [
-    {
-      path: '../public/fonts/Pepsi-regular.woff',
-      weight: '400',
-      style: 'normal',
-    },
-    {
-      path: '../public/fonts/Pepsi-shrink.woff',
-      weight: '700',
-      style: 'normal',
-    },
-    {
-      path: '../public/fonts/Pepsi-wide.woff',
-      weight: '700',
-      style: 'normal',
-    }
-  ],
-  variable:"--font-pepsi",
+    src: [
+        {
+            path: "../public/fonts/Pepsi-regular.woff",
+            weight: "400",
+            style: "normal",
+        },
+        {
+            path: "../public/fonts/Pepsi-shrink.woff",
+            weight: "700",
+            style: "normal",
+        },
+        {
+            path: "../public/fonts/Pepsi-wide.woff",
+            weight: "700",
+            style: "normal",
+        },
+    ],
+    variable: "--font-pepsi",
 });
 
 const helveticafont = HelveticaFont({
-  src : [
-    {
-      path: '../public/fonts/HelveticaNeueRegular.woff',
-      weight: '400',
-      style: 'normal',
-    },
-    {
-      path: '../public/fonts/HelveticaNeueMedium.woff',
-      weight: '600',
-      style: 'normal',
-    },
-    {
-      path: '../public/fonts/HelveticaNeueBold.woff',
-      weight: '800',
-      style: 'normal',
-    }
-  ],
-  variable:"--font-helvetica",
+    src: [
+        {
+            path: "../public/fonts/HelveticaNeueRegular.woff",
+            weight: "400",
+            style: "normal",
+        },
+        {
+            path: "../public/fonts/HelveticaNeueMedium.woff",
+            weight: "600",
+            style: "normal",
+        },
+        {
+            path: "../public/fonts/HelveticaNeueBold.woff",
+            weight: "800",
+            style: "normal",
+        },
+    ],
+    variable: "--font-helvetica",
 });
 
 const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+    variable: "--font-geist-sans",
+    subsets: ["latin"],
 });
 
 const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+    variable: "--font-geist-mono",
+    subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "Pepsi Home Delivery",
-  description: "Delivering Pepsi products to your doorstep",
+    title: "Pepsi Home Delivery",
+    description: "Delivering Pepsi products to your doorstep",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
-  return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${pepsifont.variable} ${helveticafont.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">
-        <CartProvider>
-          {children}
-          <GlobalContactPopup />
-        </CartProvider>
-      </body>
+async function getGeneralSettings() {
+    try {
+        const response = await fetch(
+            `${process.env.NEXT_PUBLIC_WORDPRESS_API_URL}/page/general-settings`,
+            { cache: "no-store" }
+        );
 
-    </html>
-  );
+        if (!response.ok) {
+            throw new Error("Failed to fetch general settings");
+        }
+
+        const data = await response.json();
+
+        return data?.["wck-meta"] || {};
+    } catch (error) {
+        console.error("General settings API error:", error);
+        return {};
+    }
+}
+
+export default async function RootLayout({
+    children,
+}: Readonly<{ children: React.ReactNode }>) {
+    const generalSettings = await getGeneralSettings();
+
+    return (
+        <html
+            lang="en"
+            className={`${geistSans.variable} ${geistMono.variable} ${pepsifont.variable} ${helveticafont.variable} h-full antialiased`}
+        >
+            <body className="min-h-full flex flex-col">
+                <CartProvider>
+                    <SiteLayout generalSettings={generalSettings}>
+                        {children}
+                    </SiteLayout>
+
+                    <GlobalContactPopup />
+                </CartProvider>
+            </body>
+        </html>
+    );
 }

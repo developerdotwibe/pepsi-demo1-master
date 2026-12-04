@@ -1,6 +1,6 @@
 import AboutUs from "../components/AboutUs/AboutUs";
-import Header from "../components/header/Header";
-import Footer from "../components/footer/Footer";
+// import Header from "../components/header/Header";
+// import Footer from "../components/footer/Footer";
 
 export const metadata = {
     title: "About Us",
@@ -49,14 +49,12 @@ export default async function AboutPage() {
 
     return (
         <>
-            <Header />
             <AboutUs
                 aboutDescription={aboutDescription}
                 aboutFeatures={aboutFeatures}
                 featureBottomContent={featureBottomContent}
                 holidaysContent={holidaysContent}
             />
-            <Footer />
         </>
     );
 }

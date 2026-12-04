@@ -1,6 +1,6 @@
 
-import Header from "../components/header/Header";
-import Footer from "../components/footer/Footer";
+// import Header from "../components/header/Header";
+// import Footer from "../components/footer/Footer";
 import {
     mapCategoryProducts,
     mapFilteredProducts,
@@ -113,14 +113,12 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
 
     return (
         <>
-            <Header />
             <ProductsClient
                 initialCategories={categories}
                 initialError={error}
                 initialFilters={initialFilters}
                 initialIsFiltered={isFiltered}
             />
-            <Footer />
         </>
     );
 }

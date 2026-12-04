@@ -1,8 +1,8 @@
 
 import { Suspense } from "react";
 import FloatingCart from "./components/FloatingCart";
-import Footer from "./components/footer/Footer";
-import Header from "./components/header/Header";
+// import Footer from "./components/footer/Footer";
+// import Header from "./components/header/Header";
 import { HomeCont2 } from "./components/home-contn2/HomeCont2";
 import HomeCont1 from "./components/home-contnt1/HomeCont1";
 import PageLoader from "./components/PageLoader";
@@ -46,9 +46,6 @@ async function HomeContent() {
             <SmoothScroll />
             <PageLoader />
             <main>
-                <Header
-                    generalSettings={settingsMeta}
-                />
 
                 <PepsiHero
                     bannerText={meta.banner_text_new?.[0] || ""}
@@ -67,7 +64,6 @@ async function HomeContent() {
                 />
 
                 <FloatingCart />
-                <Footer />
             </main>
         </>
     );

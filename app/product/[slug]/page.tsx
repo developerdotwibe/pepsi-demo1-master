@@ -1,6 +1,6 @@
 import ProductDetail from "@/app/components/ProductDetail/ProductDetail";
-import Header from "@/app/components/header/Header";
-import Footer from "@/app/components/footer/Footer";
+// import Header from "@/app/components/header/Header";
+// import Footer from "@/app/components/footer/Footer";
 import type { ApiProductDetail } from "@/app/components/ProductDetail/ProductDetail";
 
 interface ProductPageProps {
@@ -33,7 +33,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
     return (
         <>
-            <Header />
 
             {product ? (
                 <ProductDetail product={product} />
@@ -45,7 +44,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 </main>
             )}
 
-            <Footer />
         </>
     );
 }

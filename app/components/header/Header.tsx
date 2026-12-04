@@ -1,16 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import "./header.css";
 
 const SOCIALS = [
-    { icon: "search-icon.svg", label: "Search", isSearch: true },
     { icon: "cart-icon.svg", label: "Cart" },
     { icon: "fb-icon.svg", label: "Facebook" },
-    { icon: "insta-icon.svg", label: "Instagram" },
+    { icon: "linkedin-icon.svg", label: "LinkedIn" },
     { icon: "login-icon.svg", label: "Login" },
 ];
 
@@ -36,14 +35,12 @@ interface HeaderProps {
 
 export default function Header({ generalSettings }: HeaderProps) {
     const [open, setOpen] = useState(false);
-    const [searchOpen, setSearchOpen] = useState(false);
-    const [query, setQuery] = useState("");
-    const searchInputRef = useRef<HTMLInputElement | null>(null);
     const pathname = usePathname();
-    const router = useRouter();
     const [menuItems, setMenuItems] = useState<ApiMenuItem[]>([]);
     const headerText = generalSettings?.header_text_new?.[0] || "";
     const logoId = generalSettings?.site_logo_new?.[0];
+    const facebookUrl = generalSettings?.facebooklink?.[0] || "#";
+    const linkedinUrl = generalSettings?.linkedinlink?.[0] || "#";
     const logoUrl = logoId
         ? `${process.env.NEXT_PUBLIC_WORDPRESS_API_URL?.replace("/wp-json/custom/v1", "")}/wp-content/uploads/`
         : "/images/icons/header-logo.svg";
@@ -73,25 +70,7 @@ export default function Header({ generalSettings }: HeaderProps) {
     // Close the menu and search bar when the page changes
     useEffect(() => {
         setOpen(false);
-        setSearchOpen(false);
     }, [pathname]);
-
-    // Focus the desktop search input when the bar opens
-    useEffect(() => {
-        if (searchOpen) {
-            const t = setTimeout(() => searchInputRef.current?.focus(), 350);
-            return () => clearTimeout(t);
-        }
-    }, [searchOpen]);
-
-    const handleSearch = (e: React.FormEvent) => {
-        e.preventDefault();
-        const q = query.trim();
-        if (!q) return;
-        setOpen(false);
-        setSearchOpen(false);
-        router.push(`/shop?search=${encodeURIComponent(q)}`);
-    };
 
     // Lock page scroll and allow Esc to close while the menu is open
     useEffect(() => {
@@ -99,13 +78,11 @@ export default function Header({ generalSettings }: HeaderProps) {
         const onKey = (e: KeyboardEvent) => {
             if (e.key === "Escape") {
                 setOpen(false);
-                setSearchOpen(false);
             }
         };
         // Reset if the screen is resized back to desktop
         const onResize = () => {
             if (window.innerWidth > 991) setOpen(false);
-            else setSearchOpen(false);
         };
         window.addEventListener("keydown", onKey);
         window.addEventListener("resize", onResize);
@@ -163,72 +140,43 @@ export default function Header({ generalSettings }: HeaderProps) {
                         <span />
                     </button>
 
-                    {/* Mobile search bar: shown in the header next to the hamburger */}
-                    <form className="mobile-search" onSubmit={handleSearch} role="search">
-                        <input
-                            type="text"
-                            placeholder="Search products..."
-                            aria-label="Search products"
-                            value={query}
-                            onChange={(e) => setQuery(e.target.value)}
-                        />
-                        <button type="submit" aria-label="Search">
-                            <Image
-                                src={"/images/icons/search-icon.svg"}
-                                alt=""
-                                width={19}
-                                height={19}
-                                style={{ objectFit: "contain" }}
-                            />
-                        </button>
-                    </form>
-
                     <div className="social-icons mob">
                         <ul>
                             {SOCIALS.map((s, i) => (
-                                <li
-                                    key={s.icon}
-                                    className={s.isSearch ? "search-item" : undefined}
-                                    style={{["--i" as string]: mainMenu.length + i} as React.CSSProperties}
-                                >
-                                    {s.isSearch ? (
-                                        <button
-                                            type="button"
-                                            className={`search-trigger${searchOpen ? " is-active" : ""}`}
-                                            aria-label={searchOpen ? "Close search" : "Open search"}
-                                            aria-expanded={searchOpen}
-                                            aria-controls="desktop-search"
-                                            onClick={() => setSearchOpen((v) => !v)}
-                                        >
-                                            <Image
-                                                src={`/images/icons/${s.icon}`}
-                                                alt=""
-                                                width={19}
-                                                height={19}
-                                                style={{ objectFit: "contain" }}
-                                            />
-                                        </button>
-                                    ) : (
-                                        <Link
-                                            href={
-                                                s.label === "Login"
-                                                    ? "/my-account"
-                                                    : s.label === "Cart"
-                                                    ? "/cart"
-                                                    : "#"
-                                            }
-                                            aria-label={s.label}
-                                        >
-                                            <Image
-                                                src={`/images/icons/${s.icon}`}
-                                                alt={s.label}
-                                                width={19}
-                                                height={19}
-                                                sizes="(max-width: 768px) 80vw, 25vw"
-                                                style={{ objectFit: "contain" }}
-                                            />
-                                        </Link>
-                                    )}
+                                <li key={s.icon} style={{ [ "--i" as string]: mainMenu.length + i, } as React.CSSProperties}>
+                                    <Link
+                                        href={
+                                            s.label === "Login"
+                                                ? "/my-account"
+                                                : s.label === "Cart"
+                                                ? "/cart"
+                                                : s.label === "Facebook"
+                                                ? facebookUrl
+                                                : s.label === "LinkedIn"
+                                                ? linkedinUrl
+                                                : "#"
+                                        }
+                                        aria-label={s.label}
+                                        target={
+                                            s.label === "Facebook" || s.label === "LinkedIn"
+                                                ? "_blank"
+                                                : undefined
+                                        }
+                                        rel={
+                                            s.label === "Facebook" || s.label === "LinkedIn"
+                                                ? "noopener noreferrer"
+                                                : undefined
+                                        }
+                                    >
+                                        <Image
+                                            src={`/images/icons/${s.icon}`}
+                                            alt={s.label}
+                                            width={19}
+                                            height={19}
+                                            sizes="(max-width: 768px) 80vw, 25vw"
+                                            style={{ objectFit: "contain" }}
+                                        />
+                                    </Link>
                                 </li>
                             ))}
                         </ul>
@@ -340,89 +288,44 @@ export default function Header({ generalSettings }: HeaderProps) {
                         <div className="social-icons">
                             <ul>
                                 {SOCIALS.map((s, i) => (
-                                    <li
-                                        key={s.icon}
-                                        className={s.isSearch ? "search-item" : undefined}
-                                        style={{["--i" as string]: mainMenu.length + i} as React.CSSProperties}
-                                    >
-                                        {s.isSearch ? (
-                                            <button
-                                                type="button"
-                                                className={`search-trigger${searchOpen ? " is-active" : ""}`}
-                                                aria-label={searchOpen ? "Close search" : "Open search"}
-                                                aria-expanded={searchOpen}
-                                                aria-controls="desktop-search"
-                                                onClick={() => setSearchOpen((v) => !v)}
-                                            >
-                                                <Image
-                                                    src={`/images/icons/${s.icon}`}
-                                                    alt=""
-                                                    width={19}
-                                                    height={19}
-                                                    style={{ objectFit: "contain" }}
-                                                />
-                                            </button>
-                                        ) : (
-                                            <Link
-                                                href={
-                                                    s.label === "Login"
-                                                        ? "/my-account"
-                                                        : s.label === "Cart"
-                                                        ? "/cart"
-                                                        : "#"
-                                                }
-                                                aria-label={s.label}
-                                            >
-                                                <Image
-                                                    src={`/images/icons/${s.icon}`}
-                                                    alt={s.label}
-                                                    width={19}
-                                                    height={19}
-                                                    sizes="(max-width: 768px) 80vw, 25vw"
-                                                    style={{ objectFit: "contain" }}
-                                                />
-                                            </Link>
-                                        )}
+                                    <li key={s.icon} style={{ [ "--i" as string]: mainMenu.length + i, } as React.CSSProperties}>
+                                        <Link
+                                            href={
+                                                s.label === "Login"
+                                                    ? "/my-account"
+                                                    : s.label === "Cart"
+                                                    ? "/cart"
+                                                    : s.label === "Facebook"
+                                                    ? facebookUrl
+                                                    : s.label === "LinkedIn"
+                                                    ? linkedinUrl
+                                                    : "#"
+                                            }
+                                            aria-label={s.label}
+                                            target={
+                                                s.label === "Facebook" || s.label === "LinkedIn"
+                                                    ? "_blank"
+                                                    : undefined
+                                            }
+                                            rel={
+                                                s.label === "Facebook" || s.label === "LinkedIn"
+                                                    ? "noopener noreferrer"
+                                                    : undefined
+                                            }
+                                        >
+                                            <Image
+                                                src={`/images/icons/${s.icon}`}
+                                                alt={s.label}
+                                                width={19}
+                                                height={19}
+                                                sizes="(max-width: 768px) 80vw, 25vw"
+                                                style={{ objectFit: "contain" }}
+                                            />
+                                        </Link>
                                     </li>
                                 ))}
                             </ul>
                         </div>
-                    </div>
-                </div>
-
-                {/* Desktop search bar: slides down when the search icon is clicked */}
-                <div id="desktop-search" className={`search-panel${searchOpen ? " is-open" : ""}`}>
-                    <div className="container">
-                        <form className="search-form" onSubmit={handleSearch} role="search">
-                            <input
-                                ref={searchInputRef}
-                                type="text"
-                                placeholder="Search products..."
-                                aria-label="Search products"
-                                tabIndex={searchOpen ? 0 : -1}
-                                value={query}
-                                onChange={(e) => setQuery(e.target.value)}
-                            />
-                            <button type="submit" className="search-submit" aria-label="Search" tabIndex={searchOpen ? 0 : -1}>
-                                <Image
-                                    src={"/images/icons/search-icon.svg"}
-                                    alt=""
-                                    width={19}
-                                    height={19}
-                                    style={{ objectFit: "contain" }}
-                                />
-                            </button>
-                            <button
-                                type="button"
-                                className="search-close"
-                                aria-label="Close search"
-                                tabIndex={searchOpen ? 0 : -1}
-                                onClick={() => setSearchOpen(false)}
-                            >
-                                <span />
-                                <span />
-                            </button>
-                        </form>
                     </div>
                 </div>
             </div>

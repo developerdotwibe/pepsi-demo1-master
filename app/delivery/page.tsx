@@ -1,6 +1,6 @@
 import Delivery from "../components/Delivery/Delivery";
-import Footer from "../components/footer/Footer";
-import Header from "../components/header/Header";
+// import Footer from "../components/footer/Footer";
+// import Header from "../components/header/Header";
 
 export const metadata = {
     title: "Delivery or Warehouse Pick Up",
@@ -62,9 +62,7 @@ export default async function DeliveryPage() {
 
     return (
         <>
-            <Header />
             <Delivery {...deliveryProps} />
-            <Footer />
         </>
     );
 }

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import Header from "@/app/components/header/Header";
-import Footer from "@/app/components/footer/Footer";
+// import Header from "@/app/components/header/Header";
+// import Footer from "@/app/components/footer/Footer";
 import OrderReceived from "@/app/components/OrderReceived/OrderReceived";
 import "./order-received.css";
 
@@ -18,7 +18,6 @@ export default async function OrderReceivedPage({ params }: OrderReceivedPagePro
 
   return (
     <>
-      <Header />
 
       <main className="order-received-page">
         <div className="container">
@@ -28,7 +27,6 @@ export default async function OrderReceivedPage({ params }: OrderReceivedPagePro
         </div>
       </main>
 
-      <Footer />
     </>
   );
 }

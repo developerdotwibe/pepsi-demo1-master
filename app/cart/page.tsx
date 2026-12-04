@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import Header from "@/app/components/header/Header";
-import Footer from "@/app/components/footer/Footer";
+// import Header from "@/app/components/header/Header";
+// import Footer from "@/app/components/footer/Footer";
 import CartContent from "@/app/components/Cart/CartContent";
 import "./cart.css";
 
@@ -24,13 +24,11 @@ async function CartPageContent() {
 
     return (
         <>
-            <Header />
             <main className="cart-page">
                 <div className="container">
                     <CartContent pickupMessage={pickupMessage} />
                 </div>
             </main>
-            <Footer />
         </>
     );
 }
