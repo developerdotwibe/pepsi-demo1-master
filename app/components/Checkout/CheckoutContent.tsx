@@ -1336,7 +1336,7 @@ export default function CheckoutContent() {
               />
               <span>
                 I have read and agree to the website{" "}
-                <Link href="/terms-and-conditions">
+                <Link href="/terms-of-use">
                   terms and conditions
                 </Link>
                 .
