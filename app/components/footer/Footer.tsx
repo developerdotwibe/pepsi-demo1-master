@@ -152,7 +152,7 @@ export default function Footer({ generalSettings }: FooterProps) {
                         <ul>
                             <li><Link href="/privacy">Privacy</Link></li>
                             <li><Link href="/terms-of-use">Terms of use</Link></li>
-                            <li><Link href="/refund-returns">Refund and returns policy</Link></li>
+                            <li><Link href="/privacy/refund_returns">Refund and returns policy</Link></li>
                         </ul>
                     </div>
 
