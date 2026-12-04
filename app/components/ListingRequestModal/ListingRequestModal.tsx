@@ -238,10 +238,7 @@ export default function ListingRequestModal() {
           <h2>We carry a wide selection of products</h2>
 
           <p>
-            <span>
-              Keep adding more for free home delivery or curbside pickup.
-            </span>
-            If you don't see your favorite beverage, please let us know!
+            We carry a wide selection of products and will be adding more for free home delivery or curbside pick up. If you don’t see your favorite beverage, please let us know!
           </p>
 
           {loading ? (
