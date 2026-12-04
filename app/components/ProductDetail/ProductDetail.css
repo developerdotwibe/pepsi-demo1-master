@@ -352,34 +352,53 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Blue pill Add to Cart CTA */
+/* Blue pill Add to Cart CTA (matches Proceed to Checkout style) */
 .product-add {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   height: 42px;
   padding: 0 28px;
   border: 0;
-  border-radius: 999px;
-  background-color: var(--product-blue);
+  border-radius: 50px;
+  background: #0000fe;
   color: var(--product-text);
-  font-family: "Unbounded", sans-serif;
-  font-size: 12px;
+  font-family: var(--font-pepsi), "PepsiFont", "pepsifont", sans-serif;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.5px;
   line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.2s ease, opacity 0.2s ease, transform 0.15s ease;
+  transition: transform 0.2s ease, box-shadow 0.25s ease, opacity 0.2s ease;
+}
+
+.product-add::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #c8002d;
+  border-radius: 50px;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.product-add:hover:not(:disabled)::before {
+  transform: scaleX(1);
 }
 
 .product-add:hover:not(:disabled) {
-  background-color: var(--product-blue-hover);
+  box-shadow: 0 10px 26px rgba(200, 0, 45, 0.35);
 }
 
 .product-add:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: scale(0.98);
 }
 
 .product-add:disabled {
@@ -563,121 +582,324 @@
   background: #ffffff;
 }
 
-/* ===== Responsive ===== */
-@media (max-width: 991px) {
-  .product-top {
-    padding: 36px 0 52px;
-  }
-
-  .product-main {
-    gap: 32px;
-  }
-
-  .product-image {
-    flex: 0 0 340px;
-    width: 340px;
-    min-height: 340px;
-    padding: 22px;
-  }
-
-  .product-image img {
-    max-height: 296px;
-  }
-
-  .product-features {
-    padding: 48px 0 56px;
-  }
-
-  .product-features-list {
-    gap: 36px;
-  }
-}
-
-@media (max-width: 767px) {
+/* ===== Tablet (641px - 1023px) ===== */
+@media (min-width: 641px) and (max-width: 1023px) {
   .product-page .container {
-    width: calc(100% - 32px);
+    width: calc(100% - 40px);
   }
 
   .product-top {
-    padding: 28px 0 44px;
+    padding: 32px 0 44px;
   }
 
   .delivery-breadcrumb {
-    margin-bottom: 22px;
+    flex-wrap: nowrap;
+    overflow: hidden;
+    margin-bottom: 20px;
+    font-size: 12.5px;
+  }
+
+  .delivery-breadcrumb a,
+  .delivery-breadcrumb > span:not(.current) {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .delivery-breadcrumb span.current {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .product-main {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: flex-start;
     gap: 28px;
   }
 
   .product-image {
-    flex: 0 0 auto;
-    width: 100%;
-    max-width: 440px;
-    min-height: 320px;
-    margin-inline: auto;
-    padding: 24px;
-  }
-
-  .product-image img {
-    max-height: 280px;
-  }
-
-  .product-info .product-description {
-    max-width: 100%;
-  }
-
-  .product-features-list {
-    grid-template-columns: 1fr;
-    gap: 32px;
-  }
-
-  .product-feature p {
-    max-width: 100%;
-  }
-}
-
-@media (max-width: 480px) {
-  .product-top {
-    padding: 22px 0 36px;
-  }
-
-  .product-image {
-    min-height: 260px;
+    flex: 0 0 clamp(240px, 41%, 360px);
+    width: auto;
+    min-height: 0;
+    aspect-ratio: 1 / 1;
     padding: 20px;
     border-radius: 16px;
   }
 
   .product-image img {
-    max-height: 220px;
+    max-height: 100%;
+  }
+
+  .product-info h4 {
+    margin: 0 0 6px;
+    font-size: 11px;
   }
 
   .product-info h1 {
-    font-size: 22px;
+    margin: 0 0 8px;
+    font-size: clamp(20px, 2.7vw, 26px);
+    line-height: 1.18;
+    overflow-wrap: anywhere;
   }
 
   .product-info h1 span {
-    font-size: 15px;
+    font-size: clamp(14px, 1.8vw, 17px);
   }
 
   .product-info h2 {
-    font-size: 20px;
+    margin: 0 0 12px;
+    font-size: clamp(18px, 2.2vw, 22px);
+  }
+
+  .product-info .product-description {
+    max-width: 100%;
+    margin: 0 0 14px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .product-info .product-description p {
+    margin: 0 0 8px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .product-info .product-description p:last-child {
+    margin-bottom: 0;
+  }
+
+  .product-info .nutrition-link {
+    margin: 0 0 16px;
+    font-size: 13px;
   }
 
   .product-cart {
-    gap: 10px;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .product-qty,
+  .product-add {
+    height: 40px;
   }
 
   .product-add {
     padding: 0 22px;
-    font-size: 11px;
+    font-size: 13px;
+  }
+
+  .product-meta {
+    padding-top: 14px;
+  }
+
+  .product-meta p {
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  .product-features {
+    padding: 40px 0 48px;
+  }
+
+  .product-features-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px;
   }
 
   .product-feature h3 {
-    padding: 8px 22px;
+    margin: 0 0 14px;
+    padding: 7px 22px;
+    font-size: 13px;
+  }
+
+  .product-feature p {
+    max-width: 100%;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+}
+
+/* ===== Mobile (<= 640px) ===== */
+@media (max-width: 640px) {
+  .product-page .container {
+    width: calc(100% - 32px);
+  }
+
+  .product-top {
+    padding: 20px 0 32px;
+  }
+
+  .delivery-breadcrumb {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 5px;
+    width: 100%;
+    overflow: hidden;
+    margin-bottom: 16px;
+    font-size: 12.5px;
+  }
+
+  .delivery-breadcrumb a,
+  .delivery-breadcrumb > span:not(.current) {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .delivery-breadcrumb span.current {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .product-main {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+  }
+
+  .product-image {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 100%;
+    height: 240px;
+    min-height: 240px;
+    margin: 0;
+    padding: 18px;
+    border-radius: 16px;
+  }
+
+  .product-image img {
+    width: auto;
+    max-width: 100%;
+    height: 100%;
+    max-height: 204px;
+    object-fit: contain;
+  }
+
+  .product-info h4 {
+    margin: 0 0 6px;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+  }
+
+  .product-info h1 {
+    margin: 0 0 8px;
+    font-size: 21px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  .product-info h1 span {
+    margin: 4px 0 0;
+    font-size: 15px;
+    line-height: 1.25;
+  }
+
+  .product-info h2 {
+    margin: 0 0 12px;
+    font-size: 20px;
+    line-height: 1.2;
+  }
+
+  .product-info .product-description {
+    max-width: 100%;
+    margin: 0 0 14px;
+    font-size: 13px;
+    line-height: 1.48;
+  }
+
+  .product-info .product-description p {
+    margin: 0 0 8px;
+    font-size: 13px;
+    line-height: 1.48;
+  }
+
+  .product-info .product-description p:last-child {
+    margin-bottom: 0;
+  }
+
+  .product-info .nutrition-link {
+    margin: 0 0 16px;
     font-size: 13.5px;
+  }
+
+  .product-variation {
+    gap: 14px;
+  }
+
+  .product-variation-option {
+    max-width: 100%;
+  }
+
+  .product-cart {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: nowrap;
+    gap: 12px;
+    width: 100%;
+    margin-bottom: 18px;
+  }
+
+  .product-qty-wrap {
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+
+  .product-qty {
+    height: 44px;
+  }
+
+  .product-qty button {
+    width: 34px;
+  }
+
+  .product-qty span {
+    min-width: 36px;
+    font-size: 14px;
+  }
+
+  .product-add {
+    flex: 1 1 0%;
+    min-width: 0;
+    height: 44px;
+    padding: 0 16px;
+    font-size: 14px;
+    letter-spacing: 0.4px;
+  }
+
+  .product-meta {
+    padding-top: 14px;
+  }
+
+  .product-meta p {
+    font-size: 12.5px;
+    line-height: 1.48;
+  }
+
+  .product-features {
+    padding: 30px 0 38px;
+  }
+
+  .product-features-list {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .product-feature h3 {
+    margin: 0 0 10px;
+    padding: 7px 22px;
+    font-size: 13px;
+  }
+
+  .product-feature p {
+    max-width: 100%;
+    font-size: 13px;
+    line-height: 1.48;
   }
 
   .nutrition-popup-overlay {
@@ -697,6 +919,19 @@
 
 @media (max-width: 359px) {
   .product-cart {
-    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .product-qty button {
+    width: 30px;
+  }
+
+  .product-qty span {
+    min-width: 30px;
+  }
+
+  .product-add {
+    padding: 0 10px;
+    font-size: 12.5px;
   }
 }
