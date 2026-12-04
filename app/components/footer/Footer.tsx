@@ -1,4 +1,3 @@
-
 "use client";
 
 import Image from "next/image";
@@ -9,81 +8,43 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import "./footer.css";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+interface FooterProps {
+    generalSettings?: {
+        facebooklink?: string[];
+        linkedinlink?: string[];
+    };
+}
 
-export default function Footer() {
+export default function Footer({ generalSettings }: FooterProps) {
     const footerRef = useRef<HTMLElement | null>(null);
 
-    
-useGSAP(
-    () => {
-        const footer = footerRef.current;
-        if (!footer) return;
+    const facebookUrl = generalSettings?.facebooklink?.[0] || "#";
+    const linkedinUrl = generalSettings?.linkedinlink?.[0] || "#";
 
-        const logo = footer.querySelector(".foot-logo");
+    useGSAP(
+        () => {
+            const footer = footerRef.current;
+            if (!footer) return;
 
-        const columns = gsap.utils.toArray<HTMLElement>(
-            ".nav-item-col1",
-            footer
-        );
+            const logo = footer.querySelector(".foot-logo");
 
-        // Initial states
-        gsap.set(logo, {
-            y: 50,
-            scale: 0.9,
-            opacity: 0,
-        });
+            const columns = gsap.utils.toArray<HTMLElement>(
+                ".nav-item-col1",
+                footer
+            );
 
-        gsap.set(columns, {
-            y: 50,
-            opacity: 0,
-        });
-
-        // Footer main animation
-        const tl = gsap.timeline({
-            scrollTrigger: {
-                trigger: footer,
-                start: "top 90%",
-                toggleActions: "play none none none",
-                once: true,
-            },
-        });
-
-        tl.to(logo, {
-            y: 0,
-            scale: 1,
-            opacity: 1,
-            duration: 0.9,
-            ease: "power3.out",
-        });
-
-        tl.to(
-            columns,
-            {
-                y: 0,
-                opacity: 1,
-                duration: 0.8,
-                stagger: 0.2,
-                ease: "power3.out",
-            },
-            "-=0.4"
-        );
-
-        // Navigation links animation
-        columns.forEach((column) => {
-            const links = column.querySelectorAll("li");
-
-            gsap.set(links, {
-                y: 15,
+            gsap.set(logo, {
+                y: 50,
+                scale: 0.9,
                 opacity: 0,
             });
 
-            gsap.to(links, {
-                y: 0,
-                opacity: 1,
-                duration: 0.5,
-                stagger: 0.12,
-                ease: "power2.out",
+            gsap.set(columns, {
+                y: 50,
+                opacity: 0,
+            });
+
+            const tl = gsap.timeline({
                 scrollTrigger: {
                     trigger: footer,
                     start: "top 90%",
@@ -91,11 +52,52 @@ useGSAP(
                     once: true,
                 },
             });
-        });
-    },
-    { scope: footerRef }
-);
 
+            tl.to(logo, {
+                y: 0,
+                scale: 1,
+                opacity: 1,
+                duration: 0.9,
+                ease: "power3.out",
+            });
+
+            tl.to(
+                columns,
+                {
+                    y: 0,
+                    opacity: 1,
+                    duration: 0.8,
+                    stagger: 0.2,
+                    ease: "power3.out",
+                },
+                "-=0.4"
+            );
+
+            columns.forEach((column) => {
+                const links = column.querySelectorAll("li");
+
+                gsap.set(links, {
+                    y: 15,
+                    opacity: 0,
+                });
+
+                gsap.to(links, {
+                    y: 0,
+                    opacity: 1,
+                    duration: 0.5,
+                    stagger: 0.12,
+                    ease: "power2.out",
+                    scrollTrigger: {
+                        trigger: footer,
+                        start: "top 90%",
+                        toggleActions: "play none none none",
+                        once: true,
+                    },
+                });
+            });
+        },
+        { scope: footerRef }
+    );
 
     return (
         <footer
@@ -131,7 +133,9 @@ useGSAP(
                                     href="#"
                                     onClick={(e) => {
                                         e.preventDefault();
-                                        window.dispatchEvent(new Event("open-contact-popup"));
+                                        window.dispatchEvent(
+                                            new Event("open-contact-popup")
+                                        );
                                     }}
                                 >
                                     Contact
@@ -144,9 +148,9 @@ useGSAP(
                     <div className="nav-item-col1">
                         <h4>Policy</h4>
                         <ul>
-                            <li><a href="">Privacy</a></li>
-                            <li><a href="">Terms of use</a></li>
-                            <li><a href="">Refund and returns policy</a></li>
+                            <li><Link href="/privacy">Privacy</Link></li>
+                            <li><Link href="/terms">Terms of use</Link></li>
+                            <li><Link href="/refund-returns">Refund and returns policy</Link></li>
                         </ul>
                     </div>
 
@@ -154,14 +158,34 @@ useGSAP(
                         <h4>Social</h4>
                         <ul>
                             <li>
-                                <Link href="">
-                                    <Image src="/images/icons/fb-icon.svg" alt="Facebook" width={19} height={19} />
-                                </Link>
+                                <a
+                                    href={facebookUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="Facebook"
+                                >
+                                    <Image
+                                        src="/images/icons/fb-icon.svg"
+                                        alt="Facebook"
+                                        width={19}
+                                        height={19}
+                                    />
+                                </a>
                             </li>
                             <li>
-                                <Link href="">
-                                    <Image src="/images/icons/insta-icon.svg" alt="Instagram" width={19} height={19} />
-                                </Link>
+                                <a
+                                    href={linkedinUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="LinkedIn"
+                                >
+                                    <Image
+                                        src="/images/icons/linkedin-icon.svg"
+                                        alt="LinkedIn"
+                                        width={19}
+                                        height={19}
+                                    />
+                                </a>
                             </li>
                         </ul>
                     </div>

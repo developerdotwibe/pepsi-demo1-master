@@ -4,7 +4,11 @@ import type { ReactNode } from "react";
 
 interface SiteLayoutProps {
     children: ReactNode;
-    generalSettings: any;
+    generalSettings: {
+        facebooklink?: string[];
+        linkedinlink?: string[];
+        [key: string]: any;
+    };
 }
 
 export default function SiteLayout({
@@ -15,7 +19,7 @@ export default function SiteLayout({
         <>
             <Header generalSettings={generalSettings} />
             {children}
-            <Footer />
+            <Footer generalSettings={generalSettings} />
         </>
     );
 }

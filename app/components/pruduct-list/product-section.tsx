@@ -170,7 +170,10 @@ export default function ProductSection() {
                                     ? `$${Number(product.price_range.min).toFixed(2)} - $${Number(product.price_range.max).toFixed(2)}`
                                     : `$${Number(product.price).toFixed(2)}`}
                             </h3>
-                            <Link href="/shop" className="prdt-btn">
+                            <Link
+                                href={product.link || "/shop"}
+                                className="prdt-btn"
+                            >
                                 FIND OUT MORE
                             </Link>
                         </div>
