@@ -8,6 +8,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import "./footer.css";
 
+gsap.registerPlugin(ScrollTrigger);
+
 interface FooterProps {
     generalSettings?: {
         facebooklink?: string[];

@@ -17,6 +17,7 @@ interface ApiMenuItem {
     id: number;
     title: string;
     url: string;
+    slug: string | null;
     parent: string;
     order: number;
     image_id: number | null;
@@ -44,6 +45,12 @@ export default function Header({ generalSettings, menuItems }: HeaderProps) {
     const logoUrl = logoId
         ? `${process.env.NEXT_PUBLIC_WORDPRESS_API_URL?.replace("/wp-json/custom/v1", "")}/wp-content/uploads/`
         : "/images/icons/header-logo.svg";
+
+    const getProductCategorySlug = (item: ApiMenuItem) => {
+        if (item.slug) return item.slug;
+        const match = item.url.match(/\/product-category\/([^/]+)/);
+        return match?.[1] || "";
+    };
 
     // Close the menu and search bar when the page changes
     useEffect(() => {
@@ -226,9 +233,26 @@ export default function Header({ generalSettings, menuItems }: HeaderProps) {
                                                                 return (
                                                                     <li key={product.id}>
                                                                         <Link
-                                                                            href={productHref}
-                                                                            onClick={() => setOpen(false)}
-                                                                        >
+                                                                            href={`/shop#${getProductCategorySlug(product)}`}
+                                                                            onClick={(e) => {
+                                                                                const slug = getProductCategorySlug(product);
+
+                                                                                if (!slug) return;
+
+                                                                                if (pathname === "/shop") {
+                                                                                e.preventDefault();
+
+                                                                                window.history.pushState(null, "", `/shop#${slug}`);
+
+                                                                                document.getElementById(slug)?.scrollIntoView({
+                                                                                    behavior: "smooth",
+                                                                                    block: "start",
+                                                                                });
+                                                                                }
+
+                                                                                setOpen(false);
+                                                                            }}
+                                                                            >
                                                                             <span className="product-thumb">
                                                                                 {product.image && (
                                                                                     <Image

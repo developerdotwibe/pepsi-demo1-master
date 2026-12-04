@@ -175,6 +175,7 @@ export default function ProductsClient({
                                         <section
                                             className="products-category-section"
                                             key={category.id}
+                                            id={category.slug}
                                         >
                                             {!isFiltered && (
                                                 <h2 className="products-category-title">
