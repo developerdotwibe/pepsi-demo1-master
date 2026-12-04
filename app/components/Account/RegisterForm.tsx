@@ -1,21 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
+import ReCAPTCHA from "react-google-recaptcha";
 
 export default function RegisterForm() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState<"success" | "error">("error");
   const [loading, setLoading] = useState(false);
+  const recaptchaRef = useRef<ReCAPTCHA>(null);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const ENABLE_CAPTCHA = false; 
 
   const handleRegister = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setMessage("");
+
+    if (ENABLE_CAPTCHA && !captchaToken) {
+      setMessage("Please complete the CAPTCHA verification.");
+      setMessageType("error");
+      return;
+    }
 
     if (password !== confirmPassword) {
       setMessage("Passwords do not match.");
@@ -38,9 +47,7 @@ export default function RegisterForm() {
             email,
             password,
             confirm_password: confirmPassword,
-
-            // Uncomment when reCAPTCHA is implemented
-            // recaptcha_token: captchaToken,
+            ...(ENABLE_CAPTCHA ? { recaptcha_token: captchaToken } : {}),
           }),
         }
       );
@@ -67,6 +74,8 @@ export default function RegisterForm() {
       setMessageType("error");
     } finally {
       setLoading(false);
+      recaptchaRef.current?.reset();
+      setCaptchaToken(null);
     }
   };
 
@@ -131,6 +140,31 @@ export default function RegisterForm() {
         >
           {loading ? "Creating Account..." : "Create Account"}
         </button>
+
+        {ENABLE_CAPTCHA && (
+          <div className="form-group recaptcha-wrapper">
+            <ReCAPTCHA
+              ref={recaptchaRef}
+              sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || ""}
+              onChange={(token) => setCaptchaToken(token)}
+              onExpired={() => setCaptchaToken(null)}
+              onErrored={() => {
+                setCaptchaToken(null);
+                setMessage("CAPTCHA verification failed. Please try again.");
+                setMessageType("error");
+              }}
+            />
+          </div>
+        )}
+
+        <div className="register-privacy-notice">
+            <p>
+                Your personal data will be used to support your experience
+                throughout this website, to manage access to your account,
+                and for other purposes described in our{" "}
+                <Link href="/privacy/">privacy policy</Link>.
+            </p>
+        </div>
 
         {message && (
           <p
