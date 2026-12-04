@@ -1,126 +1,333 @@
+/* ===== My Account (Login) & Create Account (Register) Pages ===== */
 .my-account-page {
-  padding: 80px 0;
-  min-height: 550px;
+  --account-bg: #000000;
+  --account-card: #0d0d17;
+  --account-input: #141524;
+  --account-input-border: rgba(255, 255, 255, 0.14);
+  --account-blue: #0000fe;
+  --account-blue-focus: #1f35ff;
+  --account-blue-border: #2b389f;
+  --account-red: #c8002d;
+  --account-accent: #ff5a66;
+  --account-lilac: #9fb0ff;
+  --account-text: #ffffff;
+  --account-muted: #a6abbe;
+
+  width: 100%;
+  min-height: 580px;
+  padding: 64px 0 88px;
   display: flex;
   align-items: center;
   justify-content: center;
+  background-color: var(--account-bg);
+  color: var(--account-text);
+  font-family: Inter, sans-serif;
+  overflow-x: clip;
 }
 
-.login-wrapper {
-  max-width: 480px;
+.my-account-page .container {
+  display: flex;
+  justify-content: center;
+}
+
+/* Card */
+.my-account-page .login-wrapper {
   width: 100%;
+  max-width: 480px;
   margin: 0 auto;
-  padding: 40px;
-  background: #fff;
-  border: 1px solid #e5e5e5;
-  border-radius: 8px;
+  padding: 40px 36px;
+  background: var(--account-card);
+  border: 1px solid var(--account-blue-border);
+  border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  color: var(--account-text);
 }
 
-.login-wrapper h1 {
+/* Loading state text */
+.my-account-page .login-wrapper:not(:has(h1)) {
   text-align: center;
-  margin-bottom: 10px;
+  color: var(--account-muted);
+  font-size: 15px;
+  font-weight: 500;
 }
 
-.login-subtitle {
+/* Title & Subtitle */
+.my-account-page .login-wrapper h1 {
+  margin: 0 0 8px;
+  color: var(--account-accent);
+  font-family: "Unbounded", sans-serif;
+  font-size: clamp(22px, 3vw, 26px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
   text-align: center;
-  margin-bottom: 30px;
-  color: #666;
+  text-transform: uppercase;
 }
 
-.login-form .form-group {
-  margin-bottom: 20px;
+.my-account-page .login-subtitle {
+  margin: 0 0 28px;
+  color: var(--account-muted);
+  font-family: Inter, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
 }
 
-.login-form label {
+/* Form Fields */
+.my-account-page .login-form .form-group {
+  margin-bottom: 18px;
+}
+
+.my-account-page .login-form label {
   display: block;
   margin-bottom: 8px;
-  font-weight: 600;
+  color: var(--account-lilac);
+  font-family: Inter, sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.3;
+  text-transform: uppercase;
 }
 
-.login-form input {
+.my-account-page .login-form input {
   width: 100%;
-  padding: 13px 15px;
-  border: 1px solid #ccc;
-  border-radius: 5px;
+  height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--account-input-border);
+  border-radius: 10px;
+  background-color: var(--account-input);
+  color: var(--account-text);
+  font-family: Inter, sans-serif;
+  font-size: 14.5px;
   outline: none;
-  font-size: 15px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
-.login-form input:focus {
-  border-color: #0065b3;
+.my-account-page .login-form input::placeholder {
+  color: #7f849c;
 }
 
-.login-submit {
+.my-account-page .login-form input:focus {
+  border-color: var(--account-blue-focus);
+  box-shadow: 0 0 0 3px rgba(31, 53, 255, 0.32);
+}
+
+.my-account-page .login-form input:-webkit-autofill,
+.my-account-page .login-form input:-webkit-autofill:hover,
+.my-account-page .login-form input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--account-input) inset;
+  -webkit-text-fill-color: var(--account-text);
+  caret-color: var(--account-text);
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.my-account-page .recaptcha-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+/* Submit / Logout Pill Button (matches Cart & site CTA style) */
+.my-account-page .login-submit {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
-  padding: 14px;
-  border: none;
-  border-radius: 5px;
-  background: #0065b3;
-  color: #fff;
+  height: 48px;
+  margin-top: 6px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 50px;
+  background: var(--account-blue);
+  color: var(--account-text);
+  font-family: var(--font-pepsi), "PepsiFont", "pepsifont", sans-serif;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  line-height: 1;
+  text-transform: uppercase;
   cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.25s ease, opacity 0.2s ease;
 }
 
-.login-submit:hover {
-  background: #004d8a;
+.my-account-page .login-submit::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--account-red);
+  border-radius: 50px;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.login-message {
-  margin-top: 15px;
+.my-account-page .login-submit:hover:not(:disabled)::before {
+  transform: scaleX(1);
+}
+
+.my-account-page .login-submit:hover:not(:disabled) {
+  box-shadow: 0 10px 26px rgba(200, 0, 45, 0.35);
+}
+
+.my-account-page .login-submit:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.my-account-page .login-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.my-account-page .login-submit:focus-visible {
+  outline: 2px solid var(--account-lilac);
+  outline-offset: 2px;
+}
+
+/* Privacy Notice (Register) */
+.my-account-page .register-privacy-notice {
+  margin-top: 18px;
   text-align: center;
-  color: #d00;
-  font-size: 14px;
 }
 
-.create-account-link {
-  margin-top: 20px;
-  text-align: center;
-  font-size: 14px;
+.my-account-page .register-privacy-notice p {
+  margin: 0;
+  color: var(--account-muted);
+  font-family: Inter, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.6;
 }
 
-.create-account-link a {
-  color: #0065b3;
+.my-account-page .register-privacy-notice a {
+  color: var(--account-lilac);
   font-weight: 600;
   text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.2s ease;
 }
 
-.create-account-link a:hover {
-  color: #004d8a;
+.my-account-page .register-privacy-notice a:hover {
+  color: var(--account-accent);
 }
 
-.user-profile .profile-details {
-  margin-top: 30px;
-}
-
-.user-profile .profile-field {
-  padding: 15px 0;
-  border-bottom: 1px solid #e5e5e5;
-}
-
-.user-profile .profile-field label {
-  display: block;
-  margin-bottom: 7px;
-  color: #777;
-  font-size: 14px;
-}
-
-.user-profile .profile-field p {
-  font-size: 16px;
+/* Error / Success Messages */
+.my-account-page .login-message {
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 90, 102, 0.45);
+  background: rgba(200, 0, 45, 0.16);
+  color: #ffb3ba;
+  font-family: Inter, sans-serif;
+  font-size: 13.5px;
   font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+}
+
+/* Override existing inline green/red color prop for dark card readability */
+.my-account-page .login-message[style*="green"] {
+  border-color: rgba(74, 222, 128, 0.4);
+  background: rgba(34, 197, 94, 0.14);
+  color: #86efac !important;
+}
+
+.my-account-page .login-message[style*="red"] {
+  border-color: rgba(255, 90, 102, 0.45);
+  background: rgba(200, 0, 45, 0.16);
+  color: #ff8a93 !important;
+}
+
+/* Switch between Login & Register */
+.my-account-page .create-account-link {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.my-account-page .create-account-link p {
   margin: 0;
+  color: #d6d9ec;
+  font-family: Inter, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
-.user-profile .logout-btn {
-  margin-top: 25px;
+.my-account-page .create-account-link a {
+  color: var(--account-lilac);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.2s ease;
 }
 
-@media (max-width: 576px) {
+.my-account-page .create-account-link a:hover {
+  color: var(--account-accent);
+}
+
+/* Logged-in User Profile Card */
+.my-account-page .user-profile .profile-details {
+  margin-top: 24px;
+}
+
+.my-account-page .user-profile .profile-field {
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.my-account-page .user-profile .profile-field label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--account-lilac);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.my-account-page .user-profile .profile-field p {
+  margin: 0;
+  color: var(--account-text);
+  font-size: 15.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.my-account-page .user-profile .logout-btn {
+  margin-top: 24px;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 640px) {
   .my-account-page {
-    padding: 50px 15px;
+    min-height: auto;
+    padding: 36px 0 56px;
   }
 
-  .login-wrapper {
-    padding: 25px 20px;
+  .my-account-page .container {
+    width: calc(100% - 32px);
+    max-width: 480px;
+  }
+
+  .my-account-page .login-wrapper {
+    padding: 28px 20px;
+    border-radius: 16px;
+  }
+
+  .my-account-page .login-subtitle {
+    margin-bottom: 22px;
+    font-size: 13.5px;
+  }
+
+  .my-account-page .login-form .form-group {
+    margin-bottom: 16px;
+  }
+
+  .my-account-page .login-submit {
+    height: 46px;
+    font-size: 15px;
   }
 }
