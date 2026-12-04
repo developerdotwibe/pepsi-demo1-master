@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useEffect, useRef } from "react";
+import { Fragment, useState, useEffect, useRef } from "react";
 import { useCart } from "@/app/context/CartContext";
 import { cartRequest } from "@/app/lib/cart-api";
 import gsap from "gsap";
@@ -290,12 +290,13 @@ export default function ProductDetail({ product }: ProductDetailProps) {
 
                                     <h1>
                                         {name}
-                                        <span> {variant}</span>
+                                        {variant ? <span>{variant}</span> : null}
                                     </h1>
 
                                     <h2>{price}</h2>
 
                                     <div
+                                        className="product-description"
                                         dangerouslySetInnerHTML={{
                                             __html: description,
                                         }}
@@ -366,6 +367,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
                                     <h2>{price}</h2>
 
                                     <div
+                                        className="product-description"
                                         dangerouslySetInnerHTML={{
                                             __html: description,
                                         }}
@@ -458,10 +460,12 @@ export default function ProductDetail({ product }: ProductDetailProps) {
                                 <p>
                                     Categories:{" "}
                                     {categories.map((category, index) => (
-                                        <span key={category.id}>
-                                            {decodeHtmlEntities(category.name)}
+                                        <Fragment key={category.id}>
+                                            <span className="product-meta-category">
+                                                {decodeHtmlEntities(category.name)}
+                                            </span>
                                             {index < categories.length - 1 && ", "}
-                                        </span>
+                                        </Fragment>
                                     ))}
                                 </p>
                             </div>
@@ -502,6 +506,9 @@ export default function ProductDetail({ product }: ProductDetailProps) {
                 >
                     <div
                         className="nutrition-popup"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Nutrition information"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <button
@@ -513,13 +520,15 @@ export default function ProductDetail({ product }: ProductDetailProps) {
                             &times;
                         </button>
 
-                        <Image
-                            src={product.nutritional_info}
-                            alt={`${name} nutritional information`}
-                            width={500}
-                            height={500}
-                            className="nutrition-popup-image"
-                        />
+                        <div className="nutrition-popup-body">
+                            <Image
+                                src={product.nutritional_info}
+                                alt={`${name} nutritional information`}
+                                width={500}
+                                height={500}
+                                className="nutrition-popup-image"
+                            />
+                        </div>
                     </div>
                 </div>
             )}
