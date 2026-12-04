@@ -233,6 +233,18 @@ export default function CartContent({ pickupMessage }: CartContentProps) {
     }
   };
 
+  const handleProceedToCheckout = () => {
+    if (deliveryOption === "delivery" && (cart?.items_count || 0) < 3) {
+      setCheckoutError(
+        "Free home delivery requires a minimum purchase of 3 items. Please add more items to your cart."
+      );
+      return;
+    }
+
+    setCheckoutError("");
+    router.push("/checkout");
+  };
+
   const renderBreadcrumb = () => (
     <nav className="cart-breadcrumb" aria-label="Breadcrumb">
       <Link href="/">Home</Link>
@@ -372,19 +384,21 @@ export default function CartContent({ pickupMessage }: CartContentProps) {
                   </Link>
 
                   <div className="cart-item-details">
-                    <h3>
-                      <Link href={item.permalink}>{decodedName}</Link>
-                    </h3>
+                    <div className="cart-item-header">
+                      <h3>
+                        <Link href={item.permalink}>{decodedName}</Link>
+                      </h3>
 
-                    <p className="cart-item-price">
-                      {formatPrice(
-                        item.prices.price,
-                        currency.currency_minor_unit,
-                        currency.currency_prefix,
-                        currency.currency_suffix
-                      )}{" "}
-                      <span>each</span>
-                    </p>
+                      <p className="cart-item-price">
+                        {formatPrice(
+                          item.prices.price,
+                          currency.currency_minor_unit,
+                          currency.currency_prefix,
+                          currency.currency_suffix
+                        )}{" "}
+                        <span>each</span>
+                      </p>
+                    </div>
 
                     <div className="cart-item-actions">
                       <div
@@ -428,6 +442,7 @@ export default function CartContent({ pickupMessage }: CartContentProps) {
                       <button
                         type="button"
                         className="cart-remove"
+                        aria-label={`Remove ${decodedName}`}
                         disabled={isUpdating}
                         onClick={() => removeItem(item.key)}
                       >
@@ -448,7 +463,9 @@ export default function CartContent({ pickupMessage }: CartContentProps) {
                           <path d="M14 11v6" />
                           <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
                         </svg>
-                        <span>{isUpdating ? "Updating..." : "Remove"}</span>
+                        <span className="cart-remove-label">
+                          {isUpdating ? "Updating..." : "Remove"}
+                        </span>
                       </button>
                     </div>
                   </div>
@@ -522,7 +539,25 @@ export default function CartContent({ pickupMessage }: CartContentProps) {
 
             {deliveryOption === "pickup" && pickupMessage && (
               <div className="cart-pickup-banner">
-                {decodeHtmlEntities(pickupMessage)}
+                <span className="cart-pickup-banner-icon" aria-hidden="true">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="16" x2="12" y2="12" />
+                    <line x1="12" y1="8" x2="12.01" y2="8" />
+                  </svg>
+                </span>
+                <span className="cart-pickup-banner-text">
+                  {decodeHtmlEntities(pickupMessage)}
+                </span>
               </div>
             )}
           </section>
@@ -548,7 +583,7 @@ export default function CartContent({ pickupMessage }: CartContentProps) {
               />
 
               <button type="submit" disabled={couponLoading}>
-                {couponLoading ? "Applying..." : "Apply Coupon"}
+                {couponLoading ? "Applying..." : "Apply"}
               </button>
             </div>
 
@@ -637,17 +672,7 @@ export default function CartContent({ pickupMessage }: CartContentProps) {
           <button
             type="button"
             className="cart-checkout-btn"
-            onClick={() => {
-              if (deliveryOption === "delivery" && cart.items_count < 3) {
-                setCheckoutError(
-                  "Free home delivery requires a minimum purchase of 3 items. Please add more items to your cart."
-                );
-                return;
-              }
-
-              setCheckoutError("");
-              router.push("/checkout");
-            }}
+            onClick={handleProceedToCheckout}
           >
             Proceed to Checkout
           </button>
