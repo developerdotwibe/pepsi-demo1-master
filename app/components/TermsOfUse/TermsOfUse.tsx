@@ -134,7 +134,7 @@ export default function TermsOfUse({ termsContent }: TermsOfUseProps) {
             />
           )}
 
-          <div className="privacy-body">
+          <div className="privacy-body legal-rich-text">
             {termsContent.terms_introduction && (
               <div
                 className="privacy-intro terms-intro"

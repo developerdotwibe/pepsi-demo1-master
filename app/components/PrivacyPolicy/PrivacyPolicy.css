@@ -3,23 +3,23 @@
   --privacy-bg: #000000;
   --privacy-text: #ffffff;
   --privacy-accent: #ff4d5a;
-  --privacy-link: #8c9eff;
+  --privacy-link: #9aa0ff;
   --privacy-line: #2B389F;
 
-  /* display: flex;
-  flex-direction: column;
   background-color: var(--privacy-bg);
-  color: var(--privacy-text); */
+  color: var(--privacy-text);
+  overflow-x: clip;
 }
-p{
-    line-height: 1.6;
-    color: #fff;
-    font-weight: 400;
-    color: #E3E6F5;
-       font-family: Inter, sans-serif;
+
+.privacy-page p {
+  line-height: 1.7;
+  font-weight: 400;
+  color: #E3E6F5;
+  font-family: Inter, sans-serif;
 }
+
 .privacy-top {
-  padding: 40px 0 50px;
+  padding: 40px 0 110px;
 }
 
 .privacy-top .container {
@@ -29,71 +29,85 @@ p{
 }
 
 /* Breadcrumb */
-
 .delivery-breadcrumb {
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 28px;
-    font-family: Inter, sans-serif;
-    font-size: 15px;
-    font-weight: 700;
-    display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 28px;
+  font-family: Inter, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
 }
 
 .delivery-breadcrumb a {
-    color: #fff;
-    text-decoration: none;
-    transition: all .3s ease-in-out;
+  color: #fff;
+  text-decoration: none;
+  transition: all .3s ease-in-out;
 }
-.delivery-breadcrumb a.current {
-    cursor: default;
-    color: #9fb0ff;
+
+.delivery-breadcrumb a.current,
+.delivery-breadcrumb span.current {
+  cursor: default;
+  color: #9fb0ff;
 }
-.delivery-breadcrumb a.current:hover{  color: #9fb0ff; }
+
+.delivery-breadcrumb a.current:hover {
+  color: #9fb0ff;
+}
 
 .delivery-breadcrumb span {
-    color: #fff;
+  color: #fff;
 }
 
 .delivery-breadcrumb a:hover {
-color:#ff5a66;
+  color: #ff5a66;
 }
 
 /* Title */
-.privacy-top h1 {
-text-transform: uppercase;
-    flex-direction: column;
-    margin: 0 0 36px;
-    font-size: 54px;
-    font-weight: 700;
-    line-height: 1.05;
-    display: flex;
-    color: #ffff;
-    font-family: "Unbounded", sans-serif;
+.privacy-top .privacy-policy-heading h1,
+.privacy-top > .container > h1 {
   text-transform: uppercase;
+  flex-direction: column;
+  margin: 0 0 36px;
+  font-size: 54px;
+  font-weight: 700;
+  line-height: 1.05;
+  display: flex;
+  color: #ffffff;
+  font-family: "Unbounded", sans-serif;
 }
 
-.privacy-top h1 span {
+.privacy-top .privacy-policy-heading h1 span,
+.privacy-top > .container > h1 span {
   color: var(--privacy-accent);
-    font-size: 27px;
+  font-size: 27px;
   margin-top: 6px;
 }
 
 /* Body column (left side, like the design) */
 .privacy-body {
-    flex-direction: column;
-    width: 95%;
-    max-width: 950px;
-    display: flex;
+  flex-direction: column;
+  width: 95%;
+  max-width: 950px;
+  display: flex;
 }
-.privacy-intro+.privacy-section {
-    margin-top: 20px;
+
+.privacy-intro,
+.privacy-content-block,
+.privacy-section-content {
+  width: 100%;
+  min-width: 0;
 }
+
+.privacy-intro + .privacy-section {
+  margin-top: 20px;
+}
+
 .privacy-intro {
-  margin: 0 0 56px;
+  margin: 0 0 48px;
   font-size: 18px;
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
 /* Sections */
@@ -101,7 +115,8 @@ text-transform: uppercase;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-    padding: 50px 2vw 50px 0;
+  width: 100%;
+  padding: 46px 2vw 46px 0;
   border-top: 1px solid var(--privacy-line);
 }
 
@@ -110,10 +125,14 @@ text-transform: uppercase;
   padding-top: 0;
 }
 
-.privacy-section h2 {
+/* Existing red pill H2 preserved across all three pages */
+.privacy-section h2,
+.privacy-page .legal-rich-text .privacy-content-title,
+.privacy-page .refund-returns-content h2 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  max-width: 100%;
   margin: 0 0 24px;
   padding: 16px 34px;
   border: 2px solid var(--privacy-accent);
@@ -126,143 +145,419 @@ text-transform: uppercase;
   font-family: "Unbounded", sans-serif;
 }
 
-.privacy-section p {
-  margin: 0 0 16px;
-  font-size: 17px;
-  line-height: 1.6;
+/* ===== Shared Rich-Text Content Rules (.legal-rich-text) ===== */
+.privacy-page .legal-rich-text {
+  color: #E3E6F5;
+  font-family: Inter, sans-serif;
 }
 
-.privacy-section p:last-child {
+/* Links */
+.privacy-page .legal-rich-text a,
+.privacy-page .legal-rich-text a:visited {
+  color: #9aa0ff;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  transition: color 0.2s ease;
+}
+
+.privacy-page .legal-rich-text a:hover,
+.privacy-page .legal-rich-text a:focus-visible {
+  color: #ff5a66;
+}
+
+.privacy-page .legal-rich-text a:focus-visible {
+  outline: 2px solid #ff5a66;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* Headings inside rich-text wrapper (H2 stays red pill above) */
+.privacy-page .legal-rich-text h1 {
+  margin: 28px 0 16px;
+  color: #ff5a66;
+  font-family: "Unbounded", sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.privacy-page .legal-rich-text h3 {
+  margin: 26px 0 12px;
+  color: #ffffff;
+  font-family: "Unbounded", sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.privacy-page .legal-rich-text h4 {
+  margin: 22px 0 10px;
+  color: #ffffff;
+  font-family: Inter, sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.privacy-page .legal-rich-text h5 {
+  margin: 18px 0 8px;
+  color: #ffffff;
+  font-family: Inter, sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.privacy-page .legal-rich-text h6 {
+  margin: 16px 0 8px;
+  color: #ffffff;
+  font-family: Inter, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.privacy-page .legal-rich-text .privacy-section-content > :first-child,
+.privacy-page .legal-rich-text .privacy-content-block > :first-child,
+.privacy-page .legal-rich-text .privacy-intro > :first-child {
+  margin-top: 0;
+}
+
+/* Paragraphs */
+.privacy-page .legal-rich-text p {
+  margin: 0 0 16px;
+  color: #E3E6F5;
+  font-family: Inter, sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.7;
+}
+
+.privacy-page .legal-rich-text p:last-child {
   margin-bottom: 0;
 }
 
-.privacy-section strong {
+/* Inline emphasis & bold (prevent breaking onto new lines) */
+.privacy-page .legal-rich-text strong,
+.privacy-page .legal-rich-text b,
+.privacy-page .legal-rich-text em,
+.privacy-page .legal-rich-text span {
+  display: inline;
+  width: auto;
+  line-height: inherit;
+}
+
+.privacy-page .legal-rich-text strong,
+.privacy-page .legal-rich-text b {
+  color: #ffffff;
   font-weight: 700;
 }
 
-.privacy-section p strong {
-    display: block;
-    width: 100%;
+.privacy-page .legal-rich-text em {
+  font-style: italic;
+}
+
+/* Lists */
+.privacy-page .legal-rich-text ul,
+.privacy-page .legal-rich-text ol {
+  margin: 0 0 18px;
+  padding-left: 24px;
+  color: #E3E6F5;
+  font-family: Inter, sans-serif;
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.privacy-page .legal-rich-text ul:last-child,
+.privacy-page .legal-rich-text ol:last-child {
+  margin-bottom: 0;
+}
+
+.privacy-page .legal-rich-text ul {
+  list-style-type: disc;
+}
+
+.privacy-page .legal-rich-text ol {
+  list-style-type: decimal;
+}
+
+.privacy-page .legal-rich-text li {
+  margin-bottom: 6px;
+  padding-left: 4px;
+}
+
+.privacy-page .legal-rich-text li:last-child {
+  margin-bottom: 0;
+}
+
+.privacy-page .legal-rich-text ul > li::marker {
+  color: #ff5a66;
+}
+
+.privacy-page .legal-rich-text ol > li::marker {
+  color: #9aa0ff;
+  font-weight: 700;
+}
+
+.privacy-page .legal-rich-text li > ul,
+.privacy-page .legal-rich-text li > ol {
+  margin-top: 8px;
+  margin-bottom: 8px;
+  padding-left: 22px;
+}
+
+.privacy-page .legal-rich-text ul ul {
+  list-style-type: circle;
+}
+
+.privacy-page .legal-rich-text ol ol {
+  list-style-type: lower-alpha;
+}
+
+/* Blockquote */
+.privacy-page .legal-rich-text blockquote {
+  margin: 20px 0;
+  padding: 14px 18px;
+  border-left: 3px solid #ff5a66;
+  border-radius: 0 10px 10px 0;
+  background: rgba(255, 255, 255, 0.03);
+  color: #E3E6F5;
+}
+
+/* Images & Tables */
+.privacy-page .legal-rich-text img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 18px 0;
+  border-radius: 12px;
+}
+
+.privacy-page .legal-rich-text table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-family: Inter, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.privacy-page .legal-rich-text th,
+.privacy-page .legal-rich-text td {
+  padding: 10px 14px;
+  border: 1px solid rgba(43, 56, 159, 0.7);
+  text-align: left;
+  vertical-align: top;
+  color: #E3E6F5;
+}
+
+.privacy-page .legal-rich-text th {
+  background: #070a2e;
+  color: #ffffff;
+  font-weight: 700;
 }
 
 /* ===== Responsive ===== */
 @media (max-width: 1199px) {
-  .privacy-top h1 {
+  .privacy-top .privacy-policy-heading h1,
+  .privacy-top > .container > h1 {
     font-size: 56px;
   }
 
   .privacy-body {
-    width: 75%;
+    width: 85%;
   }
 }
 
 @media (max-width: 991px) {
   .privacy-top {
-    padding: 32px 0 38px;
+    padding: 32px 0 96px;
   }
 
-  .privacy-top h1 {
+  .privacy-top .privacy-policy-heading h1,
+  .privacy-top > .container > h1 {
     font-size: 42px;
   }
-.privacy-top h1 span {
+
+  .privacy-top .privacy-policy-heading h1 span,
+  .privacy-top > .container > h1 span {
     font-size: 22px;
-}
+  }
+
   .privacy-body {
     width: 100%;
   }
 
   .privacy-intro {
+    margin: 0 0 40px;
     font-size: 17px;
   }
 
-  .privacy-section h2 {
+  .privacy-section h2,
+  .privacy-page .legal-rich-text .privacy-content-title,
+  .privacy-page .refund-returns-content h2 {
     font-size: 16px;
     padding: 14px 28px;
   }
-.privacy-section p{font-size:16px;}
-.privacy-intro {
-    margin: 0 0 40px;}
 
+  .privacy-page .legal-rich-text p,
+  .privacy-page .legal-rich-text ul,
+  .privacy-page .legal-rich-text ol {
+    font-size: 16px;
+  }
 }
 
 @media (max-width: 767px) {
-  .privacy-breadcrumb {
-    margin-bottom: 36px;
+  .privacy-top {
+    padding: 44px 0 calc(104px + env(safe-area-inset-bottom, 0px));
   }
 
-  .privacy-top h1 {
+  .delivery-breadcrumb {
+    margin-bottom: 28px;
+  }
+
+  .privacy-top .privacy-policy-heading h1,
+  .privacy-top > .container > h1 {
     font-size: 38px;
   }
 
   .privacy-intro {
-        margin-bottom: 35px;
-        font-size: 16px;
+    margin-bottom: 35px;
+    font-size: 16px;
   }
 
   .privacy-section {
     padding: 32px 0;
   }
 
-    .privacy-section h2 {
-        font-size: 15px;
-    }
+  .privacy-section h2,
+  .privacy-page .legal-rich-text .privacy-content-title,
+  .privacy-page .refund-returns-content h2 {
+    font-size: 15px;
+  }
 
-    .privacy-section p {
-        font-size: 15px;
-    }
-.privacy-top {
-        padding: 50px 0 52px;
-    }
+  .privacy-page .legal-rich-text h1 {
+    font-size: 26px;
+  }
+
+  .privacy-page .legal-rich-text h3 {
+    font-size: 19px;
+  }
+
+  .privacy-page .legal-rich-text h4 {
+    font-size: 17px;
+  }
+
+  .privacy-page .legal-rich-text h5 {
+    font-size: 15.5px;
+  }
+
+  .privacy-page .legal-rich-text h6 {
+    font-size: 14px;
+  }
+
+  .privacy-page .legal-rich-text p,
+  .privacy-page .legal-rich-text ul,
+  .privacy-page .legal-rich-text ol {
+    font-size: 15px;
+  }
+
+  .privacy-page .legal-rich-text ul,
+  .privacy-page .legal-rich-text ol {
+    padding-left: 20px;
+  }
 }
 
 @media (max-width: 575px) {
   .privacy-top {
-          padding: 40px 0 26px;
+    padding: 36px 0 calc(96px + env(safe-area-inset-bottom, 0px));
   }
 
-  .privacy-breadcrumb {
-    margin-bottom: 28px;
+  .delivery-breadcrumb {
+    margin-bottom: 24px;
     font-size: 12px;
   }
 
-  .privacy-top h1 {
+  .privacy-top .privacy-policy-heading h1,
+  .privacy-top > .container > h1 {
     font-size: 32px;
   }
 
   .privacy-intro {
-    font-size: 16px;
+    font-size: 15.5px;
   }
 
-     .privacy-section h2 {
-        padding: 12px 18px;
-        font-size: 13px;
-    }
-  .privacy-section p {
+  .privacy-section h2,
+  .privacy-page .legal-rich-text .privacy-content-title,
+  .privacy-page .refund-returns-content h2 {
+    padding: 12px 18px;
+    font-size: 13px;
+  }
+
+  .privacy-page .legal-rich-text p,
+  .privacy-page .legal-rich-text ul,
+  .privacy-page .legal-rich-text ol {
     font-size: 15px;
   }
 }
 
 @media (max-width: 480px) {
-  .privacy-top h1 {
-    font-size: 26px;    margin: 0 0 28px;
+  .privacy-top .privacy-policy-heading h1,
+  .privacy-top > .container > h1 {
+    font-size: 26px;
+    margin: 0 0 28px;
   }
 
-  .privacy-section h2 {
-         width: 100%;
-        padding: 10px 12px;
-        font-size: 12px;
+  .privacy-top .privacy-policy-heading h1 span,
+  .privacy-top > .container > h1 span {
+    font-size: 20px;
+  }
 
+  .privacy-section h2,
+  .privacy-page .legal-rich-text .privacy-content-title,
+  .privacy-page .refund-returns-content h2 {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 12px;
     justify-content: center;
     text-align: center;
   }
-    .privacy-top h1 span {
-        font-size: 20px;
-    }
 
-    .privacy-intro {
-        margin: 0 0 20px;
-    }
-  .privacy-section p {
-    font-size: 14px;
+  .privacy-intro {
+    margin: 0 0 20px;
+  }
+
+  .privacy-page .legal-rich-text h1 {
+    font-size: 22px;
+  }
+
+  .privacy-page .legal-rich-text h3 {
+    font-size: 17px;
+  }
+
+  .privacy-page .legal-rich-text h4 {
+    font-size: 15.5px;
+  }
+
+  .privacy-page .legal-rich-text h5 {
+    font-size: 14.5px;
+  }
+
+  .privacy-page .legal-rich-text h6 {
+    font-size: 13.5px;
+  }
+
+  .privacy-page .legal-rich-text p,
+  .privacy-page .legal-rich-text ul,
+  .privacy-page .legal-rich-text ol {
+    font-size: 14.5px;
   }
 }

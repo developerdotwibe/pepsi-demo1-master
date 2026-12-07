@@ -130,7 +130,7 @@ export default function PrivacyPolicy({ privacyContent }: PrivacyPolicyProps) {
                         />
                     )}
 
-                    <div className="privacy-body">
+                    <div className="privacy-body legal-rich-text">
                         {privacyContent.privacy_introduction && (
                             <div
                                 className="privacy-intro"

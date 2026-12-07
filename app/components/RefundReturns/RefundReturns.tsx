@@ -75,7 +75,7 @@ export default function RefundReturns({
             <h1>{title}</h1>
           </div>
 
-          <div className="privacy-body">
+          <div className="privacy-body legal-rich-text">
             <div
               className="privacy-section-content refund-returns-content"
               dangerouslySetInnerHTML={{ __html: content }}
