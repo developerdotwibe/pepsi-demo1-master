@@ -257,12 +257,102 @@ export default function CartContent({ pickupMessage }: CartContentProps) {
 
   if (loading) {
     return (
-      <div className="cart-content">
+      <div className="cart-content cart-loading-state">
         {renderBreadcrumb()}
-        <div className="cart-status" role="status" aria-live="polite">
-          <div className="cart-spinner" aria-hidden="true" />
-          <h2>Loading your cart</h2>
-          <p>Fetching your selected items and order totals...</p>
+
+        <div className="cart-heading">
+          <div className="cart-heading-title">
+            <h1>Shopping Cart</h1>
+            <p className="cart-loading-note" role="status" aria-live="polite">
+              Loading cart...
+            </p>
+          </div>
+
+          <div
+            className="cart-skeleton-box cart-skeleton-badge"
+            aria-hidden="true"
+          />
+        </div>
+
+        <div className="cart-layout" aria-hidden="true">
+          <div className="cart-left">
+            <div className="cart-products">
+              {[0, 1].map((idx) => (
+                <article className="cart-item cart-skeleton-card" key={idx}>
+                  <div className="cart-item-image cart-skeleton-box cart-skeleton-image" />
+
+                  <div className="cart-item-details">
+                    <div className="cart-item-header">
+                      <div className="cart-skeleton-box cart-skeleton-title" />
+                      <div className="cart-skeleton-box cart-skeleton-price" />
+                    </div>
+
+                    <div className="cart-item-actions">
+                      <div className="cart-skeleton-box cart-skeleton-stepper" />
+                    </div>
+                  </div>
+
+                  <div className="cart-item-total">
+                    <div className="cart-skeleton-box cart-skeleton-total-label" />
+                    <div className="cart-skeleton-box cart-skeleton-total-value" />
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <div className="delivery-options cart-skeleton-card">
+              <div className="cart-skeleton-box cart-skeleton-section-title" />
+
+              <div className="delivery-option-list">
+                {[0, 1].map((idx) => (
+                  <div
+                    className="delivery-option-card cart-skeleton-option"
+                    key={idx}
+                  >
+                    <div className="cart-skeleton-box cart-skeleton-radio" />
+                    <div className="delivery-option-text cart-skeleton-option-text">
+                      <div className="cart-skeleton-box cart-skeleton-option-title" />
+                      <div className="cart-skeleton-box cart-skeleton-option-sub" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <aside className="cart-summary cart-skeleton-card">
+            <div className="cart-skeleton-summary-heading">
+              <div className="cart-skeleton-box cart-skeleton-summary-title" />
+            </div>
+
+            <div className="cart-coupon-form cart-skeleton-coupon">
+              <div className="cart-skeleton-box cart-skeleton-coupon-label" />
+              <div className="cart-coupon-input">
+                <div className="cart-skeleton-box cart-skeleton-coupon-input" />
+                <div className="cart-skeleton-box cart-skeleton-coupon-btn" />
+              </div>
+            </div>
+
+            <div className="cart-summary-rows">
+              <div className="cart-summary-row">
+                <div className="cart-skeleton-box cart-skeleton-row-label" />
+                <div className="cart-skeleton-box cart-skeleton-row-value" />
+              </div>
+
+              <div className="cart-summary-row">
+                <div className="cart-skeleton-box cart-skeleton-row-label-sm" />
+                <div className="cart-skeleton-box cart-skeleton-row-value-sm" />
+              </div>
+
+              <div className="cart-summary-row cart-grand-total">
+                <div className="cart-skeleton-box cart-skeleton-total-key" />
+                <div className="cart-skeleton-box cart-skeleton-total-amount" />
+              </div>
+            </div>
+
+            <div className="cart-skeleton-box cart-skeleton-shipping-note" />
+            <div className="cart-skeleton-box cart-skeleton-checkout-btn" />
+          </aside>
         </div>
       </div>
     );

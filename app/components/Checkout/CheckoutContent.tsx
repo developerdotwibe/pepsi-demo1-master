@@ -106,6 +106,13 @@ type CheckoutPageResponse = {
   };
 };
 
+const decodeHtmlEntities = (text: string) => {
+  if (typeof document === "undefined") return text;
+  const textarea = document.createElement("textarea");
+  textarea.innerHTML = text;
+  return textarea.value;
+};
+
 const WORDPRESS_API = process.env.NEXT_PUBLIC_WORDPRESS_API_URL || "https://pepsihomedelivery.com/wp-json/custom/v1";
 
 const emptyAddress: Address = {
@@ -275,9 +282,9 @@ function CheckoutDatePicker({
   };
 
   return (
-    <div className="checkout-date-picker" style={{ position: "relative" }}>
+    <div className="checkout-date-picker">
       <label>{label}</label>
-      <div className="checkout-date-picker-control" style={{ display: "flex", gap: "8px" }}>
+      <div className="checkout-date-picker-control">
         <input
           type="text"
           value={formatDateForDisplay(value)}
@@ -302,9 +309,8 @@ function CheckoutDatePicker({
           className="checkout-calendar"
           role="dialog"
           aria-label={label}
-          style={{ position: "absolute", zIndex: 20, background: "#fff", border: "1px solid #ddd", borderRadius: "8px", padding: "12px", width: "min(100%, 320px)", boxShadow: "0 4px 16px rgba(0,0,0,0.12)" }}
         >
-          <div className="checkout-calendar-header" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" }}>
+          <div className="checkout-calendar-header">
             <button type="button" onClick={() => changeMonth(-1)} aria-label="Previous month">
               ‹
             </button>
@@ -315,9 +321,9 @@ function CheckoutDatePicker({
               ›
             </button>
           </div>
-          <div className="checkout-calendar-grid" style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: "4px", textAlign: "center" }}>
+          <div className="checkout-calendar-grid">
             {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
-              <span className="checkout-calendar-weekday" key={day} style={{ fontSize: "12px", fontWeight: 600, padding: "6px 0" }}>{day}</span>
+              <span className="checkout-calendar-weekday" key={day}>{day}</span>
             ))}
             {calendarCells.map((date, index) => {
               if (!date) return <span className="checkout-calendar-empty" key={`empty-${index}`} />;
@@ -333,16 +339,6 @@ function CheckoutDatePicker({
                   className={`checkout-calendar-day${selected ? " is-selected" : ""}${!selectable ? " is-unavailable" : ""}`}
                   disabled={!selectable}
                   aria-pressed={selected}
-                  style={{
-                    minWidth: 0,
-                    padding: "8px 2px",
-                    border: selected ? "1px solid #1467b2" : "1px solid transparent",
-                    borderRadius: "5px",
-                    background: selected ? "#1467b2" : "transparent",
-                    color: selected ? "#fff" : "inherit",
-                    opacity: selectable ? 1 : 0.35,
-                    cursor: selectable ? "pointer" : "not-allowed",
-                  }}
                   onClick={() => {
                     onChange(dateKey);
                     setIsOpen(false);
@@ -359,26 +355,30 @@ function CheckoutDatePicker({
   );
 }
 
-function CheckoutFieldInput({ field, value, onChange, }: { field: CheckoutField; value: string; onChange: (value: string) => void; }) { if (field.type === "select" || field.type === "country") { return (
-<select value={value} onChange={(e)=> onChange(e.target.value)} required={field.required} >
-    <option value="">
-        {field.options?.[""] || `Select ${field.label}`}
-    </option>
+function CheckoutFieldInput({ field, value, onChange, }: { field: CheckoutField; value: string; onChange: (value: string) => void; }) {
+  if (field.type === "select" || field.type === "country") {
+    return (
+      <select value={value} onChange={(e) => onChange(e.target.value)} required={field.required} >
+        <option value="">
+          {field.options?.[""] || `Select ${field.label}`}
+        </option>
 
-    {Object.entries(field.options || {}) .filter(([key]) => key !== "") .map(([key, label]) => (
-    <option key={key} value={key}>
-        {label}
-    </option>
-    ))}
-</select>
-); } return (
-<input type={ field.type==="email" || field.type==="tel" ? field.type : "text" } placeholder={field.placeholder || ""} value={value} onChange={(e)=> onChange(e.target.value)} required={field.required} /> ); }
+        {Object.entries(field.options || {}).filter(([key]) => key !== "").map(([key, label]) => (
+          <option key={key} value={key}>
+            {label}
+          </option>
+        ))}
+      </select>
+    );
+  } return (
+    <input type={field.type === "email" || field.type === "tel" ? field.type : "text"} placeholder={field.placeholder || ""} value={value} onChange={(e) => onChange(e.target.value)} required={field.required} />);
+}
 
 export default function CheckoutContent() {
   const router = useRouter();
   const { refreshCartCount } = useCart();
   const [cart, setCart] = useState<CartData | null>(null);
-  const [deliveryOption, setDeliveryOption] = useState<"delivery" | "pickup" >("delivery");
+  const [deliveryOption, setDeliveryOption] = useState<"delivery" | "pickup">("delivery");
   const [deliveryAddress, setDeliveryAddress] = useState<Address>(emptyAddress);
   const [billingAddress, setBillingAddress] = useState<Address>(emptyAddress);
   const [email, setEmail] = useState("");
@@ -400,13 +400,29 @@ export default function CheckoutContent() {
   const [orderSuccess, setOrderSuccess] = useState<{ orderId: number; status: string; orderKey: string } | null>(null);
   const dateBounds = useMemo(() => getDateBounds(new Date()), []);
   const [checkoutFields, setCheckoutFields] = useState<CheckoutFields | null>(null);
+  const [enlargedWarehouseImage, setEnlargedWarehouseImage] = useState<string | null>(null);
+
+  const handleWarehouseClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement;
+    const link = target.closest("a");
+    const img = target.closest("img") ?? link?.querySelector("img") ?? null;
+    if (!img) return;
+
+    e.preventDefault();
+    const linkHref = link?.getAttribute("href") || "";
+    const isImageHref = /\.(png|jpe?g|webp|gif|svg|avif)(\?.*)?$/i.test(linkHref);
+    const src = isImageHref ? link!.href : img.currentSrc || img.src;
+    if (src) {
+      setEnlargedWarehouseImage(src);
+    }
+  };
 
   useEffect(() => {
     const loadCheckout = async () => {
       try {
         setLoading(true);
         const fieldsResponse = await fetch(`${WORDPRESS_API}/checkout-fields`, { cache: "no-store" });
-        if (!fieldsResponse.ok) {throw new Error("Unable to load checkout fields.");}
+        if (!fieldsResponse.ok) { throw new Error("Unable to load checkout fields."); }
         const fieldsData: CheckoutFields = await fieldsResponse.json();
         setCheckoutFields(fieldsData);
 
@@ -515,10 +531,10 @@ export default function CheckoutContent() {
               settingsData["wck-meta"],
               "cart_pickup_red_banner_content_new"
             ) ||
-              getMetaValue(
-                settingsData["wck-meta"],
-                "cart_pickup_red_banner_content"
-              )
+            getMetaValue(
+              settingsData["wck-meta"],
+              "cart_pickup_red_banner_content"
+            )
           );
         }
       } catch (err) {
@@ -701,17 +717,17 @@ export default function CheckoutContent() {
         next_checkout: {
           ...(deliveryOption === "delivery"
             ? {
-                delivery_or_pickup: "Free home delivery to my door",
-                delivery_day: (() => { const [year, month, day] = selectedDate.split("-"); return `${day}/${month}/${year}`; })(),
-                ...(deliveryNote.trim()
-                  ? { delivery_note: deliveryNote.trim() }
-                  : {}),
-              }
+              delivery_or_pickup: "Free home delivery to my door",
+              delivery_day: (() => { const [year, month, day] = selectedDate.split("-"); return `${day}/${month}/${year}`; })(),
+              ...(deliveryNote.trim()
+                ? { delivery_note: deliveryNote.trim() }
+                : {}),
+            }
             : {
-                delivery_or_pickup:
-                  "Free Warehouse Pick Up at door #2 at 1306 W. Anthony Dr. Champaign, IL 61821",
-                deliverypickup_day: (() => { const [year, month, day] = selectedDate.split("-"); return `${day}/${month}/${year}`; })(),
-              }),
+              delivery_or_pickup:
+                "Free Warehouse Pick Up at door #2 at 1306 W. Anthony Dr. Champaign, IL 61821",
+              deliverypickup_day: (() => { const [year, month, day] = selectedDate.split("-"); return `${day}/${month}/${year}`; })(),
+            }),
         },
       },
       payment_method: "cod",
@@ -776,7 +792,7 @@ export default function CheckoutContent() {
         console.debug("[checkout] guest PUT fields", Object.keys(guestUpdate));
         await updateCheckout(guestUpdate);
       } else {
-        await updateCheckout({payment_method: checkoutPayload.payment_method, order_notes: fulfilmentNote});
+        await updateCheckout({ payment_method: checkoutPayload.payment_method, order_notes: fulfilmentNote });
         await selectShippingRate(deliveryOption === "delivery" ? "free_shipping:1" : "local_pickup:2");
       }
       const result = await processCheckout(checkoutPayload) as {
@@ -877,8 +893,65 @@ export default function CheckoutContent() {
 
   if (loading) {
     return (
-      <div className="checkout-status">
-        Loading checkout...
+      <div className="checkout-content" aria-busy="true">
+        <div className="checkout-heading">
+          <h1>Checkout</h1>
+          <p className="checkout-loading-note" role="status" aria-live="polite">
+            Loading checkout...
+          </p>
+        </div>
+
+        <div className="checkout-layout">
+          <div className="checkout-main">
+            <section className="checkout-section checkout-skeleton-card">
+              <div className="checkout-skeleton-box checkout-skeleton-title" />
+              <div className="checkout-skeleton-row">
+                <div className="checkout-skeleton-box checkout-skeleton-input" />
+                <div className="checkout-skeleton-box checkout-skeleton-input" />
+              </div>
+              <div className="checkout-skeleton-box checkout-skeleton-label" />
+              <div className="checkout-skeleton-row">
+                <div className="checkout-skeleton-box checkout-skeleton-input" />
+                <div className="checkout-skeleton-box checkout-skeleton-btn" />
+              </div>
+              <div className="checkout-skeleton-box checkout-skeleton-block" />
+            </section>
+
+            <section className="checkout-section checkout-skeleton-card">
+              <div className="checkout-skeleton-box checkout-skeleton-title" />
+              <div className="checkout-skeleton-box checkout-skeleton-input" />
+              <div className="checkout-skeleton-row">
+                <div className="checkout-skeleton-box checkout-skeleton-input" />
+                <div className="checkout-skeleton-box checkout-skeleton-input" />
+              </div>
+              <div className="checkout-skeleton-box checkout-skeleton-input" />
+              <div className="checkout-skeleton-row">
+                <div className="checkout-skeleton-box checkout-skeleton-input" />
+                <div className="checkout-skeleton-box checkout-skeleton-input" />
+              </div>
+            </section>
+          </div>
+
+          <aside className="checkout-order checkout-skeleton-card">
+            <div className="checkout-skeleton-box checkout-skeleton-title" />
+            <div className="checkout-skeleton-box checkout-skeleton-item" />
+            <div className="checkout-skeleton-box checkout-skeleton-item" />
+            <div className="checkout-skeleton-line">
+              <div className="checkout-skeleton-box checkout-skeleton-text" />
+              <div className="checkout-skeleton-box checkout-skeleton-text-sm" />
+            </div>
+            <div className="checkout-skeleton-line">
+              <div className="checkout-skeleton-box checkout-skeleton-text" />
+              <div className="checkout-skeleton-box checkout-skeleton-text-sm" />
+            </div>
+            <div className="checkout-skeleton-line checkout-skeleton-total">
+              <div className="checkout-skeleton-box checkout-skeleton-text" />
+              <div className="checkout-skeleton-box checkout-skeleton-text-lg" />
+            </div>
+            <div className="checkout-skeleton-box checkout-skeleton-input" />
+            <div className="checkout-skeleton-box checkout-skeleton-pill" />
+          </aside>
+        </div>
       </div>
     );
   }
@@ -999,9 +1072,11 @@ export default function CheckoutContent() {
 
                         return (
                           <div
-                            className={`checkout-field ${
-                              addressKey === "address_1" ? "checkout-full" : ""
-                            }`}
+                            className={`checkout-field ${addressKey === "address_1" ||
+                                addressKey === "country"
+                                ? "checkout-full"
+                                : ""
+                              }`}
                             key={key}
                           >
                             <label>
@@ -1024,7 +1099,7 @@ export default function CheckoutContent() {
                             )}
                           </div>
                         );
-                    })}
+                      })}
                   </div>
 
                   <div className="checkout-field">
@@ -1045,10 +1120,10 @@ export default function CheckoutContent() {
                       dateBounds.maxDate,
                       holidays
                     ) && (
-                      <small className="checkout-field-error">
-                        This delivery date is unavailable. Please choose an available date.
-                      </small>
-                    )}
+                        <small className="checkout-field-error">
+                          This delivery date is unavailable. Please choose an available date.
+                        </small>
+                      )}
                   </div>
 
                   <div className="checkout-field checkout-full">
@@ -1092,14 +1167,15 @@ export default function CheckoutContent() {
                     dateBounds.maxDate,
                     holidays
                   ) && (
-                    <small className="checkout-field-error">
-                      This pickup date is unavailable. Please choose an available date.
-                    </small>
-                  )}
+                      <small className="checkout-field-error">
+                        This pickup date is unavailable. Please choose an available date.
+                      </small>
+                    )}
                 </div>
 
                 <div
                   className="checkout-warehouse"
+                  onClick={handleWarehouseClick}
                   dangerouslySetInnerHTML={{
                     __html: warehousePickupContent,
                   }}
@@ -1164,12 +1240,11 @@ export default function CheckoutContent() {
 
                       return (
                         <div
-                          className={`checkout-field ${
-                            addressKey === "address_1" ||
-                            addressKey === "country"
+                          className={`checkout-field ${addressKey === "address_1" ||
+                              addressKey === "country"
                               ? "checkout-full"
                               : ""
-                          }`}
+                            }`}
                           key={key}
                         >
                           <label>
@@ -1226,29 +1301,33 @@ export default function CheckoutContent() {
               <span>Subtotal</span>
             </div>
 
-            {cart.items.map((item) => (
-              <div className="checkout-order-item" key={item.key}>
-                <div className="checkout-product-image">
-                  {item.images[0]?.src && (
-                    <Image
-                      src={item.images[0].src}
-                      alt={item.images[0].alt || item.name}
-                      width={65}
-                      height={65}
-                    />
-                  )}
-                </div>
+            {cart.items.map((item) => {
+              const decodedName = decodeHtmlEntities(item.name);
 
-                <div className="checkout-product-details">
-                  <p>{item.name}</p>
-                  <span>× {item.quantity}</span>
-                </div>
+              return (
+                <div className="checkout-order-item" key={item.key}>
+                  <div className="checkout-product-image">
+                    {item.images[0]?.src && (
+                      <Image
+                        src={item.images[0].src}
+                        alt={item.images[0].alt || decodedName}
+                        width={65}
+                        height={65}
+                      />
+                    )}
+                  </div>
 
-                <strong>
-                  {formatPrice(item.totals.line_subtotal)}
-                </strong>
-              </div>
-            ))}
+                  <div className="checkout-product-details">
+                    <p>{decodedName}</p>
+                    <span>× {item.quantity}</span>
+                  </div>
+
+                  <strong>
+                    {formatPrice(item.totals.line_subtotal)}
+                  </strong>
+                </div>
+              );
+            })}
           </div>
 
           <div className="checkout-total-row">
@@ -1377,6 +1456,36 @@ export default function CheckoutContent() {
       <Link href="/cart" className="checkout-back-link">
         Return to Cart
       </Link>
+
+      {enlargedWarehouseImage && (
+        <div
+          className="checkout-lightbox-overlay"
+          onClick={() => setEnlargedWarehouseImage(null)}
+        >
+          <div
+            className="checkout-lightbox"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Warehouse pick up location"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="checkout-lightbox-close"
+              onClick={() => setEnlargedWarehouseImage(null)}
+              aria-label="Close enlarged warehouse image"
+            >
+              &times;
+            </button>
+
+            <img
+              src={enlargedWarehouseImage}
+              alt="Warehouse Pick Up Location"
+              className="checkout-lightbox-image"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

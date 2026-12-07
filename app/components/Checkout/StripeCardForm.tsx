@@ -108,10 +108,15 @@ function CardFields({
             style: {
               base: {
                 fontSize: "15px",
-                color: "#222",
-                "::placeholder": { color: "#999" },
+                fontFamily: "Inter, sans-serif",
+                color: "#ffffff",
+                iconColor: "#9fb0ff",
+                "::placeholder": { color: "#7f849c" },
               },
-              invalid: { color: "#b32626" },
+              invalid: {
+                color: "#ff5a66",
+                iconColor: "#ff5a66",
+              },
             },
           }}
           onChange={(event) => {
