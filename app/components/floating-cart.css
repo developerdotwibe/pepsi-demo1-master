@@ -2,7 +2,7 @@
     position: fixed;
     bottom: 36px;
     left: 36px;
-    z-index: 999;
+    z-index: 990;
     width: 65px;
     height: 65px;
     background-color: #0000FE;
@@ -12,13 +12,22 @@
     justify-content: center;
     text-decoration: none;
     box-shadow: 0 10px 25px rgba(0, 0, 254, 0.45);
-    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
-    animation:bottleLift 2s ease-in-out infinite alternate;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, opacity 0.2s ease, visibility 0.2s ease;
+    animation: bottleLift 2s ease-in-out infinite alternate;
 }
 
 .pepsi-floating-cart:hover {
     transform: scale(1.08) translateY(-2px);
     box-shadow: 0 14px 30px rgba(0, 0, 254, 0.6);
+}
+
+.pepsi-floating-cart.is-yielding,
+body:has(header .nav-drawer.is-open) .pepsi-floating-cart,
+body:has(.nutrition-popup-overlay) .pepsi-floating-cart,
+body:has(.checkout-lightbox-overlay) .pepsi-floating-cart {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
 }
 
 .pepsi-floating-cart .cart-icon-wrapper {
@@ -31,13 +40,14 @@
     position: absolute;
     top: -2px;
     right: -2px;
-    width: 22px;
+    min-width: 22px;
     height: 22px;
+    padding: 0 5px;
     background-color: #ffffff;
     color: #000000;
     font-size: 13px;
     font-weight: 700;
-    border-radius: 50%;
+    border-radius: 999px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -48,27 +58,31 @@
 
 @media (max-width: 1024px) {
     .pepsi-floating-cart {
-        width: 50px;
-        height: 50px;
+        width: 54px;
+        height: 54px;
     }
     .pepsi-floating-cart .cart-badge-count {
-        width: 20px;
+        min-width: 20px;
         height: 20px;
+        padding: 0 4px;
         font-size: 12px;
     }
 }
 
-
 @media (max-width: 767px) {
     .pepsi-floating-cart {
-        bottom: 24px;
-        left: 20px;
-        width: 56px;
-        height: 56px;
+        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+        left: max(16px, env(safe-area-inset-left, 0px));
+        width: 52px;
+        height: 52px;
     }
     .pepsi-floating-cart .cart-badge-count {
-        width: 20px;
+        min-width: 20px;
         height: 20px;
-        font-size: 12px;
+        padding: 0 4px;
+        font-size: 11px;
+    }
+    body:has(.pepsi-floating-cart) footer {
+        padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
     }
 }

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useCart } from "@/app/context/CartContext";
 import "./header.css";
 
 const SOCIALS = [
@@ -38,6 +39,12 @@ interface HeaderProps {
 export default function Header({ generalSettings, menuItems }: HeaderProps) {
     const [open, setOpen] = useState(false);
     const pathname = usePathname();
+    const { cartCount } = useCart();
+    const formattedCartCount = cartCount > 99 ? "99+" : String(cartCount);
+    const cartAriaLabel =
+        cartCount > 0
+            ? `Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`
+            : "Cart";
     const headerText = generalSettings?.header_text_new?.[0] || "";
     const logoId = generalSettings?.site_logo_new?.[0];
     const facebookUrl = generalSettings?.facebooklink?.[0] || "#";
@@ -141,7 +148,8 @@ export default function Header({ generalSettings, menuItems }: HeaderProps) {
                                                 ? linkedinUrl
                                                 : "#"
                                         }
-                                        aria-label={s.label}
+                                        aria-label={s.label === "Cart" ? cartAriaLabel : s.label}
+                                        className={s.label === "Cart" ? "header-cart-link" : undefined}
                                         target={
                                             s.label === "Facebook" || s.label === "LinkedIn"
                                                 ? "_blank"
@@ -161,6 +169,11 @@ export default function Header({ generalSettings, menuItems }: HeaderProps) {
                                             sizes="(max-width: 768px) 80vw, 25vw"
                                             style={{ objectFit: "contain" }}
                                         />
+                                        {s.label === "Cart" && cartCount > 0 && (
+                                            <span className="header-cart-badge" aria-hidden="true">
+                                                {formattedCartCount}
+                                            </span>
+                                        )}
                                     </Link>
                                 </li>
                             ))}
@@ -303,7 +316,8 @@ export default function Header({ generalSettings, menuItems }: HeaderProps) {
                                                     ? linkedinUrl
                                                     : "#"
                                             }
-                                            aria-label={s.label}
+                                            aria-label={s.label === "Cart" ? cartAriaLabel : s.label}
+                                            className={s.label === "Cart" ? "header-cart-link" : undefined}
                                             target={
                                                 s.label === "Facebook" || s.label === "LinkedIn"
                                                     ? "_blank"
@@ -323,6 +337,11 @@ export default function Header({ generalSettings, menuItems }: HeaderProps) {
                                                 sizes="(max-width: 768px) 80vw, 25vw"
                                                 style={{ objectFit: "contain" }}
                                             />
+                                            {s.label === "Cart" && cartCount > 0 && (
+                                                <span className="header-cart-badge" aria-hidden="true">
+                                                    {formattedCartCount}
+                                                </span>
+                                            )}
                                         </Link>
                                     </li>
                                 ))}

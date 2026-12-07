@@ -6,7 +6,6 @@ import Image from "next/image";
 import Link from "next/link";
 import PrdFilter, { FilterValues, } from "../components/pruduct-list/prd-filter";
 import { ProductCategory } from "../data/products";
-import FloatingCart from "../components/FloatingCart";
 import SmoothScroll from "../components/SmoothScroll";
 import "./products.css";
 import PageLoader from "../components/PageLoader";
@@ -270,8 +269,6 @@ export default function ProductsClient({
                         )}
                     </div>
                 </main>
-
-                <FloatingCart />
 
                 <ListingRequestModal />
             </div>

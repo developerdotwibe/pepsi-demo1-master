@@ -8,7 +8,6 @@ import Footer from "../components/footer/Footer";
 import SmoothScroll from "../components/SmoothScroll";
 import "./delivery.css";
 import PageLoader from "../components/PageLoader";
-import FloatingCart from "../components/FloatingCart";
 
 export default function DeliveryPickupPage() {
   return (
@@ -67,7 +66,6 @@ export default function DeliveryPickupPage() {
       
       </div>
     </main>
-    <FloatingCart />
     </>
   );
 }

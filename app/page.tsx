@@ -1,6 +1,5 @@
 
 import { Suspense } from "react";
-import FloatingCart from "./components/FloatingCart";
 // import Footer from "./components/footer/Footer";
 // import Header from "./components/header/Header";
 import { HomeCont2 } from "./components/home-contn2/HomeCont2";
@@ -62,8 +61,6 @@ async function HomeContent() {
                     aboutContent={meta.home_about_content?.[0] || ""}
                     backgroundImage={meta.home_about_backgroundimg?.[0] || ""}
                 />
-
-                <FloatingCart />
             </main>
         </>
     );

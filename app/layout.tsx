@@ -5,6 +5,7 @@ import PepsiFont from "next/font/local";
 import HelveticaFont from "next/font/local";
 import { CartProvider } from "./context/CartContext";
 import GlobalContactPopup from "./components/GlobalContactPopup/GlobalContactPopup";
+import FloatingCart from "./components/FloatingCart";
 import SiteLayout from "./components/SiteLayout";
 
 const pepsifont = PepsiFont({
@@ -121,6 +122,7 @@ export default async function RootLayout({
                     </SiteLayout>
 
                     <GlobalContactPopup />
+                    <FloatingCart />
                 </CartProvider>
             </body>
         </html>

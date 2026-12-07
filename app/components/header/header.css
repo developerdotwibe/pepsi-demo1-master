@@ -100,6 +100,35 @@ header .main-header .head-logo img {
 .main-header .social-icons ul {
     gap: 1rem;
 }
+.main-header .header-cart-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+}
+.main-header .header-cart-badge {
+    position: absolute;
+    top: -8px;
+    right: -10px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #c8002d;
+    border: 1.5px solid #000000;
+    color: #ffffff;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
 /* ===================== Mobile menu ===================== */
 
 /* Desktop: hide mobile-only parts, drawer wrapper doesn't affect layout */
@@ -356,6 +385,11 @@ header .main-header .head-logo img {
         background: #1a32ea;
         border-color: #1a32ea;
         transform: translateY(-4px);
+    }
+    .main-header .nav-drawer .header-cart-badge {
+        top: -4px;
+        right: -4px;
+        border-color: #070707;
     }
 }
 
