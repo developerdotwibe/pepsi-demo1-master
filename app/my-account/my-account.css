@@ -242,6 +242,26 @@
   color: #ff8a93 !important;
 }
 
+/* Forgot Password link on Login */
+.my-account-page .forgot-password-link {
+  margin-top: 14px;
+  text-align: right;
+}
+
+.my-account-page .forgot-password-link a {
+  color: #9aa0ff;
+  font-family: Inter, sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.my-account-page .forgot-password-link a:hover,
+.my-account-page .forgot-password-link a:focus-visible {
+  color: #ff5a66;
+}
+
 /* Switch between Login & Register */
 .my-account-page .create-account-link {
   margin-top: 20px;
