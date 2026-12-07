@@ -461,9 +461,12 @@ export default function ProductDetail({ product }: ProductDetailProps) {
                                     Categories:{" "}
                                     {categories.map((category, index) => (
                                         <Fragment key={category.id}>
-                                            <span className="product-meta-category">
+                                            <Link
+                                                href={`/shop#${category.slug}`}
+                                                className="product-meta-category"
+                                            >
                                                 {decodeHtmlEntities(category.name)}
-                                            </span>
+                                            </Link>
                                             {index < categories.length - 1 && ", "}
                                         </Fragment>
                                     ))}
@@ -471,12 +474,17 @@ export default function ProductDetail({ product }: ProductDetailProps) {
                             </div>
 
                             {cartMessage && (
-                                <p
+                                <div
                                     className={cartError ? "cart-message error" : "cart-message success"}
                                     role="status"
                                 >
-                                    {cartMessage}
-                                </p>
+                                    <p>{cartMessage}</p>
+                                    {!cartError && (
+                                        <Link href="/cart" className="cart-message-btn">
+                                            View Cart
+                                        </Link>
+                                    )}
+                                </div>
                             )}
                         </div>
                     </div>

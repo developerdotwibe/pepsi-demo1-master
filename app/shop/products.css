@@ -259,6 +259,16 @@ margin: 12px 0 24px;
     }
 }
 
-/* .products-category-section {
-  scroll-margin-top: 10px;
-} */
+html:has(.products-page) {
+    scroll-behavior: smooth;
+}
+
+.products-category-section {
+    scroll-margin-top: 198px;
+}
+
+@media (max-width: 991px) {
+    .products-category-section {
+        scroll-margin-top: 150px;
+    }
+}

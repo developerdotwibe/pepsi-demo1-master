@@ -66,6 +66,40 @@ export default function ProductsClient({
         });
     }, []);
 
+    // Scroll smoothly to category hash when arriving from another page or on hash change.
+    useEffect(() => {
+        const scrollToHash = () => {
+            const rawHash = window.location.hash;
+            if (!rawHash) return;
+
+            const targetId = decodeURIComponent(rawHash.slice(1));
+            const target = document.getElementById(targetId);
+            if (!target) return;
+
+            const header = document.querySelector<HTMLElement>("header.header");
+            const headerHeight = header ? Math.ceil(header.getBoundingClientRect().height) : 0;
+            const lenis = (window as { __lenis?: { scrollTo: (el: HTMLElement, opts?: { offset?: number }) => void } }).__lenis;
+
+            if (lenis) {
+                lenis.scrollTo(target, { offset: -headerHeight });
+            } else {
+                const top = target.getBoundingClientRect().top + window.scrollY - headerHeight;
+                window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+            }
+        };
+
+        const timer = window.setTimeout(() => {
+            requestAnimationFrame(scrollToHash);
+        }, 120);
+
+        window.addEventListener("hashchange", scrollToHash);
+
+        return () => {
+            window.clearTimeout(timer);
+            window.removeEventListener("hashchange", scrollToHash);
+        };
+    }, [categories]);
+
     // Handle filter changes.
     const handleFilterChange = (updated: Partial<FilterValues>) => {
         const updatedFilters = {
