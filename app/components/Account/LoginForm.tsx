@@ -246,6 +246,12 @@ export default function LoginForm() {
           {loading ? "Logging in..." : "Log In"}
         </button>
 
+        <div className="forgot-password-link">
+          <Link href="/my-account/lost-password">
+            Forgot password?
+          </Link>
+        </div>
+
         <div className="create-account-link">
           <p>
             Don't have an account?{" "}
