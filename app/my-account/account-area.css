@@ -1,0 +1,384 @@
+/* ===== My Account area: dashboard, orders, order details =====
+   Applies to the orders pages and to /my-account only after login (when the
+   dashboard is rendered), never to the login form. */
+:is(.account-orders-page, .my-account-page:has(.account-dashboard)) {
+  align-items: flex-start;
+}
+
+:is(.account-orders-page, .my-account-page:has(.account-dashboard)) .container {
+  width: 100%;
+  max-width: 1200px;
+  padding: 0 20px;
+  display: block;
+}
+
+:is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-dashboard {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+/* Navigation */
+:is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: var(--account-card);
+}
+
+:is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-nav-link {
+  display: block;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--account-muted);
+  font: 600 14px Inter, sans-serif;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+:is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-nav-link:hover {
+  color: var(--account-text);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+:is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-nav-link.active {
+  color: var(--account-text);
+  background: var(--account-blue);
+}
+
+/* Content card */
+:is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-dashboard-content {
+  min-width: 0;
+  padding: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  background: var(--account-card);
+}
+
+:is(.account-orders-page, .my-account-page:has(.account-dashboard)) h2 {
+  margin: 0 0 20px;
+  color: var(--account-text);
+  font-size: 24px;
+}
+
+:is(.account-orders-page, .my-account-page:has(.account-dashboard)) h3 {
+  margin: 0 0 12px;
+  color: var(--account-lilac);
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.orders-status {
+  padding: 28px 12px;
+  color: var(--account-muted);
+  text-align: center;
+}
+
+.orders-error p {
+  color: var(--account-accent);
+}
+
+.orders-button {
+  display: inline-block;
+  padding: 8px 18px;
+  border: none;
+  border-radius: 999px;
+  background: var(--account-blue);
+  color: #fff;
+  font: 600 13px Inter, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.orders-button:hover:not(:disabled) {
+  background: var(--account-blue-focus);
+}
+
+.orders-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.orders-back {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: var(--account-lilac);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.orders-back:hover {
+  color: var(--account-accent);
+}
+
+/* Tables */
+:is(.account-orders-page, .my-account-page:has(.account-dashboard)) .orders-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--account-text);
+}
+
+:is(.account-orders-page, .my-account-page:has(.account-dashboard)) .orders-table th,
+:is(.account-orders-page, .my-account-page:has(.account-dashboard)) .orders-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  text-align: left;
+  vertical-align: top;
+  font-size: 14px;
+}
+
+:is(.account-orders-page, .my-account-page:has(.account-dashboard)) .orders-table th {
+  color: var(--account-lilac);
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.orders-products {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.orders-products li {
+  margin: 0 0 4px;
+}
+
+.orders-product {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.orders-product img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: 6px;
+  background: #fff;
+}
+
+/* Status labels */
+.order-status {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--account-text);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.order-status-processing { color: #7fb4ff; background: rgba(59, 130, 246, 0.15); border-color: rgba(59, 130, 246, 0.4); }
+.order-status-completed { color: #6fe3a1; background: rgba(34, 197, 94, 0.15); border-color: rgba(34, 197, 94, 0.4); }
+.order-status-pending { color: #ffd479; background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); }
+.order-status-on-hold { color: #ffb37a; background: rgba(249, 115, 22, 0.15); border-color: rgba(249, 115, 22, 0.4); }
+.order-status-cancelled { color: #c3c7d6; background: rgba(148, 163, 184, 0.15); border-color: rgba(148, 163, 184, 0.4); }
+.order-status-refunded { color: #c9a8ff; background: rgba(168, 85, 247, 0.15); border-color: rgba(168, 85, 247, 0.4); }
+.order-status-failed { color: #ff8a93; background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); }
+
+/* Pagination */
+.orders-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  color: var(--account-muted);
+  font-size: 14px;
+}
+
+/* Order details */
+.orders-summary {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.orders-summary li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 20px;
+  color: var(--account-muted);
+  font-size: 12px;
+}
+
+.orders-summary strong {
+  color: var(--account-text);
+  font-size: 15px;
+}
+
+.orders-section {
+  margin-bottom: 28px;
+  color: var(--account-text);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.orders-section p {
+  margin: 4px 0;
+}
+
+.orders-muted {
+  color: var(--account-muted);
+}
+
+.orders-totals {
+  max-width: 420px;
+  margin: 0;
+}
+
+.orders-totals div {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--account-text);
+  font-size: 14px;
+}
+
+.orders-totals dt,
+.orders-totals dd {
+  margin: 0;
+}
+
+.orders-totals .orders-grand-total {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.orders-addresses {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+:is(.account-orders-page, .my-account-page:has(.account-dashboard)) address {
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-dashboard {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-navigation {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 640px) {
+  :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .container {
+    padding: 0 16px;
+  }
+
+  :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-dashboard-content {
+    padding: 20px 16px;
+  }
+
+  .orders-addresses {
+    grid-template-columns: 1fr;
+  }
+
+  /* Order cards instead of a table */
+  :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .orders-table thead {
+    display: none;
+  }
+
+  :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .orders-table,
+  :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .orders-table tbody,
+  :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .orders-table tr,
+  :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .orders-table td {
+    display: block;
+    width: 100%;
+  }
+
+  :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .orders-table tbody tr {
+    margin-bottom: 14px;
+    padding: 8px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .orders-table td {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 0;
+    border: none;
+    text-align: right;
+  }
+
+  :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .orders-table td::before {
+    content: attr(data-label);
+    color: var(--account-lilac);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  .orders-products {
+    text-align: right;
+  }
+}
+
+/* Dashboard content (UserProfile) */
+:is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-dashboard-content p {
+  margin: 0 0 20px;
+  color: var(--account-muted);
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+
+:is(.account-orders-page, .my-account-page:has(.account-dashboard)) .profile-details {
+  margin-top: 8px;
+}
+
+:is(.account-orders-page, .my-account-page:has(.account-dashboard)) .profile-field {
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+:is(.account-orders-page, .my-account-page:has(.account-dashboard)) .profile-field label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--account-lilac);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+:is(.account-orders-page, .my-account-page:has(.account-dashboard)) .profile-field p {
+  margin: 0;
+  color: var(--account-text);
+  font-size: 15.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

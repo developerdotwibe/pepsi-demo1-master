@@ -2,6 +2,7 @@
 // import Footer from "@/app/components/footer/Footer";
 import LoginForm from "@/app/components/Account/LoginForm";
 import "./my-account.css";
+import "./account-area.css";
 
 export default function MyAccount() {
   return (
