@@ -111,7 +111,7 @@ export default function LoginForm() {
       const data = await response.json();
 
       if (!response.ok || !data.success || !data.token) {
-        throw new Error(data.message || "Invalid username or password.");
+        throw new Error(data.message || "The username or password you entered is incorrect.");
       }
 
       // Save authentication token
