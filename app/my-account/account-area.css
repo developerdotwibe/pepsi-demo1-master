@@ -382,3 +382,143 @@
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+
+/* ===== Addresses & address forms ===== */
+.address-intro {
+  margin-bottom: 20px;
+}
+
+.address-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.address-card {
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.address-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.address-card-head h3 {
+  margin: 0;
+}
+
+.address-card address {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--account-text);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.address-card .address-meta {
+  margin-top: 6px;
+  color: var(--account-muted);
+}
+
+.account-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.account-form-field.wide {
+  grid-column: 1 / -1;
+}
+
+.account-form-field label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--account-lilac);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.account-form-field input,
+.account-form-field select {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--account-input-border);
+  border-radius: 10px;
+  background: var(--account-input);
+  color: var(--account-text);
+  font: 500 15px Inter, sans-serif;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.account-form-field select option {
+  background: #141524;
+  color: #fff;
+}
+
+.account-form-field input:hover,
+.account-form-field select:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.account-form-field input:focus,
+.account-form-field select:focus {
+  outline: none;
+  border-color: var(--account-blue-focus);
+  box-shadow: 0 0 0 3px rgba(31, 53, 255, 0.3);
+}
+
+.account-form-field input[aria-invalid="true"],
+.account-form-field select[aria-invalid="true"] {
+  border-color: var(--account-accent);
+}
+
+.account-form-field input:disabled,
+.account-form-field select:disabled {
+  opacity: 0.6;
+}
+
+.account-form-error {
+  margin: 6px 0 0;
+  color: var(--account-accent);
+  font-size: 13px;
+}
+
+.account-form-banner {
+  margin: 20px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.account-form-banner.account-form-error {
+  border: 1px solid rgba(255, 90, 102, 0.4);
+  background: rgba(255, 90, 102, 0.1);
+}
+
+.account-form-success {
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  background: rgba(34, 197, 94, 0.12);
+  color: #6fe3a1;
+}
+
+.account-form-submit {
+  margin-top: 24px;
+  padding: 12px 28px;
+  font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .address-grid,
+  .account-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
