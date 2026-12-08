@@ -990,35 +990,246 @@
 }
 
 .product-image-gallery {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 18px;
-    flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  flex-wrap: wrap;
 }
 
 .product-thumbnail {
-    width: 80px;
-    height: 80px;
-    padding: 5px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    background: #fff;
-    cursor: pointer;
-    overflow: hidden;
-    transition: border-color 0.2s ease;
+  width: 80px;
+  height: 80px;
+  padding: 5px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.2s ease;
 }
 
 .product-thumbnail img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .product-thumbnail.active {
-    border: 2px solid #0065a8;
+  border: 2px solid #0065a8;
 }
 
 .product-thumbnail:hover {
-    border-color: #0065a8;
+  border-color: #0065a8;
+}
+
+/* ===== Layout alignment overrides (styling only) ===== */
+/* Wrapper is transparent; the main image is the white card, thumbnails sit below it */
+.product-image {
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.product-image>img {
+  box-sizing: border-box;
+  width: 100%;
+  height: 420px;
+  max-height: none;
+  padding: 28px;
+  border: 1px solid #c1c1c1;
+  border-radius: 18px;
+  background: #ffffff;
+  object-fit: contain;
+}
+
+.product-image-gallery {
+  justify-content: center;
+  width: 100%;
+  margin-top: 14px;
+}
+
+.product-info {
+  max-width: 640px;
+}
+
+.product-info .product-description {
+  max-width: 100%;
+}
+
+/* ===== Variable product: same look as the simple product (no card/background) ===== */
+.product-variation {
+  box-sizing: border-box;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+  margin-bottom: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.product-variation-option {
+  width: 100%;
+  max-width: 340px;
+}
+
+/* Themed select: custom arrow, same pill style as the quantity stepper */
+.product-variation-option select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 0 42px 0 18px;
+  border: 1px solid #2a3bd0;
+  border-radius: 999px;
+  background-color: var(--product-navy);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%238c9eff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 12px 8px;
+  color: var(--product-text);
+  color-scheme: dark;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.product-variation-option select:hover {
+  border-color: var(--product-link);
+}
+
+.product-variation-option select:focus,
+.product-variation-option select:active {
+  outline: none;
+  border-color: var(--product-link);
+  box-shadow: 0 0 0 3px rgba(140, 158, 255, 0.28);
+}
+
+.product-variation-option select:focus-visible {
+  outline: none;
+}
+
+/* Dropdown list (opened state) */
+.product-variation-option select option {
+  background-color: var(--product-navy);
+  color: var(--product-text);
+  font-family: Inter, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: normal;
+}
+
+.product-variation-option select option:checked,
+.product-variation-option select option:hover {
+  background-color: var(--product-blue);
+  color: #ffffff;
+}
+
+.product-variation-option select option[value=""] {
+  color: #9aa2c4;
+}
+
+/* Quantity + Add to cart: natural width, like the simple product */
+.product-variation .product-cart {
+  margin-top: 2px;
+  margin-bottom: 0;
+}
+
+.product-variation .product-add {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+/* Gallery thumbnails follow the theme blue */
+.product-thumbnail.active {
+  border: 2px solid var(--product-blue);
+}
+
+.product-thumbnail:hover {
+  border-color: var(--product-link);
+}
+
+@media (min-width: 641px) and (max-width: 1023px) {
+  .product-image {
+    aspect-ratio: auto;
+    padding: 0;
+  }
+
+  .product-image>img {
+    height: auto;
+    aspect-ratio: 1 / 1;
+    padding: 20px;
+    border-radius: 16px;
+  }
+
+  .product-thumbnail {
+    width: 64px;
+    height: 64px;
+  }
+
+  .product-variation-option {
+    max-width: 320px;
+  }
+}
+
+@media (max-width: 640px) {
+  .product-image {
+    height: auto;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .product-image>img {
+    width: 100%;
+    height: 280px;
+    max-height: none;
+    padding: 18px;
+    border-radius: 16px;
+  }
+
+  .product-image-gallery {
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .product-thumbnail {
+    width: 68px;
+    height: 68px;
+  }
+
+  .product-variation {
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .product-variation-option {
+    max-width: 100%;
+  }
+
+  /* 16px stops iOS Safari from zooming in when the select is focused */
+  .product-variation-option select {
+    height: 44px;
+    padding: 0 40px 0 16px;
+    font-size: 16px;
+  }
+
+  /* Same as simple product on mobile: button fills the row next to the stepper */
+  .product-variation .product-add {
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 359px) {
+  .product-variation .product-add {
+    padding: 0 10px;
+  }
 }
