@@ -22,6 +22,9 @@ export interface AccountUser {
   username: string;
   email: string;
   name: string;
+  first_name?: string;
+  last_name?: string;
+  display_name?: string;
   billing?: WcAddress;
   shipping?: WcAddress;
 }
@@ -120,6 +123,36 @@ export async function saveAddress(
   }
 
   return data;
+}
+
+// POST /edit-account or /change-password (same Bearer convention as /profile).
+export async function postAccountAction(
+  endpoint: "edit-account" | "change-password",
+  payload: Record<string, string>
+) {
+  const token = getAuthToken();
+  if (!token) throw new AccountApiError("Please log in to update your account.", 401);
+
+  const response = await fetch(`${WORDPRESS_API}/${endpoint}`, {
+    method: "POST",
+    cache: "no-store",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok || data?.success === false) {
+    throw new AccountApiError(
+      data?.message || "We could not update your account. Please try again.",
+      response.status === 401 || response.status === 403 ? 401 : response.status || 500
+    );
+  }
+
+  return data as { success?: boolean; message?: string } | null;
 }
 
 export function countryName(code?: string) {

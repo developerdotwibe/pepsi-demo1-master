@@ -522,3 +522,96 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== Account details ===== */
+.account-details-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 720px;
+}
+
+.account-details-card {
+  padding: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.account-details-card h3 {
+  margin: 0 0 18px;
+}
+
+.account-form-hint {
+  margin: 6px 0 0;
+  color: var(--account-muted);
+  font-size: 12.5px;
+}
+
+.account-form-grid > .account-form-hint.wide {
+  margin: -8px 0 0;
+  grid-column: 1 / -1;
+}
+
+.account-form-field input[readonly] {
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .account-details-card {
+    padding: 18px 16px;
+  }
+}
+
+/* Password change fieldset + show/hide toggle */
+.account-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.account-fieldset legend {
+  float: left;
+  width: 100%;
+  margin: 0 0 18px;
+  padding: 0;
+  color: var(--account-lilac);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.account-fieldset legend + * {
+  clear: both;
+}
+
+.account-password-wrap {
+  position: relative;
+}
+
+.account-password-wrap input {
+  padding-right: 70px;
+}
+
+.account-show-password {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  padding: 6px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--account-lilac);
+  font: 600 12px Inter, sans-serif;
+  cursor: pointer;
+}
+
+.account-show-password:hover:not(:disabled),
+.account-show-password:focus-visible {
+  color: var(--account-text);
+  background: rgba(255, 255, 255, 0.08);
+  outline: none;
+}
