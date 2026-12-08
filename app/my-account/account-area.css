@@ -1305,3 +1305,45 @@
     gap: 10px;
   }
 }
+
+
+/* ===== Log out button: distinct red outlined action ===== */
+:is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-navigation>button.account-nav-link {
+  justify-content: center;
+  margin-top: 10px;
+  min-height: 44px;
+  border: 1px solid rgba(255, 90, 102, 0.55);
+  border-radius: 999px;
+  background: rgba(255, 90, 102, 0.08);
+  color: #ff6b7a;
+  font-weight: 700;
+  text-align: center;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+:is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-navigation>button.account-nav-link:hover,
+:is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-navigation>button.account-nav-link:focus-visible {
+  border-color: var(--account-accent);
+  background: var(--account-accent);
+  color: #ffffff;
+  outline: none;
+}
+
+@media (max-width: 991px) {
+  :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-navigation>button.account-nav-link {
+    grid-column: 1 / -1;
+    margin-top: 2px;
+    border: 1px solid rgba(255, 90, 102, 0.55);
+    border-radius: 12px;
+    background: rgba(255, 90, 102, 0.08);
+    color: #ff6b7a;
+    font-size: 13.5px;
+  }
+
+  :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-navigation>button.account-nav-link:hover,
+  :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-navigation>button.account-nav-link:focus-visible {
+    border-color: var(--account-accent);
+    background: var(--account-accent);
+    color: #ffffff;
+  }
+}
