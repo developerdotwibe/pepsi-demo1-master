@@ -1403,7 +1403,18 @@ export default function CheckoutContent() {
             <p className="checkout-payment-security">
               Your personal data will be used to process your order,
               support your experience throughout this website, and
-              for other purposes described in our privacy policy.
+              for other purposes described in our{" "}
+              <a href="/privacy" target="_blank" rel="noopener noreferrer">
+                privacy policy
+              </a>.
+            </p>
+
+            <p className="checkout-payment-security">
+              PepsiHomeDelivery.com is for consumer sales only and not for resellers.
+              For reseller inquiries, please visit{" "}
+              <a href="https://pepsicolacu.com" target="_blank" rel="noopener noreferrer">
+                pepsicolacu.com
+              </a>.
             </p>
 
             <label className="checkout-checkbox checkout-terms">
