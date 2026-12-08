@@ -401,7 +401,7 @@
 
 .orders-totals {
   width: 100%;
-  max-width: 440px;
+  max-width: none;
   margin: 0;
 }
 
@@ -458,7 +458,7 @@
 }
 
 /* ===== Dashboard Content (UserProfile) ===== */
-:is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-dashboard-content > p {
+:is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-dashboard-content>p {
   margin: 0 0 22px;
   color: var(--account-muted);
   font-size: 15px;
@@ -706,7 +706,7 @@
   line-height: 1.5;
 }
 
-.account-form-grid > .account-form-hint.wide {
+.account-form-grid>.account-form-hint.wide {
   margin: -8px 0 0;
   grid-column: 1 / -1;
 }
@@ -735,7 +735,7 @@
   text-transform: uppercase;
 }
 
-.account-fieldset legend + * {
+.account-fieldset legend+* {
   clear: both;
 }
 
@@ -780,12 +780,10 @@
 .account-skeleton-box {
   border-radius: 8px;
   background-color: #141524;
-  background-image: linear-gradient(
-    90deg,
-    #141524 0%,
-    #1e2138 45%,
-    #141524 90%
-  );
+  background-image: linear-gradient(90deg,
+      #141524 0%,
+      #1e2138 45%,
+      #141524 90%);
   background-size: 200% 100%;
   animation: accountSkeletonShimmer 1.5s ease-in-out infinite;
 }
@@ -794,6 +792,7 @@
   0% {
     background-position: 200% 0;
   }
+
   100% {
     background-position: -200% 0;
   }
@@ -1012,6 +1011,7 @@
 }
 
 @media (max-width: 767px) {
+
   .orders-addresses,
   .address-grid {
     grid-template-columns: 1fr;
