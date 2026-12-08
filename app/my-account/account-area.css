@@ -249,8 +249,23 @@
 }
 
 .orders-products li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
   margin: 0 0 4px;
   overflow-wrap: anywhere;
+}
+
+.orders-product-name {
+  min-width: 0;
+}
+
+.orders-product-qty {
+  flex: none;
+  color: var(--account-lilac);
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .orders-products li:last-child {
@@ -1172,5 +1187,121 @@
 @media (max-width: 400px) {
   .orders-summary {
     grid-template-columns: 1fr;
+  }
+}
+
+
+/* ===== Mobile/tablet refinements: 2x2 nav grid, clean order cards ===== */
+@media (max-width: 991px) {
+  :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-navigation {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    overflow: visible;
+    padding: 10px;
+  }
+
+  :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    background: var(--account-input);
+    text-align: center;
+    white-space: normal;
+    font-size: 13.5px;
+    line-height: 1.25;
+  }
+
+  :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-nav-link.active {
+    border-color: transparent;
+  }
+
+  /* Log out: full-width small red link under the grid */
+  :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-navigation>button.account-nav-link {
+    grid-column: 1 / -1;
+    min-height: 36px;
+    border: none;
+    background: transparent;
+    color: #ff6b7a;
+    font-size: 13px;
+  }
+
+  :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-navigation>button.account-nav-link:hover {
+    color: var(--account-accent);
+    background: rgba(255, 90, 102, 0.08);
+  }
+
+  .account-skeleton-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .account-skeleton-nav-item {
+    width: 100%;
+    height: 44px;
+    border-radius: 12px;
+  }
+}
+
+@media (max-width: 640px) {
+
+  /* Order card: label above value, left-aligned */
+  :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .orders-table td {
+    text-align: left;
+  }
+
+  :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .orders-table td[data-label="Products"] {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 6px;
+    margin-top: 6px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .orders-table td[data-label="Total"] {
+    margin-top: 6px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .orders-table td[data-label="Total"] {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--account-accent);
+  }
+
+  .orders-products {
+    width: 100%;
+    text-align: left;
+  }
+
+  .orders-products li {
+    font-size: 13.5px;
+    line-height: 1.45;
+    margin-bottom: 8px;
+  }
+
+  :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .orders-table td[data-label="Status"] {
+    justify-content: space-between;
+  }
+
+  /* Addresses and other value rows read left-aligned on small screens */
+  .address-card address,
+  .orders-section address {
+    text-align: left;
+  }
+
+  .orders-pagination {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
   }
 }

@@ -129,7 +129,8 @@ export default function OrdersList() {
                     <ul className="orders-products">
                       {order.line_items.map((item) => (
                         <li key={item.id}>
-                          {item.name} × {item.quantity}
+                          <span className="orders-product-name">{item.name}</span>
+                          <span className="orders-product-qty">× {item.quantity}</span>
                         </li>
                       ))}
                     </ul>
