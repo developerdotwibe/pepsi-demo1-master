@@ -7,6 +7,7 @@ import { CartProvider } from "./context/CartContext";
 import GlobalContactPopup from "./components/GlobalContactPopup/GlobalContactPopup";
 import FloatingCart from "./components/FloatingCart";
 import SiteLayout from "./components/SiteLayout";
+import Script from "next/script";
 
 const pepsifont = PepsiFont({
     src: [
@@ -111,13 +112,80 @@ export default async function RootLayout({
     const [generalSettings, menuItems] = await Promise.all([ getGeneralSettings(), getHeaderMenu(), ]);
 
     return (
-        <html
-            lang="en"
-            className={`${geistSans.variable} ${geistMono.variable} ${pepsifont.variable} ${helveticafont.variable} h-full antialiased`}
-        >
+        <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${pepsifont.variable} ${helveticafont.variable} h-full antialiased`}>
+            <head>
+                {/* Google Tag Manager */}
+                <Script
+                    id="google-tag-manager"
+                    strategy="beforeInteractive"
+                    dangerouslySetInnerHTML={{
+                        __html: `
+                            (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+                            new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+                            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+                            'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+                            })(window,document,'script','dataLayer','GTM-NX5F8M6');
+                        `,
+                    }}
+                />
+
+                {/* Google Analytics 4 */}
+                <Script
+                    src="https://www.googletagmanager.com/gtag/js?id=G-31DJVE8V33"
+                    strategy="afterInteractive"
+                />
+
+                <Script
+                    id="google-analytics"
+                    strategy="afterInteractive"
+                    dangerouslySetInnerHTML={{
+                        __html: `
+                            window.dataLayer = window.dataLayer || [];
+                            function gtag(){window.dataLayer.push(arguments);}
+
+                            // Default consent state
+                            gtag('consent', 'default', {
+                                analytics_storage: 'denied',
+                                ad_storage: 'denied',
+                                ad_user_data: 'denied',
+                                ad_personalization: 'denied',
+                                wait_for_update: 500
+                            });
+
+                            gtag('js', new Date());
+                            gtag('set', 'developer_id.dOGY3NW', true);
+
+                            gtag('config', 'G-31DJVE8V33', {
+                                allow_google_signals: true,
+                                send_page_view: true,
+                                custom_map: {
+                                    dimension1: 'logged_in'
+                                }
+                            });
+                        `,
+                    }}
+                />
+
+                {/* Google Site Verification */}
+                <meta
+                    name="google-site-verification"
+                    content="rRQ9la9R3VWXJiFVkm1VS4bcdumoAcTALhOXnXXlRr8"
+                />
+            </head>
             <body className="min-h-full flex flex-col">
+                {/* Google Tag Manager (noscript) */}
+                <noscript>
+                    <iframe
+                        src="https://www.googletagmanager.com/ns.html?id=GTM-NX5F8M6"
+                        height="0"
+                        width="0"
+                        style={{ display: "none", visibility: "hidden" }}
+                        title="Google Tag Manager"
+                    />
+                </noscript>
+
                 <CartProvider>
-                    <SiteLayout generalSettings={generalSettings} menuItems={menuItems} >
+                    <SiteLayout generalSettings={generalSettings} menuItems={menuItems}>
                         {children}
                     </SiteLayout>
 
