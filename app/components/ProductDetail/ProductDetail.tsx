@@ -18,6 +18,7 @@ export interface ApiProductDetail {
     type: "simple" | "variable";
     short_description: string;
     featured_image: string;
+    gallery_images?: string[];
     nutritional_info?: string | null;
     price: string;
     price_range?: {
@@ -111,11 +112,14 @@ export default function ProductDetail({ product }: ProductDetailProps) {
     const [cartMessage, setCartMessage] = useState("");
     const [cartError, setCartError] = useState(false);
 
+    const productImages = Array.from(new Set([product.featured_image, ...(product.gallery_images || [])].filter(Boolean)));
+    const [selectedImage, setSelectedImage] = useState(product.featured_image || productImages[0] || "/images/bottle.png");
+
     // Dynamic product values
     const name = product.title;
     const variant = "";
     const price = selectedVariation ? `$${Number(selectedVariation.display_price).toFixed(2)}` : product.type === "variable" && product.price_range ? `$${Number(product.price_range.min).toFixed(2)} - $${Number(product.price_range.max).toFixed(2)}` : product.price ? `$${Number(product.price).toFixed(2)}` : "";
-    const image = selectedVariation?.image || product.featured_image || "/images/bottle.png";
+    const image = selectedVariation?.image || selectedImage || "/images/bottle.png";
     const description = product.short_description || "";
     const productRef = useRef<HTMLElement>(null);
     const categories = product.categories || [];
@@ -281,6 +285,29 @@ export default function ProductDetail({ product }: ProductDetailProps) {
                                 height={500}
                                 priority
                             />
+
+                            {productImages.length > 1 && (
+                                <div className="product-image-gallery">
+                                    {productImages.map((img, index) => (
+                                        <button
+                                            type="button"
+                                            key={`${img}-${index}`}
+                                            className={`product-thumbnail ${
+                                                selectedImage === img ? "active" : ""
+                                            }`}
+                                            onClick={() => setSelectedImage(img)}
+                                            aria-label={`View product image ${index + 1}`}
+                                        >
+                                            <Image
+                                                src={img}
+                                                alt={`${name} - image ${index + 1}`}
+                                                width={80}
+                                                height={80}
+                                            />
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
                         </div>
 
                         <div className="product-info">
