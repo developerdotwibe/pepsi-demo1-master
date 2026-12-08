@@ -11,6 +11,8 @@ export default function GlobalContactPopup() {
         content: string;
     };
     const [contactInfo, setContactInfo] = useState<ContactInfo[]>([]);
+    const [facebookLink, setFacebookLink] = useState("");
+    const [linkedinLink, setLinkedinLink] = useState("");
 
     useEffect(() => {
         const fetchContactPage = async () => {
@@ -40,6 +42,18 @@ export default function GlobalContactPopup() {
                         content: meta.cnt_contact_2?.[0] || "",
                     },
                 ]);
+
+                const settingsResponse = await fetch(
+                    `${process.env.NEXT_PUBLIC_WORDPRESS_API_URL}/page/general-settings`
+                );
+
+                if (settingsResponse.ok) {
+                    const settingsData = await settingsResponse.json();
+                    const settingsMeta = settingsData["wck-meta"] || {};
+
+                    setFacebookLink(settingsMeta.facebooklink?.[0] || "");
+                    setLinkedinLink(settingsMeta.linkedinlink?.[0] || "");
+                }
             } catch (error) {
                 console.error("Contact API error:", error);
             }
@@ -84,6 +98,8 @@ export default function GlobalContactPopup() {
             openOnMount
             contactContent={contactContent}
             contactInfo={contactInfo}
+            facebookLink={facebookLink}
+            linkedinLink={linkedinLink}
             onClose={() => setShowPopup(false)}
         />
     );
