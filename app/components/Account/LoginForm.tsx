@@ -200,7 +200,38 @@ export default function LoginForm() {
   };
 
   if (checkingProfile) {
-    return <div className="login-wrapper">Loading account...</div>;
+    return (
+      <div className="account-dashboard account-skeleton-shell">
+        <div className="account-navigation account-skeleton-nav" aria-hidden="true">
+          <div className="account-skeleton-box account-skeleton-nav-item is-active" />
+          <div className="account-skeleton-box account-skeleton-nav-item" />
+          <div className="account-skeleton-box account-skeleton-nav-item" />
+          <div className="account-skeleton-box account-skeleton-nav-item" />
+          <div className="account-skeleton-box account-skeleton-nav-item" />
+        </div>
+
+        <div className="account-dashboard-content">
+          <div className="account-skeleton-box account-skeleton-heading" aria-hidden="true" />
+          <p className="account-loading-note" role="status" aria-live="polite">
+            Loading account...
+          </p>
+
+          <div className="account-skeleton-stack" aria-hidden="true">
+            <div className="account-skeleton-box account-skeleton-line" />
+            <div className="account-skeleton-box account-skeleton-line is-short" />
+          </div>
+
+          <div className="profile-details" aria-hidden="true">
+            {[0, 1, 2].map((idx) => (
+              <div className="profile-field" key={idx}>
+                <div className="account-skeleton-box account-skeleton-label" />
+                <div className="account-skeleton-box account-skeleton-value" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
   }
 
   // Show profile instead of login form

@@ -96,7 +96,31 @@ export default function AddressesView() {
     <AccountLayout>
       <h2>Addresses</h2>
 
-      {loading && <p className="orders-status">Loading your addresses...</p>}
+      {loading && (
+        <div className="account-skeleton-section">
+          <p className="account-loading-note" role="status" aria-live="polite">
+            Loading your addresses...
+          </p>
+          <div className="account-skeleton-box account-skeleton-line is-intro" aria-hidden="true" />
+
+          <div className="address-grid" aria-hidden="true">
+            {[0, 1].map((idx) => (
+              <div className="address-card" key={idx}>
+                <div className="address-card-head">
+                  <div className="account-skeleton-box account-skeleton-subheading" />
+                  <div className="account-skeleton-box account-skeleton-btn-sm" />
+                </div>
+                <div className="account-skeleton-stack">
+                  <div className="account-skeleton-box account-skeleton-line is-short" />
+                  <div className="account-skeleton-box account-skeleton-line" />
+                  <div className="account-skeleton-box account-skeleton-line" />
+                  <div className="account-skeleton-box account-skeleton-line is-short" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {!loading && error && (
         <div className="orders-status orders-error" role="alert">

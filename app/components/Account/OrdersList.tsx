@@ -52,7 +52,35 @@ export default function OrdersList() {
     <AccountLayout>
       <h2>Orders</h2>
 
-      {loading && <p className="orders-status">Loading your orders...</p>}
+      {loading && (
+        <div className="account-skeleton-section">
+          <p className="account-loading-note" role="status" aria-live="polite">
+            Loading your orders...
+          </p>
+
+          <div className="account-skeleton-orders" aria-hidden="true">
+            <div className="account-skeleton-table-head">
+              <div className="account-skeleton-box account-skeleton-th" />
+              <div className="account-skeleton-box account-skeleton-th" />
+              <div className="account-skeleton-box account-skeleton-th" />
+              <div className="account-skeleton-box account-skeleton-th is-wide" />
+              <div className="account-skeleton-box account-skeleton-th" />
+              <div className="account-skeleton-box account-skeleton-th" />
+            </div>
+
+            {[0, 1, 2].map((idx) => (
+              <div className="account-skeleton-order-row" key={idx}>
+                <div className="account-skeleton-box account-skeleton-cell is-sm" />
+                <div className="account-skeleton-box account-skeleton-cell" />
+                <div className="account-skeleton-box account-skeleton-pill-sm" />
+                <div className="account-skeleton-box account-skeleton-cell is-lg" />
+                <div className="account-skeleton-box account-skeleton-cell is-sm" />
+                <div className="account-skeleton-box account-skeleton-btn-sm" />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {!loading && error && (
         <div className="orders-status orders-error" role="alert">

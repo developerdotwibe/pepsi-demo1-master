@@ -226,7 +226,51 @@ export default function AccountDetailsForm() {
     <AccountLayout>
       <h2>Account details</h2>
 
-      {loading && <p className="orders-status">Loading your account...</p>}
+      {loading && (
+        <div className="account-skeleton-section">
+          <p className="account-loading-note" role="status" aria-live="polite">
+            Loading your account...
+          </p>
+
+          <div className="account-details-sections" aria-hidden="true">
+            <div className="account-details-card">
+              <div className="account-skeleton-box account-skeleton-subheading" />
+              <div className="account-form-grid">
+                <div className="account-form-field">
+                  <div className="account-skeleton-box account-skeleton-label" />
+                  <div className="account-skeleton-box account-skeleton-input" />
+                </div>
+                <div className="account-form-field">
+                  <div className="account-skeleton-box account-skeleton-label" />
+                  <div className="account-skeleton-box account-skeleton-input" />
+                </div>
+                <div className="account-form-field wide">
+                  <div className="account-skeleton-box account-skeleton-label" />
+                  <div className="account-skeleton-box account-skeleton-input" />
+                </div>
+                <div className="account-form-field wide">
+                  <div className="account-skeleton-box account-skeleton-label" />
+                  <div className="account-skeleton-box account-skeleton-input" />
+                </div>
+              </div>
+              <div className="account-skeleton-box account-skeleton-save-btn" />
+            </div>
+
+            <div className="account-details-card">
+              <div className="account-skeleton-box account-skeleton-subheading" />
+              <div className="account-form-grid">
+                {[0, 1, 2].map((idx) => (
+                  <div className="account-form-field wide" key={idx}>
+                    <div className="account-skeleton-box account-skeleton-label" />
+                    <div className="account-skeleton-box account-skeleton-input" />
+                  </div>
+                ))}
+              </div>
+              <div className="account-skeleton-box account-skeleton-save-btn" />
+            </div>
+          </div>
+        </div>
+      )}
 
       {!loading && loadError && (
         <div className="orders-status orders-error" role="alert">

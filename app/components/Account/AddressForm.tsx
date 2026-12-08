@@ -182,7 +182,38 @@ export default function AddressForm({ kind }: { kind: Kind }) {
       </Link>
       <h2>{title}</h2>
 
-      {loading && <p className="orders-status">Loading your address...</p>}
+      {loading && (
+        <div className="account-skeleton-section">
+          <p className="account-loading-note" role="status" aria-live="polite">
+            Loading your address...
+          </p>
+
+          <div className="account-form-grid" aria-hidden="true">
+            <div className="account-form-field wide">
+              <div className="account-skeleton-box account-skeleton-label" />
+              <div className="account-skeleton-box account-skeleton-input" />
+            </div>
+            {[0, 1].map((idx) => (
+              <div className="account-form-field" key={`pair-a-${idx}`}>
+                <div className="account-skeleton-box account-skeleton-label" />
+                <div className="account-skeleton-box account-skeleton-input" />
+              </div>
+            ))}
+            <div className="account-form-field wide">
+              <div className="account-skeleton-box account-skeleton-label" />
+              <div className="account-skeleton-box account-skeleton-input" />
+            </div>
+            {[0, 1].map((idx) => (
+              <div className="account-form-field" key={`pair-b-${idx}`}>
+                <div className="account-skeleton-box account-skeleton-label" />
+                <div className="account-skeleton-box account-skeleton-input" />
+              </div>
+            ))}
+          </div>
+
+          <div className="account-skeleton-box account-skeleton-save-btn" aria-hidden="true" />
+        </div>
+      )}
 
       {!loading && loadError && (
         <div className="orders-status orders-error" role="alert">

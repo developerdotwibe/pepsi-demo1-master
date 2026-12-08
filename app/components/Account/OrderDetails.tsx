@@ -55,7 +55,47 @@ export default function OrderDetails({ orderId }: { orderId: string }) {
         ← Back to orders
       </Link>
 
-      {loading && <p className="orders-status">Loading order...</p>}
+      {loading && (
+        <div className="account-skeleton-section">
+          <div className="account-skeleton-box account-skeleton-heading" aria-hidden="true" />
+          <p className="account-loading-note" role="status" aria-live="polite">
+            Loading order...
+          </p>
+
+          <div className="orders-summary account-skeleton-summary" aria-hidden="true">
+            {[0, 1, 2, 3].map((idx) => (
+              <div className="account-skeleton-summary-item" key={idx}>
+                <div className="account-skeleton-box account-skeleton-label" />
+                <div className="account-skeleton-box account-skeleton-value" />
+              </div>
+            ))}
+          </div>
+
+          <div className="orders-section" aria-hidden="true">
+            <div className="account-skeleton-box account-skeleton-subheading" />
+            {[0, 1].map((idx) => (
+              <div className="account-skeleton-item-row" key={idx}>
+                <div className="account-skeleton-box account-skeleton-thumb" />
+                <div className="account-skeleton-box account-skeleton-line" />
+                <div className="account-skeleton-box account-skeleton-cell is-sm" />
+              </div>
+            ))}
+          </div>
+
+          <div className="orders-addresses" aria-hidden="true">
+            {[0, 1].map((idx) => (
+              <div className="orders-section" key={idx}>
+                <div className="account-skeleton-box account-skeleton-subheading" />
+                <div className="account-skeleton-stack">
+                  <div className="account-skeleton-box account-skeleton-line" />
+                  <div className="account-skeleton-box account-skeleton-line is-short" />
+                  <div className="account-skeleton-box account-skeleton-line" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {!loading && error && (
         <div className="orders-status orders-error" role="alert">
