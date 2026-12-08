@@ -351,3 +351,89 @@
     font-size: 15px;
   }
 }
+
+/* ===== Password show / hide toggle ===== */
+.my-account-page .password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+/* Leave room on the right so text never runs under the eye icon */
+.my-account-page .login-form .password-input-wrapper input {
+  padding-right: 52px;
+}
+
+/* Hide the browser's own reveal / clear icons (Edge) so only ours shows */
+.my-account-page .login-form .password-input-wrapper input::-ms-reveal,
+.my-account-page .login-form .password-input-wrapper input::-ms-clear {
+  display: none;
+}
+
+.my-account-page .password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--account-muted);
+  line-height: 1;
+  cursor: pointer;
+  transform: translateY(-50%);
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.my-account-page .password-toggle svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+}
+
+.my-account-page .password-toggle:hover {
+  color: var(--account-text);
+  background-color: rgba(159, 176, 255, 0.14);
+}
+
+.my-account-page .password-toggle:active {
+  background-color: rgba(159, 176, 255, 0.24);
+}
+
+.my-account-page .password-toggle:focus-visible {
+  outline: none;
+  color: var(--account-text);
+  box-shadow: 0 0 0 2px var(--account-lilac);
+}
+
+/* Eye turns lilac while the field itself is focused */
+.my-account-page .password-input-wrapper:focus-within .password-toggle {
+  color: var(--account-lilac);
+}
+
+@media (max-width: 640px) {
+  .my-account-page .login-form .password-input-wrapper input {
+    padding-right: 50px;
+  }
+
+  /* 16px prevents iOS Safari zooming the page on focus */
+  .my-account-page .login-form input {
+    font-size: 16px;
+  }
+
+  .my-account-page .password-toggle {
+    width: 40px;
+    height: 40px;
+    right: 4px;
+  }
+}
