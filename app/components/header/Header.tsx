@@ -93,6 +93,17 @@ export default function Header({ generalSettings, menuItems }: HeaderProps) {
         .filter((item) => item.parent === "107")
         .sort((a, b) => a.order - b.order);
 
+    const handleProductCategoryClick = (e: React.MouseEvent < HTMLAnchorElement > , product: ApiMenuItem) => {
+        e.preventDefault();
+        const slug = getProductCategorySlug(product);
+        if (!slug) return;
+        setOpen(false);
+        const params = new URLSearchParams();
+        params.set("category", slug);
+        params.set("search", "1");
+        window.location.href = `/shop?${params.toString()}`;
+    };
+
     return (
         <header className="header">
             <div className="top-header">
@@ -246,26 +257,11 @@ export default function Header({ generalSettings, menuItems }: HeaderProps) {
                                                                 return (
                                                                     <li key={product.id}>
                                                                         <Link
-                                                                            href={`/shop#${getProductCategorySlug(product)}`}
-                                                                            onClick={(e) => {
-                                                                                const slug = getProductCategorySlug(product);
-
-                                                                                if (!slug) return;
-
-                                                                                if (pathname === "/shop") {
-                                                                                e.preventDefault();
-
-                                                                                window.history.pushState(null, "", `/shop#${slug}`);
-
-                                                                                document.getElementById(slug)?.scrollIntoView({
-                                                                                    behavior: "smooth",
-                                                                                    block: "start",
-                                                                                });
-                                                                                }
-
-                                                                                setOpen(false);
-                                                                            }}
-                                                                            >
+                                                                            href={`/shop?category=${encodeURIComponent(
+                                                                                getProductCategorySlug(product)
+                                                                            )}&search=1`}
+                                                                            onClick={(e) => handleProductCategoryClick(e, product)}
+                                                                        >
                                                                             <span className="product-thumb">
                                                                                 {product.image && (
                                                                                     <Image
