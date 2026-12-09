@@ -67,7 +67,7 @@ interface OrderData {
 type ViewState =
   | { kind: "loading" }
   | { kind: "ready"; order: OrderData }
-  | { kind: "email" ; wrongEmail: boolean }
+  | { kind: "email"; wrongEmail: boolean }
   | { kind: "login" }
   | { kind: "unavailable"; status: string }
   | { kind: "error"; title: string; message: string };
@@ -133,6 +133,8 @@ function parseFulfilment(note?: string) {
 // If the frame cannot be reached, the survey keeps its default look.
 const buildSurveyCss = (id: string) => {
   const p = `html #${id}.ays-survey-container`;
+  // Extra repeated classes raise specificity above the plugin's long selectors.
+  const q = `${p}.ays-survey-container.ays-survey-container`;
   const btn = `${p} .ays-survey-section-buttons .ays-survey-section-button-container`;
   const btnInput = `${btn} .ays-survey-section-button-content .ays-survey-section-button`;
   const qTitle = `${p} .ays-survey-sections .ays-survey-question .ays-survey-question-header .ays-survey-question-header-content .ays-survey-question-title`;
@@ -160,11 +162,13 @@ const buildSurveyCss = (id: string) => {
     `${p} .ays-survey-answer-label input[type="radio"]~.ays-survey-answer-label-content .ays-survey-answer-icon-content .ays-survey-answer-icon-content-3,${p} .ays-survey-answer-label input[type="checkbox"]~.ays-survey-answer-label-content .ays-survey-answer-icon-content .ays-survey-answer-icon-content-3{background-color:#1f35ff!important;border-color:#1f35ff!important}`,
     `${p} .ays-survey-answer-label:hover .ays-survey-answer-icon-ink{background-color:rgba(31,53,255,.18)!important}`,
     `${p} input.ays-survey-input:not(.ays-survey-answer-other-input),${p} textarea.ays-survey-question-input{color:#fff!important;background-color:#0d0d17!important;border:1px solid #2b389f!important;border-radius:8px!important}`,
-    `${p} .ays-survey-other-answer-container{grid-column:auto!important;display:flex!important;align-items:center!important;gap:12px!important;flex-wrap:nowrap!important;padding:0 16px!important;min-height:52px!important;height:100%!important;width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box!important}`,
-    `${p} .ays-survey-answer-label-other{flex:none!important;width:auto!important;margin:0!important}`,
-    `${p} .ays-survey-answer-other-text{flex:1 1 auto!important;min-width:0!important}`,
-    `${p} .ays-survey-answer-other-input{width:100%!important;height:36px!important;border-radius:8px!important;background-color:#141524!important;border:1px solid #2a2a40!important;color:#fff!important;padding:0 12px!important;margin:0!important;box-sizing:border-box!important}`,
-    `${p} .ays-survey-answer-other-input:focus{border-color:#1f35ff!important;outline:none!important}`,
+    // "Other:" tile: one row (label left, input fills the rest), same size as the other tiles.
+    `${q} .ays-survey-answer.ays-survey-other-answer-container{grid-column:auto!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;flex-wrap:nowrap!important;padding:8px 16px!important;min-height:52px!important;height:100%!important;width:100%!important;max-width:none!important;margin:0!important;text-align:left!important;box-sizing:border-box!important}`,
+    `${q} .ays-survey-other-answer-container .ays-survey-answer-label-other{display:flex!important;flex:0 0 auto!important;width:auto!important;min-height:0!important;margin:0!important;padding:0!important;justify-content:flex-start!important;text-align:left!important}`,
+    `${q} .ays-survey-other-answer-container .ays-survey-answer-label-content{justify-content:flex-start!important;text-align:left!important}`,
+    `${q} .ays-survey-other-answer-container .ays-survey-answer-other-text{display:block!important;position:relative!important;flex:1 1 0!important;width:auto!important;min-width:0!important;margin:0!important;padding:0!important}`,
+    `${q} .ays-survey-other-answer-container .ays-survey-answer-other-input{display:block!important;width:100%!important;height:36px!important;border-radius:8px!important;background-color:#141524!important;border:1px solid #2a2a40!important;color:#fff!important;padding:0 12px!important;margin:0!important;box-sizing:border-box!important}`,
+    `${q} .ays-survey-other-answer-container .ays-survey-answer-other-input:focus{border-color:#1f35ff!important;outline:none!important}`,
     `${p} .ays-survey-input-underline,${p} .ays-survey-input-underline-animation{display:none!important}`,
     `${p} .ays-survey-answer-clear-selection-container{grid-column:1/-1!important;justify-self:end!important;margin-top:4px!important;margin-left:0!important;margin-right:0!important;text-align:initial!important}`,
     `${p} .ays-survey-answer-clear-selection-container .ays-survey-simple-button-container{margin-left:0!important;margin-right:0!important;text-align:initial!important}`,
@@ -229,25 +233,39 @@ function SurveyFrame() {
         try {
           const iframe = event.currentTarget;
           const doc = iframe.contentDocument;
-          const container = doc?.querySelector(".ays-survey-container");
-          if (!doc || !container?.id) return;
+          const win = iframe.contentWindow;
+          const container = doc?.querySelector<HTMLElement>(".ays-survey-container");
+          if (!doc || !win || !container?.id) return;
           if (!doc.getElementById("order-received-survey-style")) {
             const style = doc.createElement("style");
             style.id = "order-received-survey-style";
             style.textContent = buildSurveyCss(container.id);
             doc.body.appendChild(style);
           }
+          // Measure the survey container itself (not documentElement.scrollHeight,
+          // which never shrinks below the iframe's current height), so the frame
+          // also gets shorter when the layout becomes more compact.
+          const measure = () => {
+            const rect = container.getBoundingClientRect();
+            const bodyStyle = win.getComputedStyle(doc.body);
+            const extra =
+              (parseFloat(bodyStyle.paddingBottom) || 0) +
+              (parseFloat(bodyStyle.marginBottom) || 0) +
+              (parseFloat(win.getComputedStyle(container).marginBottom) || 0);
+            return Math.ceil(rect.bottom + win.scrollY + extra);
+          };
           const syncHeight = () => {
-            const next = doc.documentElement.scrollHeight;
+            const next = measure();
             const current = iframe.getBoundingClientRect().height;
-            if (Math.abs(next - current) > 1) {
+            if (next > 0 && Math.abs(next - current) > 1) {
               iframe.style.height = `${next}px`;
             }
           };
-          iframe.style.height = `${doc.documentElement.scrollHeight}px`;
+          syncHeight();
           observerRef.current?.disconnect();
-          if (typeof ResizeObserver !== "undefined" && doc.body) {
+          if (typeof ResizeObserver !== "undefined") {
             const observer = new ResizeObserver(syncHeight);
+            observer.observe(container);
             observer.observe(doc.body);
             observerRef.current = observer;
           }
@@ -339,10 +357,10 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
           setState(
             authToken
               ? {
-                  kind: "error",
-                  title: "Access denied",
-                  message: "This order belongs to a different customer.",
-                }
+                kind: "error",
+                title: "Access denied",
+                message: "This order belongs to a different customer.",
+              }
               : { kind: "login" }
           );
         } else if (response.status === 404 || code === "woocommerce_rest_invalid_order") {
@@ -534,9 +552,8 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
     const thousands = totals.currency_thousand_separator ?? ",";
     const decimal = totals.currency_decimal_separator ?? ".";
     const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, thousands);
-    return `${totals.currency_prefix ?? "$"}${grouped}${
-      fraction ? decimal + fraction : ""
-    }${totals.currency_suffix ?? ""}`;
+    return `${totals.currency_prefix ?? "$"}${grouped}${fraction ? decimal + fraction : ""
+      }${totals.currency_suffix ?? ""}`;
   };
 
   const billing = order.billing_address || {};
@@ -553,10 +570,10 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
   const placedAtLabel =
     placedAt && !Number.isNaN(placedAt.getTime())
       ? placedAt.toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-        })
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })
       : "";
 
   const addressLines = formatAddress(billing);
@@ -568,182 +585,182 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
   return (
     <div className="order-received">
       <div className="order-received-hero">
-      <div className="order-received-heading">
-        <h1>Thank you!</h1>
-        <p className="order-received-thanks">
-          Your order has been received.
-        </p>
-      </div>
+        <div className="order-received-heading">
+          <h1>Thank you!</h1>
+          <p className="order-received-thanks">
+            Your order has been received.
+          </p>
+        </div>
 
-      <ul className="order-received-summary">
-        <li>
-          <span>Order number</span>
-          <strong>{orderNumber}</strong>
-        </li>
-        {statusLabel && (
+        <ul className="order-received-summary">
           <li>
-            <span>Status</span>
-            <strong>{statusLabel}</strong>
+            <span>Order number</span>
+            <strong>{orderNumber}</strong>
           </li>
-        )}
-        {placedAtLabel && (
+          {statusLabel && (
+            <li>
+              <span>Status</span>
+              <strong>{statusLabel}</strong>
+            </li>
+          )}
+          {placedAtLabel && (
+            <li>
+              <span>Date</span>
+              <strong>{placedAtLabel}</strong>
+            </li>
+          )}
+          {email && (
+            <li className="order-received-summary-email">
+              <span>Email</span>
+              <strong>{email}</strong>
+            </li>
+          )}
           <li>
-            <span>Date</span>
-            <strong>{placedAtLabel}</strong>
+            <span>Total</span>
+            <strong>{formatPrice(totals.total_price)}</strong>
           </li>
-        )}
-        {email && (
-          <li className="order-received-summary-email">
-            <span>Email</span>
-            <strong>{email}</strong>
-          </li>
-        )}
-        <li>
-          <span>Total</span>
-          <strong>{formatPrice(totals.total_price)}</strong>
-        </li>
-        {paymentLabel && (
-          <li>
-            <span>Payment method</span>
-            <strong>{paymentLabel}</strong>
-          </li>
-        )}
-      </ul>
+          {paymentLabel && (
+            <li>
+              <span>Payment method</span>
+              <strong>{paymentLabel}</strong>
+            </li>
+          )}
+        </ul>
       </div>
 
       <div className="order-received-columns">
-      <div className="order-received-col-main">
-      {fulfilment && (
-        <section className="order-received-section order-received-fulfilment">
-          <h2>{fulfilment.isPickup ? "Pickup details" : "Delivery details"}</h2>
-          <p>
-            <strong>{fulfilment.label}</strong>
-          </p>
-          {fulfilment.date && (
-            <p>
-              {fulfilment.isPickup ? "Pickup date" : "Delivery date"}:{" "}
-              <strong>{formatIsoDate(fulfilment.date)}</strong>
-            </p>
+        <div className="order-received-col-main">
+          {fulfilment && (
+            <section className="order-received-section order-received-fulfilment">
+              <h2>{fulfilment.isPickup ? "Pickup details" : "Delivery details"}</h2>
+              <p>
+                <strong>{fulfilment.label}</strong>
+              </p>
+              {fulfilment.date && (
+                <p>
+                  {fulfilment.isPickup ? "Pickup date" : "Delivery date"}:{" "}
+                  <strong>{formatIsoDate(fulfilment.date)}</strong>
+                </p>
+              )}
+              {fulfilment.isPickup && <p>Pick up at: {WAREHOUSE_ADDRESS}</p>}
+              {!fulfilment.isPickup && fulfilment.instructions && (
+                <p>Delivery instructions: {fulfilment.instructions}</p>
+              )}
+            </section>
           )}
-          {fulfilment.isPickup && <p>Pick up at: {WAREHOUSE_ADDRESS}</p>}
-          {!fulfilment.isPickup && fulfilment.instructions && (
-            <p>Delivery instructions: {fulfilment.instructions}</p>
-          )}
-        </section>
-      )}
 
-      <section className="order-received-section">
-        <h2>Order details</h2>
+          <section className="order-received-section">
+            <h2>Order details</h2>
 
-        <table className="order-received-table">
-          <thead>
-            <tr>
-              <th>Product</th>
-              <th>Qty</th>
-              <th>Price</th>
-              <th>Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {order.items.map((item) => {
-              const image = item.images?.[0];
-              const unit = item.quantity
-                ? Math.round(Number(item.totals.line_subtotal) / item.quantity)
-                : 0;
-
-              return (
-                <tr key={item.key || item.id}>
-                  <td data-label="Product">
-                    <div className="order-received-product">
-                      {image?.src && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={image.thumbnail || image.src}
-                          alt={image.alt || item.name}
-                          width={64}
-                          height={64}
-                        />
-                      )}
-                      <span>{item.name}</span>
-                    </div>
-                  </td>
-                  <td data-label="Qty">{item.quantity}</td>
-                  <td data-label="Price">{formatPrice(String(unit))}</td>
-                  <td data-label="Total">{formatPrice(item.totals.line_subtotal)}</td>
+            <table className="order-received-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Qty</th>
+                  <th>Price</th>
+                  <th>Total</th>
                 </tr>
-              );
-            })}
-          </tbody>
-          <tfoot>
-            <tr>
-              <th colSpan={3}>Subtotal</th>
-              <td>{formatPrice(totals.subtotal)}</td>
-            </tr>
-            {coupons.map((coupon) => (
-              <tr key={coupon.code}>
-                <th colSpan={3}>Coupon ({coupon.code})</th>
-                <td>-{formatPrice(coupon.totals?.total_discount)}</td>
-              </tr>
-            ))}
-            {discount > 0 && coupons.length === 0 && (
-              <tr>
-                <th colSpan={3}>Discount</th>
-                <td>-{formatPrice(totals.total_discount)}</td>
-              </tr>
-            )}
-            <tr>
-              <th colSpan={3}>Shipping</th>
-              <td>
-                {shipping === null || shipping === undefined
-                  ? "—"
-                  : Number(shipping) === 0
-                  ? "Free"
-                  : formatPrice(shipping)}
-              </td>
-            </tr>
-            <tr>
-              <th colSpan={3}>Tax</th>
-              <td>{formatPrice(totals.total_tax)}</td>
-            </tr>
-            <tr className="order-received-grand-total">
-              <th colSpan={3}>Total</th>
-              <td>{formatPrice(totals.total_price)}</td>
-            </tr>
-          </tfoot>
-        </table>
-      </section>
-      </div>
+              </thead>
+              <tbody>
+                {order.items.map((item) => {
+                  const image = item.images?.[0];
+                  const unit = item.quantity
+                    ? Math.round(Number(item.totals.line_subtotal) / item.quantity)
+                    : 0;
 
-      <div className="order-received-col-side">
-      <section className="order-received-section">
-        <h2>Billing address</h2>
-        <address>
-          {addressLines.map((line, index) => (
-            <span key={index}>
-              {line}
-              <br />
-            </span>
-          ))}
-          {billing.phone && <span>Phone: {billing.phone}<br /></span>}
-          {email && <span>Email: {email}</span>}
-        </address>
-      </section>
+                  return (
+                    <tr key={item.key || item.id}>
+                      <td data-label="Product">
+                        <div className="order-received-product">
+                          {image?.src && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={image.thumbnail || image.src}
+                              alt={image.alt || item.name}
+                              width={64}
+                              height={64}
+                            />
+                          )}
+                          <span>{item.name}</span>
+                        </div>
+                      </td>
+                      <td data-label="Qty">{item.quantity}</td>
+                      <td data-label="Price">{formatPrice(String(unit))}</td>
+                      <td data-label="Total">{formatPrice(item.totals.line_subtotal)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th colSpan={3}>Subtotal</th>
+                  <td>{formatPrice(totals.subtotal)}</td>
+                </tr>
+                {coupons.map((coupon) => (
+                  <tr key={coupon.code}>
+                    <th colSpan={3}>Coupon ({coupon.code})</th>
+                    <td>-{formatPrice(coupon.totals?.total_discount)}</td>
+                  </tr>
+                ))}
+                {discount > 0 && coupons.length === 0 && (
+                  <tr>
+                    <th colSpan={3}>Discount</th>
+                    <td>-{formatPrice(totals.total_discount)}</td>
+                  </tr>
+                )}
+                <tr>
+                  <th colSpan={3}>Shipping</th>
+                  <td>
+                    {shipping === null || shipping === undefined
+                      ? "—"
+                      : Number(shipping) === 0
+                        ? "Free"
+                        : formatPrice(shipping)}
+                  </td>
+                </tr>
+                <tr>
+                  <th colSpan={3}>Tax</th>
+                  <td>{formatPrice(totals.total_tax)}</td>
+                </tr>
+                <tr className="order-received-grand-total">
+                  <th colSpan={3}>Total</th>
+                  <td>{formatPrice(totals.total_price)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </section>
+        </div>
 
-      {shippingLines.length > 0 && (
-        <section className="order-received-section">
-          <h2>Shipping details</h2>
-          <address>
-            {shippingLines.map((line, index) => (
-              <span key={index}>
-                {line}
-                <br />
-              </span>
-            ))}
-            {shipping_.phone && <span>Phone: {shipping_.phone}</span>}
-          </address>
-        </section>
-      )}
-      </div>
+        <div className="order-received-col-side">
+          <section className="order-received-section">
+            <h2>Billing address</h2>
+            <address>
+              {addressLines.map((line, index) => (
+                <span key={index}>
+                  {line}
+                  <br />
+                </span>
+              ))}
+              {billing.phone && <span>Phone: {billing.phone}<br /></span>}
+              {email && <span>Email: {email}</span>}
+            </address>
+          </section>
+
+          {shippingLines.length > 0 && (
+            <section className="order-received-section">
+              <h2>Shipping details</h2>
+              <address>
+                {shippingLines.map((line, index) => (
+                  <span key={index}>
+                    {line}
+                    <br />
+                  </span>
+                ))}
+                {shipping_.phone && <span>Phone: {shipping_.phone}</span>}
+              </address>
+            </section>
+          )}
+        </div>
       </div>
 
       <section className="order-received-section order-received-survey">
