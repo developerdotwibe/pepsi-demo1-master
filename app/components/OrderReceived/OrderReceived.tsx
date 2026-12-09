@@ -67,7 +67,7 @@ interface OrderData {
 type ViewState =
   | { kind: "loading" }
   | { kind: "ready"; order: OrderData }
-  | { kind: "email" ; wrongEmail: boolean }
+  | { kind: "email"; wrongEmail: boolean }
   | { kind: "login" }
   | { kind: "unavailable"; status: string }
   | { kind: "error"; title: string; message: string };
@@ -248,10 +248,10 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
           setState(
             authToken
               ? {
-                  kind: "error",
-                  title: "Access denied",
-                  message: "This order belongs to a different customer.",
-                }
+                kind: "error",
+                title: "Access denied",
+                message: "This order belongs to a different customer.",
+              }
               : { kind: "login" }
           );
         } else if (response.status === 404 || code === "woocommerce_rest_invalid_order") {
@@ -394,9 +394,8 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
     const thousands = totals.currency_thousand_separator ?? ",";
     const decimal = totals.currency_decimal_separator ?? ".";
     const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, thousands);
-    return `${totals.currency_prefix ?? "$"}${grouped}${
-      fraction ? decimal + fraction : ""
-    }${totals.currency_suffix ?? ""}`;
+    return `${totals.currency_prefix ?? "$"}${grouped}${fraction ? decimal + fraction : ""
+      }${totals.currency_suffix ?? ""}`;
   };
 
   const billing = order.billing_address || {};
@@ -413,10 +412,10 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
   const placedAtLabel =
     placedAt && !Number.isNaN(placedAt.getTime())
       ? placedAt.toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-        })
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })
       : "";
 
   const addressLines = formatAddress(billing);
@@ -427,176 +426,184 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
 
   return (
     <div className="order-received">
-      <div className="order-received-heading">
-        <h1>Order received</h1>
-        <p className="order-received-thanks">
-          Thank you. Your order has been received.
-        </p>
+      <div className="order-received-hero">
+        <div className="order-received-heading">
+          <h1>Thank you!</h1>
+          <p className="order-received-thanks">
+            Your order has been received.
+          </p>
+        </div>
+
+        <ul className="order-received-summary">
+          <li>
+            <span>Order number</span>
+            <strong>{orderNumber}</strong>
+          </li>
+          {statusLabel && (
+            <li>
+              <span>Status</span>
+              <strong>{statusLabel}</strong>
+            </li>
+          )}
+          {placedAtLabel && (
+            <li>
+              <span>Date</span>
+              <strong>{placedAtLabel}</strong>
+            </li>
+          )}
+          {email && (
+            <li>
+              <span>Email</span>
+              <strong>{email}</strong>
+            </li>
+          )}
+          <li>
+            <span>Total</span>
+            <strong>{formatPrice(totals.total_price)}</strong>
+          </li>
+          {paymentLabel && (
+            <li>
+              <span>Payment method</span>
+              <strong>{paymentLabel}</strong>
+            </li>
+          )}
+        </ul>
       </div>
 
-      <ul className="order-received-summary">
-        <li>
-          <span>Order number</span>
-          <strong>{orderNumber}</strong>
-        </li>
-        {statusLabel && (
-          <li>
-            <span>Status</span>
-            <strong>{statusLabel}</strong>
-          </li>
-        )}
-        {placedAtLabel && (
-          <li>
-            <span>Date</span>
-            <strong>{placedAtLabel}</strong>
-          </li>
-        )}
-        {email && (
-          <li>
-            <span>Email</span>
-            <strong>{email}</strong>
-          </li>
-        )}
-        <li>
-          <span>Total</span>
-          <strong>{formatPrice(totals.total_price)}</strong>
-        </li>
-        {paymentLabel && (
-          <li>
-            <span>Payment method</span>
-            <strong>{paymentLabel}</strong>
-          </li>
-        )}
-      </ul>
-
-      {fulfilment && (
-        <section className="order-received-section order-received-fulfilment">
-          <h2>{fulfilment.isPickup ? "Pickup details" : "Delivery details"}</h2>
-          <p>
-            <strong>{fulfilment.label}</strong>
-          </p>
-          {fulfilment.date && (
-            <p>
-              {fulfilment.isPickup ? "Pickup date" : "Delivery date"}:{" "}
-              <strong>{formatIsoDate(fulfilment.date)}</strong>
-            </p>
+      <div className="order-received-columns">
+        <div className="order-received-col-main">
+          {fulfilment && (
+            <section className="order-received-section order-received-fulfilment">
+              <h2>{fulfilment.isPickup ? "Pickup details" : "Delivery details"}</h2>
+              <p>
+                <strong>{fulfilment.label}</strong>
+              </p>
+              {fulfilment.date && (
+                <p>
+                  {fulfilment.isPickup ? "Pickup date" : "Delivery date"}:{" "}
+                  <strong>{formatIsoDate(fulfilment.date)}</strong>
+                </p>
+              )}
+              {fulfilment.isPickup && <p>Pick up at: {WAREHOUSE_ADDRESS}</p>}
+              {!fulfilment.isPickup && fulfilment.instructions && (
+                <p>Delivery instructions: {fulfilment.instructions}</p>
+              )}
+            </section>
           )}
-          {fulfilment.isPickup && <p>Pick up at: {WAREHOUSE_ADDRESS}</p>}
-          {!fulfilment.isPickup && fulfilment.instructions && (
-            <p>Delivery instructions: {fulfilment.instructions}</p>
-          )}
-        </section>
-      )}
 
-      <section className="order-received-section">
-        <h2>Order details</h2>
+          <section className="order-received-section">
+            <h2>Order details</h2>
 
-        <table className="order-received-table">
-          <thead>
-            <tr>
-              <th>Product</th>
-              <th>Qty</th>
-              <th>Price</th>
-              <th>Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {order.items.map((item) => {
-              const image = item.images?.[0];
-              const unit = item.quantity
-                ? Math.round(Number(item.totals.line_subtotal) / item.quantity)
-                : 0;
-
-              return (
-                <tr key={item.key || item.id}>
-                  <td data-label="Product">
-                    <div className="order-received-product">
-                      {image?.src && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={image.thumbnail || image.src}
-                          alt={image.alt || item.name}
-                          width={64}
-                          height={64}
-                        />
-                      )}
-                      <span>{item.name}</span>
-                    </div>
-                  </td>
-                  <td data-label="Qty">{item.quantity}</td>
-                  <td data-label="Price">{formatPrice(String(unit))}</td>
-                  <td data-label="Total">{formatPrice(item.totals.line_subtotal)}</td>
+            <table className="order-received-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Qty</th>
+                  <th>Price</th>
+                  <th>Total</th>
                 </tr>
-              );
-            })}
-          </tbody>
-          <tfoot>
-            <tr>
-              <th colSpan={3}>Subtotal</th>
-              <td>{formatPrice(totals.subtotal)}</td>
-            </tr>
-            {coupons.map((coupon) => (
-              <tr key={coupon.code}>
-                <th colSpan={3}>Coupon ({coupon.code})</th>
-                <td>-{formatPrice(coupon.totals?.total_discount)}</td>
-              </tr>
-            ))}
-            {discount > 0 && coupons.length === 0 && (
-              <tr>
-                <th colSpan={3}>Discount</th>
-                <td>-{formatPrice(totals.total_discount)}</td>
-              </tr>
-            )}
-            <tr>
-              <th colSpan={3}>Shipping</th>
-              <td>
-                {shipping === null || shipping === undefined
-                  ? "—"
-                  : Number(shipping) === 0
-                  ? "Free"
-                  : formatPrice(shipping)}
-              </td>
-            </tr>
-            <tr>
-              <th colSpan={3}>Tax</th>
-              <td>{formatPrice(totals.total_tax)}</td>
-            </tr>
-            <tr className="order-received-grand-total">
-              <th colSpan={3}>Total</th>
-              <td>{formatPrice(totals.total_price)}</td>
-            </tr>
-          </tfoot>
-        </table>
-      </section>
+              </thead>
+              <tbody>
+                {order.items.map((item) => {
+                  const image = item.images?.[0];
+                  const unit = item.quantity
+                    ? Math.round(Number(item.totals.line_subtotal) / item.quantity)
+                    : 0;
 
-      <section className="order-received-section">
-        <h2>Billing address</h2>
-        <address>
-          {addressLines.map((line, index) => (
-            <span key={index}>
-              {line}
-              <br />
-            </span>
-          ))}
-          {billing.phone && <span>Phone: {billing.phone}<br /></span>}
-          {email && <span>Email: {email}</span>}
-        </address>
-      </section>
+                  return (
+                    <tr key={item.key || item.id}>
+                      <td data-label="Product">
+                        <div className="order-received-product">
+                          {image?.src && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={image.thumbnail || image.src}
+                              alt={image.alt || item.name}
+                              width={64}
+                              height={64}
+                            />
+                          )}
+                          <span>{item.name}</span>
+                        </div>
+                      </td>
+                      <td data-label="Qty">{item.quantity}</td>
+                      <td data-label="Price">{formatPrice(String(unit))}</td>
+                      <td data-label="Total">{formatPrice(item.totals.line_subtotal)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th colSpan={3}>Subtotal</th>
+                  <td>{formatPrice(totals.subtotal)}</td>
+                </tr>
+                {coupons.map((coupon) => (
+                  <tr key={coupon.code}>
+                    <th colSpan={3}>Coupon ({coupon.code})</th>
+                    <td>-{formatPrice(coupon.totals?.total_discount)}</td>
+                  </tr>
+                ))}
+                {discount > 0 && coupons.length === 0 && (
+                  <tr>
+                    <th colSpan={3}>Discount</th>
+                    <td>-{formatPrice(totals.total_discount)}</td>
+                  </tr>
+                )}
+                <tr>
+                  <th colSpan={3}>Shipping</th>
+                  <td>
+                    {shipping === null || shipping === undefined
+                      ? "—"
+                      : Number(shipping) === 0
+                        ? "Free"
+                        : formatPrice(shipping)}
+                  </td>
+                </tr>
+                <tr>
+                  <th colSpan={3}>Tax</th>
+                  <td>{formatPrice(totals.total_tax)}</td>
+                </tr>
+                <tr className="order-received-grand-total">
+                  <th colSpan={3}>Total</th>
+                  <td>{formatPrice(totals.total_price)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </section>
+        </div>
 
-      {shippingLines.length > 0 && (
-        <section className="order-received-section">
-          <h2>Shipping details</h2>
-          <address>
-            {shippingLines.map((line, index) => (
-              <span key={index}>
-                {line}
-                <br />
-              </span>
-            ))}
-            {shipping_.phone && <span>Phone: {shipping_.phone}</span>}
-          </address>
-        </section>
-      )}
+        <div className="order-received-col-side">
+          <section className="order-received-section">
+            <h2>Billing address</h2>
+            <address>
+              {addressLines.map((line, index) => (
+                <span key={index}>
+                  {line}
+                  <br />
+                </span>
+              ))}
+              {billing.phone && <span>Phone: {billing.phone}<br /></span>}
+              {email && <span>Email: {email}</span>}
+            </address>
+          </section>
+
+          {shippingLines.length > 0 && (
+            <section className="order-received-section">
+              <h2>Shipping details</h2>
+              <address>
+                {shippingLines.map((line, index) => (
+                  <span key={index}>
+                    {line}
+                    <br />
+                  </span>
+                ))}
+                {shipping_.phone && <span>Phone: {shipping_.phone}</span>}
+              </address>
+            </section>
+          )}
+        </div>
+      </div>
 
       <section className="order-received-section order-received-survey">
         <h2>Share Your Feedback</h2>
