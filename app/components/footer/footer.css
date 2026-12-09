@@ -125,7 +125,32 @@ footer .nav-items ul:has(img) {
 
 }
 
-@media (max-width: 767px) {
+@media (min-width: 700px) and (max-width: 991px) {
+    footer > .container {
+        display: grid;
+        grid-template-columns: auto auto 1fr auto;
+        gap: 24px;
+        align-items: start;
+    }
+
+    footer .foot-logo {
+        width: 72px;
+    }
+
+    footer .foot-logo img {
+        height: auto;
+    }
+
+    footer .nav-items {
+        display: contents;
+    }
+
+    footer .nav-items ul a {
+        font-size: 15px;
+    }
+}
+
+@media (max-width: 699px) {
 
     footer .nav-items h4 {
         font-size: clamp(14px, 3.5vw, 18px);

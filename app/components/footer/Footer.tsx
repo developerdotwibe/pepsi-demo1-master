@@ -2,13 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
 import "./footer.css";
-
-gsap.registerPlugin(ScrollTrigger);
 
 interface FooterProps {
     generalSettings?: {
@@ -23,83 +19,112 @@ export default function Footer({ generalSettings }: FooterProps) {
     const facebookUrl = generalSettings?.facebooklink?.[0] || "#";
     const linkedinUrl = generalSettings?.linkedinlink?.[0] || "#";
 
-    useGSAP(
-        () => {
-            const footer = footerRef.current;
-            if (!footer) return;
+    useEffect(() => {
+        const footer = footerRef.current;
+        if (!footer || typeof IntersectionObserver === "undefined") return;
 
+        let observer: IntersectionObserver | undefined;
+
+        const ctx = gsap.context(() => {
             const logo = footer.querySelector(".foot-logo");
-
-            const columns = gsap.utils.toArray<HTMLElement>(
-                ".nav-item-col1",
-                footer
+            const columns = gsap.utils.toArray<HTMLElement>(".nav-item-col1", footer);
+            const allLinks = columns.flatMap((col) =>
+                Array.from(col.querySelectorAll("li"))
             );
 
-            gsap.set(logo, {
-                y: 50,
-                scale: 0.9,
-                opacity: 0,
-            });
+            let revealed = false;
 
-            gsap.set(columns, {
-                y: 50,
-                opacity: 0,
-            });
+            const reveal = () => {
+                if (revealed) return;
+                revealed = true;
 
-            const tl = gsap.timeline({
-                scrollTrigger: {
-                    trigger: footer,
-                    start: "top 90%",
-                    toggleActions: "play none none none",
-                    once: true,
-                },
-            });
+                ctx.add(() => {
+                    const tl = gsap.timeline();
 
-            tl.to(logo, {
-                y: 0,
-                scale: 1,
-                opacity: 1,
-                duration: 0.9,
-                ease: "power3.out",
-            });
+                    if (logo) {
+                        tl.to(logo, {
+                            y: 0,
+                            scale: 1,
+                            opacity: 1,
+                            duration: 0.9,
+                            ease: "power3.out",
+                        });
+                    }
 
-            tl.to(
-                columns,
-                {
-                    y: 0,
-                    opacity: 1,
-                    duration: 0.8,
-                    stagger: 0.2,
-                    ease: "power3.out",
-                },
-                "-=0.4"
-            );
+                    if (columns.length) {
+                        tl.to(
+                            columns,
+                            {
+                                y: 0,
+                                opacity: 1,
+                                duration: 0.8,
+                                stagger: 0.2,
+                                ease: "power3.out",
+                            },
+                            "-=0.4"
+                        );
+                    }
 
-            columns.forEach((column) => {
-                const links = column.querySelectorAll("li");
+                    columns.forEach((column) => {
+                        const links = column.querySelectorAll("li");
+                        if (!links.length) return;
 
-                gsap.set(links, {
+                        gsap.to(links, {
+                            y: 0,
+                            opacity: 1,
+                            duration: 0.5,
+                            stagger: 0.12,
+                            ease: "power2.out",
+                        });
+                    });
+                });
+            };
+
+            const rect = footer.getBoundingClientRect();
+            if (rect.top < window.innerHeight && rect.bottom > 0) {
+                return;
+            }
+
+            if (logo) {
+                gsap.set(logo, {
+                    y: 50,
+                    scale: 0.9,
+                    opacity: 0,
+                });
+            }
+
+            if (columns.length) {
+                gsap.set(columns, {
+                    y: 50,
+                    opacity: 0,
+                });
+            }
+
+            if (allLinks.length) {
+                gsap.set(allLinks, {
                     y: 15,
                     opacity: 0,
                 });
+            }
 
-                gsap.to(links, {
-                    y: 0,
-                    opacity: 1,
-                    duration: 0.5,
-                    stagger: 0.12,
-                    ease: "power2.out",
-                    scrollTrigger: {
-                        trigger: footer,
-                        start: "top 90%",
-                        toggleActions: "play none none none",
-                        once: true,
-                    },
-                });
-            });
-        },
-        { scope: footerRef }
-    );
+            observer = new IntersectionObserver(
+                (entries) => {
+                    if (entries.some((entry) => entry.isIntersecting)) {
+                        reveal();
+                        observer?.disconnect();
+                    }
+                },
+                { threshold: 0 }
+            );
+
+            observer.observe(footer);
+        }, footerRef);
+
+        return () => {
+            observer?.disconnect();
+            ctx.revert();
+        };
+    }, []);
 
     return (
         <footer

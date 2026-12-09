@@ -100,6 +100,7 @@ export default function CustomSelect({
                     <ul
                         role="listbox"
                         className="prdt-list"
+                        data-lenis-prevent
                     >
                         {filteredOptions.length > 0 ? (
                             filteredOptions.map((option) => {
