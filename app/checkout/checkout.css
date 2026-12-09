@@ -1392,3 +1392,58 @@
     width: 100%;
   }
 }
+
+/* ===== Payment notes (privacy / reseller text) + terms: styling only ===== */
+.checkout-page .checkout-payment p {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--checkout-muted);
+  overflow-wrap: anywhere;
+}
+
+.checkout-page .checkout-payment p a {
+  color: var(--checkout-lilac);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.2s ease;
+}
+
+.checkout-page .checkout-payment p a:visited {
+  color: var(--checkout-lilac);
+}
+
+.checkout-page .checkout-payment p a:hover,
+.checkout-page .checkout-payment p a:focus-visible {
+  color: var(--checkout-accent);
+}
+
+.checkout-page .checkout-terms {
+  display: flex;
+  gap: 10px;
+  margin: 16px 0 20px;
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.checkout-page .checkout-terms input {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: #1f35ff;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .checkout-page .checkout-payment p {
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+
+  .checkout-page .checkout-terms {
+    margin: 14px 0 16px;
+    font-size: 12.5px;
+  }
+}
