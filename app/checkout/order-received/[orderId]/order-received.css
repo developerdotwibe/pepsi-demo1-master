@@ -51,8 +51,7 @@
 .order-received-grand-total td { color: #ff5a66; font-size: 26px; font-weight: 800; }
 
 /* ===== Survey ===== */
-/* Dark theme for the survey: inverts its white cards to dark and shifts the orange accents to blue. Buttons are counter-filtered in OrderReceived.tsx so they keep their own colour. */
-.order-received-survey iframe { display: block; width: 100%; border-radius: 12px; background: transparent; filter: invert(1) hue-rotate(46deg); }
+.order-received-survey iframe { display: block; width: 100%; border-radius: 12px; background: transparent; }
 .order-received-survey p { color: #d6d9ec; }
 
 /* ===== Buttons ===== */
@@ -116,4 +115,4 @@
   .order-received-button { width: 100%; }
   .order-received-skeleton-box.os-circle { width: 48px; height: 48px; }
   .order-received-skeleton-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-}
+} 

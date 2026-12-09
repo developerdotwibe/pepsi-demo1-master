@@ -67,7 +67,7 @@ interface OrderData {
 type ViewState =
   | { kind: "loading" }
   | { kind: "ready"; order: OrderData }
-  | { kind: "email"; wrongEmail: boolean }
+  | { kind: "email" ; wrongEmail: boolean }
   | { kind: "login" }
   | { kind: "unavailable"; status: string }
   | { kind: "error"; title: string; message: string };
@@ -127,13 +127,57 @@ function parseFulfilment(note?: string) {
 // Same-origin survey iframe. For a logged-in customer, WordPress first issues
 // a session for the existing Bearer login (via /api/survey-session) so that
 // Survey Maker records the real user; guests simply load the survey.
-// Presentation only: restyles the same-origin survey page inside the iframe.
-// The iframe itself is dark-filtered in order-received.css, so buttons carry a
-// counter-filter here to keep their real colour.
-// If the frame cannot be reached, the survey simply keeps its own look.
-const SURVEY_FRAME_CSS =
-  "html,body{background:transparent!important;font-family:Inter,sans-serif!important}" +
-  "button,input[type=button],input[type=submit]{background:#0000fe!important;color:#fff!important;border:0!important;border-radius:999px!important;padding:10px 26px!important;font-weight:700!important;cursor:pointer!important;filter:hue-rotate(-46deg) invert(1)!important}";
+// Presentation only: dark Pepsi theme for the Survey Maker form inside the
+// same-origin iframe. The plugin scopes its own colours with the container's
+// #id, so the same id is used here (read at runtime) to take precedence.
+// If the frame cannot be reached, the survey keeps its default look.
+const buildSurveyCss = (id: string) => {
+  const p = `html #${id}.ays-survey-container`;
+  const btn = `${p} .ays-survey-section-buttons .ays-survey-section-button-container`;
+  const btnInput = `${btn} .ays-survey-section-button-content .ays-survey-section-button`;
+  const qTitle = `${p} .ays-survey-sections .ays-survey-question .ays-survey-question-header .ays-survey-question-header-content .ays-survey-question-title`;
+  return [
+    "html,body{background:transparent!important;font-family:Inter,sans-serif!important}",
+    `${p} .ays-survey-form{counter-reset:survey-q}`,
+    `${p} .ays-survey-section-header{background-color:#141524!important;border-radius:12px!important;border-top-color:#0000fe!important}`,
+    `${p} .ays-survey-question{background-color:#141524!important;border:1px solid #262a4a!important;border-radius:16px!important;padding:24px!important;margin:0 0 16px 0!important;box-sizing:border-box!important;counter-increment:survey-q}`,
+    `${p} .ays-survey-section-header,${p} .ays-survey-section-header *{color:#fff!important}`,
+    `${qTitle}{display:flex!important;align-items:flex-start!important;gap:12px!important;color:#fff!important;font-size:19px!important;font-weight:600!important;line-height:1.4!important}`,
+    `${qTitle} p{color:#fff!important;font-size:19px!important;font-weight:600!important;line-height:1.4!important;margin:0!important}`,
+    `${qTitle}::before{content:counter(survey-q)!important;flex:0 0 28px!important;width:28px!important;height:28px!important;border-radius:999px!important;background-color:#0a0f3a!important;border:1px solid #2f3bd6!important;color:#9aa0ff!important;font-size:13px!important;font-weight:600!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important}`,
+    `${p} .ays-survey-question-text-message{color:#d6d9ec!important}`,
+    `${p} .ays-survey-question-answers-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;align-items:stretch!important}`,
+    `${p} .ays-survey-answer{display:flex!important;align-items:center!important;gap:10px!important;min-height:52px!important;height:100%!important;padding:0 16px!important;margin:0!important;background-color:#0d0d17!important;border:1px solid #2a2a40!important;border-radius:12px!important;color:#dcdcec!important;font-size:16px!important;box-sizing:border-box!important;transition:border-color .15s ease,background-color .15s ease!important}`,
+    `${p} .ays-survey-answer:hover{border-color:#3b46d8!important}`,
+    `${p} .ays-survey-answer:has(input:checked){border-color:#2f3bd6!important;background-color:#0a0f3a!important;color:#fff!important}`,
+    `${p} .ays-survey-answer-label{display:flex!important;align-items:center!important;flex:1 1 auto!important;min-height:50px!important;margin:0!important;cursor:pointer!important}`,
+    `${p} .ays-survey-answer-label-content>span{color:inherit!important;font-size:16px!important}`,
+    `${p} .ays-survey-answer:has(input:checked) .ays-survey-answer-label-content>span{color:#fff!important}`,
+    `${p} .ays-survey-answer-label input[type="radio"]~.ays-survey-answer-label-content .ays-survey-answer-icon-content .ays-survey-answer-icon-content-2,${p} .ays-survey-answer-label input[type="checkbox"]~.ays-survey-answer-label-content .ays-survey-answer-icon-content .ays-survey-answer-icon-content-2{border-color:#9fb0ff!important}`,
+    `${p} .ays-survey-answer-label input[type="radio"]:checked~.ays-survey-answer-label-content .ays-survey-answer-icon-content .ays-survey-answer-icon-content-2,${p} .ays-survey-answer-label input[type="checkbox"]:checked~.ays-survey-answer-label-content .ays-survey-answer-icon-content .ays-survey-answer-icon-content-2{border-color:#1f35ff!important}`,
+    `${p} .ays-survey-answer-label input[type="radio"]~.ays-survey-answer-label-content .ays-survey-answer-icon-content .ays-survey-answer-icon-content-3,${p} .ays-survey-answer-label input[type="checkbox"]~.ays-survey-answer-label-content .ays-survey-answer-icon-content .ays-survey-answer-icon-content-3{background-color:#1f35ff!important;border-color:#1f35ff!important}`,
+    `${p} .ays-survey-answer-label:hover .ays-survey-answer-icon-ink{background-color:rgba(31,53,255,.18)!important}`,
+    `${p} input.ays-survey-input:not(.ays-survey-answer-other-input),${p} textarea.ays-survey-question-input{color:#fff!important;background-color:#0d0d17!important;border:1px solid #2b389f!important;border-radius:8px!important}`,
+    `${p} .ays-survey-answer:has(.ays-survey-answer-other-input) .ays-survey-answer-label{flex:0 0 auto!important;width:auto!important}`,
+    `${p} .ays-survey-answer:has(.ays-survey-answer-other-input)>:not(.ays-survey-answer-label){flex:1 1 0!important;min-width:0!important;width:auto!important}`,
+    `${p} .ays-survey-answer .ays-survey-answer-other-input{width:100%!important;height:40px!important;background-color:#141524!important;border:1px solid #2a2a40!important;border-radius:8px!important;color:#fff!important;padding:0 12px!important;margin:0!important;box-sizing:border-box!important}`,
+    `${p} input.ays-survey-input:focus~.ays-survey-input-underline-animation,${p} textarea.ays-survey-question-input:focus~.ays-survey-input-underline-animation{background-color:#1f35ff!important}`,
+    `${p} .ays-survey-answer-clear-selection-container{text-align:right!important;margin-top:12px!important}`,
+    `${p} .ays-survey-answer-clear-selection-text{display:inline-flex!important;align-items:center!important;justify-content:center!important;color:#9fb0ff!important;background:transparent!important;border:1px solid #2a2a40!important;border-radius:999px!important;padding:8px 16px!important;min-height:36px!important;font-size:13px!important;line-height:1!important;box-sizing:border-box!important;cursor:pointer!important;text-decoration:none!important;transition:color .2s ease,border-color .2s ease,box-shadow .2s ease!important}`,
+    `${p} .ays-survey-answer-clear-selection-text::before{content:"✕ "!important;white-space:pre!important}`,
+    `${p} .ays-survey-answer-clear-selection-text:hover,${p} .ays-survey-answer-clear-selection-text:focus-visible{color:#ff5a66!important;border-color:#ff5a66!important}`,
+    `${p} .ays-survey-answer-clear-selection-text:focus-visible{outline:none!important;box-shadow:0 0 0 3px rgba(255,90,102,.35)!important}`,
+    `${p} .ays-survey-section-buttons{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:12px!important;width:100%!important}`,
+    `${btn}{background:transparent!important;border:none!important;box-shadow:none!important;border-radius:999px!important}`,
+    `${btnInput},${btnInput}.ays-survey-next-button{background-color:#0000fe!important;color:#fff!important;border:1px solid transparent!important;border-radius:999px!important;min-height:48px!important;height:auto!important;padding:0 36px!important;font-size:16px!important;font-weight:600!important;line-height:1!important;box-sizing:border-box!important;cursor:pointer!important;transition:background-color .25s ease,border-color .25s ease,color .25s ease!important}`,
+    `${btnInput}:hover,${btnInput}.ays-survey-next-button:hover{background-color:#1f35ff!important}`,
+    `${btnInput}.ays-survey-prev-button{background-color:transparent!important;border:1px solid #2f3bd6!important;color:#c9ccff!important}`,
+    `${btnInput}.ays-survey-prev-button:hover{background-color:rgba(47,59,214,.15)!important;border-color:#3b46d8!important;color:#fff!important}`,
+    `${p} .ays-survey-thank-you-page,${p} .ays-survey-thank-you-page *{color:#fff!important}`,
+    `${p} .lds-ellipsis[data-role="loader"] div{background-color:#9fb0ff!important}`,
+    `@media (max-width:640px){${p} .ays-survey-question{padding:16px!important}${p} .ays-survey-question-answers-grid{grid-template-columns:1fr!important}${p} .ays-survey-answer:has(.ays-survey-answer-other-input){flex-direction:column!important;align-items:stretch!important;padding:8px 16px 14px!important;gap:8px!important}${p} .ays-survey-answer:has(.ays-survey-answer-other-input) .ays-survey-answer-label{min-height:36px!important}${p} .ays-survey-answer:has(.ays-survey-answer-other-input)>:not(.ays-survey-answer-label),${p} .ays-survey-answer .ays-survey-answer-other-input{flex:0 0 auto!important;width:100%!important}${p} .ays-survey-answer-clear-selection-container{text-align:left!important}${btn}{flex:1 1 0!important}${btn} .ays-survey-section-button-content,${btnInput}{width:100%!important;padding-left:16px!important;padding-right:16px!important}}`,
+  ].join("");
+};
 
 function SurveyFrame() {
   const [src, setSrc] = useState<string | null>(null);
@@ -175,11 +219,12 @@ function SurveyFrame() {
       onLoad={(event) => {
         try {
           const doc = event.currentTarget.contentDocument;
-          if (!doc || doc.getElementById("order-received-survey-style")) return;
+          const container = doc?.querySelector(".ays-survey-container");
+          if (!doc || !container?.id || doc.getElementById("order-received-survey-style")) return;
           const style = doc.createElement("style");
           style.id = "order-received-survey-style";
-          style.textContent = SURVEY_FRAME_CSS;
-          doc.head.appendChild(style);
+          style.textContent = buildSurveyCss(container.id);
+          doc.body.appendChild(style);
         } catch {
           // Cross-origin or blocked: keep the survey's default styling.
         }
@@ -268,10 +313,10 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
           setState(
             authToken
               ? {
-                kind: "error",
-                title: "Access denied",
-                message: "This order belongs to a different customer.",
-              }
+                  kind: "error",
+                  title: "Access denied",
+                  message: "This order belongs to a different customer.",
+                }
               : { kind: "login" }
           );
         } else if (response.status === 404 || code === "woocommerce_rest_invalid_order") {
@@ -463,8 +508,9 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
     const thousands = totals.currency_thousand_separator ?? ",";
     const decimal = totals.currency_decimal_separator ?? ".";
     const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, thousands);
-    return `${totals.currency_prefix ?? "$"}${grouped}${fraction ? decimal + fraction : ""
-      }${totals.currency_suffix ?? ""}`;
+    return `${totals.currency_prefix ?? "$"}${grouped}${
+      fraction ? decimal + fraction : ""
+    }${totals.currency_suffix ?? ""}`;
   };
 
   const billing = order.billing_address || {};
@@ -481,10 +527,10 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
   const placedAtLabel =
     placedAt && !Number.isNaN(placedAt.getTime())
       ? placedAt.toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      })
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        })
       : "";
 
   const addressLines = formatAddress(billing);
@@ -496,182 +542,182 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
   return (
     <div className="order-received">
       <div className="order-received-hero">
-        <div className="order-received-heading">
-          <h1>Thank you!</h1>
-          <p className="order-received-thanks">
-            Your order has been received.
-          </p>
-        </div>
+      <div className="order-received-heading">
+        <h1>Thank you!</h1>
+        <p className="order-received-thanks">
+          Your order has been received.
+        </p>
+      </div>
 
-        <ul className="order-received-summary">
+      <ul className="order-received-summary">
+        <li>
+          <span>Order number</span>
+          <strong>{orderNumber}</strong>
+        </li>
+        {statusLabel && (
           <li>
-            <span>Order number</span>
-            <strong>{orderNumber}</strong>
+            <span>Status</span>
+            <strong>{statusLabel}</strong>
           </li>
-          {statusLabel && (
-            <li>
-              <span>Status</span>
-              <strong>{statusLabel}</strong>
-            </li>
-          )}
-          {placedAtLabel && (
-            <li>
-              <span>Date</span>
-              <strong>{placedAtLabel}</strong>
-            </li>
-          )}
-          {email && (
-            <li>
-              <span>Email</span>
-              <strong>{email}</strong>
-            </li>
-          )}
+        )}
+        {placedAtLabel && (
           <li>
-            <span>Total</span>
-            <strong>{formatPrice(totals.total_price)}</strong>
+            <span>Date</span>
+            <strong>{placedAtLabel}</strong>
           </li>
-          {paymentLabel && (
-            <li>
-              <span>Payment method</span>
-              <strong>{paymentLabel}</strong>
-            </li>
-          )}
-        </ul>
+        )}
+        {email && (
+          <li>
+            <span>Email</span>
+            <strong>{email}</strong>
+          </li>
+        )}
+        <li>
+          <span>Total</span>
+          <strong>{formatPrice(totals.total_price)}</strong>
+        </li>
+        {paymentLabel && (
+          <li>
+            <span>Payment method</span>
+            <strong>{paymentLabel}</strong>
+          </li>
+        )}
+      </ul>
       </div>
 
       <div className="order-received-columns">
-        <div className="order-received-col-main">
-          {fulfilment && (
-            <section className="order-received-section order-received-fulfilment">
-              <h2>{fulfilment.isPickup ? "Pickup details" : "Delivery details"}</h2>
-              <p>
-                <strong>{fulfilment.label}</strong>
-              </p>
-              {fulfilment.date && (
-                <p>
-                  {fulfilment.isPickup ? "Pickup date" : "Delivery date"}:{" "}
-                  <strong>{formatIsoDate(fulfilment.date)}</strong>
-                </p>
-              )}
-              {fulfilment.isPickup && <p>Pick up at: {WAREHOUSE_ADDRESS}</p>}
-              {!fulfilment.isPickup && fulfilment.instructions && (
-                <p>Delivery instructions: {fulfilment.instructions}</p>
-              )}
-            </section>
+      <div className="order-received-col-main">
+      {fulfilment && (
+        <section className="order-received-section order-received-fulfilment">
+          <h2>{fulfilment.isPickup ? "Pickup details" : "Delivery details"}</h2>
+          <p>
+            <strong>{fulfilment.label}</strong>
+          </p>
+          {fulfilment.date && (
+            <p>
+              {fulfilment.isPickup ? "Pickup date" : "Delivery date"}:{" "}
+              <strong>{formatIsoDate(fulfilment.date)}</strong>
+            </p>
           )}
+          {fulfilment.isPickup && <p>Pick up at: {WAREHOUSE_ADDRESS}</p>}
+          {!fulfilment.isPickup && fulfilment.instructions && (
+            <p>Delivery instructions: {fulfilment.instructions}</p>
+          )}
+        </section>
+      )}
 
-          <section className="order-received-section">
-            <h2>Order details</h2>
+      <section className="order-received-section">
+        <h2>Order details</h2>
 
-            <table className="order-received-table">
-              <thead>
-                <tr>
-                  <th>Product</th>
-                  <th>Qty</th>
-                  <th>Price</th>
-                  <th>Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {order.items.map((item) => {
-                  const image = item.images?.[0];
-                  const unit = item.quantity
-                    ? Math.round(Number(item.totals.line_subtotal) / item.quantity)
-                    : 0;
+        <table className="order-received-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Qty</th>
+              <th>Price</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {order.items.map((item) => {
+              const image = item.images?.[0];
+              const unit = item.quantity
+                ? Math.round(Number(item.totals.line_subtotal) / item.quantity)
+                : 0;
 
-                  return (
-                    <tr key={item.key || item.id}>
-                      <td data-label="Product">
-                        <div className="order-received-product">
-                          {image?.src && (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={image.thumbnail || image.src}
-                              alt={image.alt || item.name}
-                              width={64}
-                              height={64}
-                            />
-                          )}
-                          <span>{item.name}</span>
-                        </div>
-                      </td>
-                      <td data-label="Qty">{item.quantity}</td>
-                      <td data-label="Price">{formatPrice(String(unit))}</td>
-                      <td data-label="Total">{formatPrice(item.totals.line_subtotal)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <th colSpan={3}>Subtotal</th>
-                  <td>{formatPrice(totals.subtotal)}</td>
-                </tr>
-                {coupons.map((coupon) => (
-                  <tr key={coupon.code}>
-                    <th colSpan={3}>Coupon ({coupon.code})</th>
-                    <td>-{formatPrice(coupon.totals?.total_discount)}</td>
-                  </tr>
-                ))}
-                {discount > 0 && coupons.length === 0 && (
-                  <tr>
-                    <th colSpan={3}>Discount</th>
-                    <td>-{formatPrice(totals.total_discount)}</td>
-                  </tr>
-                )}
-                <tr>
-                  <th colSpan={3}>Shipping</th>
-                  <td>
-                    {shipping === null || shipping === undefined
-                      ? "—"
-                      : Number(shipping) === 0
-                        ? "Free"
-                        : formatPrice(shipping)}
+              return (
+                <tr key={item.key || item.id}>
+                  <td data-label="Product">
+                    <div className="order-received-product">
+                      {image?.src && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={image.thumbnail || image.src}
+                          alt={image.alt || item.name}
+                          width={64}
+                          height={64}
+                        />
+                      )}
+                      <span>{item.name}</span>
+                    </div>
                   </td>
+                  <td data-label="Qty">{item.quantity}</td>
+                  <td data-label="Price">{formatPrice(String(unit))}</td>
+                  <td data-label="Total">{formatPrice(item.totals.line_subtotal)}</td>
                 </tr>
-                <tr>
-                  <th colSpan={3}>Tax</th>
-                  <td>{formatPrice(totals.total_tax)}</td>
-                </tr>
-                <tr className="order-received-grand-total">
-                  <th colSpan={3}>Total</th>
-                  <td>{formatPrice(totals.total_price)}</td>
-                </tr>
-              </tfoot>
-            </table>
-          </section>
-        </div>
+              );
+            })}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th colSpan={3}>Subtotal</th>
+              <td>{formatPrice(totals.subtotal)}</td>
+            </tr>
+            {coupons.map((coupon) => (
+              <tr key={coupon.code}>
+                <th colSpan={3}>Coupon ({coupon.code})</th>
+                <td>-{formatPrice(coupon.totals?.total_discount)}</td>
+              </tr>
+            ))}
+            {discount > 0 && coupons.length === 0 && (
+              <tr>
+                <th colSpan={3}>Discount</th>
+                <td>-{formatPrice(totals.total_discount)}</td>
+              </tr>
+            )}
+            <tr>
+              <th colSpan={3}>Shipping</th>
+              <td>
+                {shipping === null || shipping === undefined
+                  ? "—"
+                  : Number(shipping) === 0
+                  ? "Free"
+                  : formatPrice(shipping)}
+              </td>
+            </tr>
+            <tr>
+              <th colSpan={3}>Tax</th>
+              <td>{formatPrice(totals.total_tax)}</td>
+            </tr>
+            <tr className="order-received-grand-total">
+              <th colSpan={3}>Total</th>
+              <td>{formatPrice(totals.total_price)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </section>
+      </div>
 
-        <div className="order-received-col-side">
-          <section className="order-received-section">
-            <h2>Billing address</h2>
-            <address>
-              {addressLines.map((line, index) => (
-                <span key={index}>
-                  {line}
-                  <br />
-                </span>
-              ))}
-              {billing.phone && <span>Phone: {billing.phone}<br /></span>}
-              {email && <span>Email: {email}</span>}
-            </address>
-          </section>
+      <div className="order-received-col-side">
+      <section className="order-received-section">
+        <h2>Billing address</h2>
+        <address>
+          {addressLines.map((line, index) => (
+            <span key={index}>
+              {line}
+              <br />
+            </span>
+          ))}
+          {billing.phone && <span>Phone: {billing.phone}<br /></span>}
+          {email && <span>Email: {email}</span>}
+        </address>
+      </section>
 
-          {shippingLines.length > 0 && (
-            <section className="order-received-section">
-              <h2>Shipping details</h2>
-              <address>
-                {shippingLines.map((line, index) => (
-                  <span key={index}>
-                    {line}
-                    <br />
-                  </span>
-                ))}
-                {shipping_.phone && <span>Phone: {shipping_.phone}</span>}
-              </address>
-            </section>
-          )}
-        </div>
+      {shippingLines.length > 0 && (
+        <section className="order-received-section">
+          <h2>Shipping details</h2>
+          <address>
+            {shippingLines.map((line, index) => (
+              <span key={index}>
+                {line}
+                <br />
+              </span>
+            ))}
+            {shipping_.phone && <span>Phone: {shipping_.phone}</span>}
+          </address>
+        </section>
+      )}
+      </div>
       </div>
 
       <section className="order-received-section order-received-survey">
