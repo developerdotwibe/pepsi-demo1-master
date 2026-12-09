@@ -1447,3 +1447,102 @@
     font-size: 12.5px;
   }
 }
+
+
+/* ===== Order item layout: image | name / [Qty pill ... price] (styling only) ===== */
+.checkout-page .checkout-order-item {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "img name name"
+    "img qty  price";
+  gap: 6px 12px;
+  align-items: center;
+  padding: 12px 14px;
+}
+
+/* Lift name and qty out of the details wrapper so they sit in the grid */
+.checkout-page .checkout-product-details {
+  display: contents;
+}
+
+.checkout-page .checkout-product-image {
+  grid-area: img;
+  align-self: start;
+  width: 64px;
+  height: 64px;
+}
+
+.checkout-page .checkout-product-details p {
+  grid-area: name;
+  align-self: start;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.checkout-page .checkout-product-details span {
+  grid-area: qty;
+  justify-self: start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #0a0f52;
+  color: var(--checkout-lilac);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.checkout-page .checkout-product-details span::before {
+  content: "Qty ";
+}
+
+.checkout-page .checkout-order-item>strong {
+  grid-area: price;
+  justify-self: end;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+@media (max-width: 640px) {
+  .checkout-page .checkout-order-item {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    gap: 6px 10px;
+    padding: 12px;
+  }
+
+  .checkout-page .checkout-product-image {
+    width: 56px;
+    height: 56px;
+  }
+
+  .checkout-page .checkout-product-details p {
+    font-size: 13.5px;
+  }
+
+  .checkout-page .checkout-order-item>strong {
+    font-size: 14.5px;
+  }
+}
+
+
+/* ===== Stripe card field on very narrow screens (styling only) ===== */
+.checkout-page .checkout-stripe-element,
+.checkout-page .checkout-stripe-element .StripeElement,
+.checkout-page .checkout-stripe-element .__PrivateStripeElement {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 400px) {
+  .checkout-page .checkout-payment {
+    padding: 12px;
+  }
+
+  .checkout-page .checkout-stripe-element {
+    padding: 12px 10px;
+    overflow: hidden;
+  }
+}
