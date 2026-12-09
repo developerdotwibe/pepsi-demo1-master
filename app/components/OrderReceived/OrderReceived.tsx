@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -140,6 +140,7 @@ const buildSurveyCss = (id: string) => {
     "html,body{background:transparent!important;font-family:Inter,sans-serif!important}",
     `${p} .ays-survey-form{counter-reset:survey-q}`,
     `${p} .ays-survey-section-header{background-color:#141524!important;border-radius:12px!important;border-top-color:#0000fe!important}`,
+    `${p} .ays-survey-section-title{font-size:28px!important;line-height:1.25!important}`,
     `${p} .ays-survey-question{background-color:#141524!important;border:1px solid #262a4a!important;border-radius:16px!important;padding:24px!important;margin:0 0 16px 0!important;box-sizing:border-box!important;counter-increment:survey-q}`,
     `${p} .ays-survey-section-header,${p} .ays-survey-section-header *{color:#fff!important}`,
     `${qTitle}{display:flex!important;align-items:flex-start!important;gap:12px!important;color:#fff!important;font-size:19px!important;font-weight:600!important;line-height:1.4!important}`,
@@ -158,11 +159,14 @@ const buildSurveyCss = (id: string) => {
     `${p} .ays-survey-answer-label input[type="radio"]~.ays-survey-answer-label-content .ays-survey-answer-icon-content .ays-survey-answer-icon-content-3,${p} .ays-survey-answer-label input[type="checkbox"]~.ays-survey-answer-label-content .ays-survey-answer-icon-content .ays-survey-answer-icon-content-3{background-color:#1f35ff!important;border-color:#1f35ff!important}`,
     `${p} .ays-survey-answer-label:hover .ays-survey-answer-icon-ink{background-color:rgba(31,53,255,.18)!important}`,
     `${p} input.ays-survey-input:not(.ays-survey-answer-other-input),${p} textarea.ays-survey-question-input{color:#fff!important;background-color:#0d0d17!important;border:1px solid #2b389f!important;border-radius:8px!important}`,
-    `${p} .ays-survey-answer:has(.ays-survey-answer-other-input) .ays-survey-answer-label{flex:0 0 auto!important;width:auto!important}`,
-    `${p} .ays-survey-answer:has(.ays-survey-answer-other-input)>:not(.ays-survey-answer-label){flex:1 1 0!important;min-width:0!important;width:auto!important}`,
-    `${p} .ays-survey-answer .ays-survey-answer-other-input{width:100%!important;height:40px!important;background-color:#141524!important;border:1px solid #2a2a40!important;border-radius:8px!important;color:#fff!important;padding:0 12px!important;margin:0!important;box-sizing:border-box!important}`,
-    `${p} input.ays-survey-input:focus~.ays-survey-input-underline-animation,${p} textarea.ays-survey-question-input:focus~.ays-survey-input-underline-animation{background-color:#1f35ff!important}`,
-    `${p} .ays-survey-answer-clear-selection-container{text-align:right!important;margin-top:12px!important}`,
+    `${p} .ays-survey-other-answer-container{grid-column:1/-1!important;display:flex!important;align-items:center!important;gap:12px!important;padding:8px 16px!important}`,
+    `${p} .ays-survey-answer-label-other{flex:none!important;width:auto!important;margin:0!important}`,
+    `${p} .ays-survey-answer-other-text{flex:1 1 auto!important;min-width:0!important}`,
+    `${p} .ays-survey-answer-other-input{width:100%!important;height:40px!important;border-radius:8px!important;background-color:#141524!important;border:1px solid #2a2a40!important;color:#fff!important;padding:0 12px!important;margin:0!important;box-sizing:border-box!important}`,
+    `${p} .ays-survey-answer-other-input:focus{border-color:#1f35ff!important;outline:none!important}`,
+    `${p} .ays-survey-input-underline,${p} .ays-survey-input-underline-animation{display:none!important}`,
+    `${p} .ays-survey-answer-clear-selection-container{grid-column:1/-1!important;justify-self:end!important;margin-top:4px!important;margin-left:0!important;margin-right:0!important;text-align:initial!important}`,
+    `${p} .ays-survey-answer-clear-selection-container .ays-survey-simple-button-container{margin-left:0!important;margin-right:0!important;text-align:initial!important}`,
     `${p} .ays-survey-answer-clear-selection-text{display:inline-flex!important;align-items:center!important;justify-content:center!important;color:#9fb0ff!important;background:transparent!important;border:1px solid #2a2a40!important;border-radius:999px!important;padding:8px 16px!important;min-height:36px!important;font-size:13px!important;line-height:1!important;box-sizing:border-box!important;cursor:pointer!important;text-decoration:none!important;transition:color .2s ease,border-color .2s ease,box-shadow .2s ease!important}`,
     `${p} .ays-survey-answer-clear-selection-text::before{content:"✕ "!important;white-space:pre!important}`,
     `${p} .ays-survey-answer-clear-selection-text:hover,${p} .ays-survey-answer-clear-selection-text:focus-visible{color:#ff5a66!important;border-color:#ff5a66!important}`,
@@ -175,12 +179,13 @@ const buildSurveyCss = (id: string) => {
     `${btnInput}.ays-survey-prev-button:hover{background-color:rgba(47,59,214,.15)!important;border-color:#3b46d8!important;color:#fff!important}`,
     `${p} .ays-survey-thank-you-page,${p} .ays-survey-thank-you-page *{color:#fff!important}`,
     `${p} .lds-ellipsis[data-role="loader"] div{background-color:#9fb0ff!important}`,
-    `@media (max-width:640px){${p} .ays-survey-question{padding:16px!important}${p} .ays-survey-question-answers-grid{grid-template-columns:1fr!important}${p} .ays-survey-answer:has(.ays-survey-answer-other-input){flex-direction:column!important;align-items:stretch!important;padding:8px 16px 14px!important;gap:8px!important}${p} .ays-survey-answer:has(.ays-survey-answer-other-input) .ays-survey-answer-label{min-height:36px!important}${p} .ays-survey-answer:has(.ays-survey-answer-other-input)>:not(.ays-survey-answer-label),${p} .ays-survey-answer .ays-survey-answer-other-input{flex:0 0 auto!important;width:100%!important}${p} .ays-survey-answer-clear-selection-container{text-align:left!important}${btn}{flex:1 1 0!important}${btn} .ays-survey-section-button-content,${btnInput}{width:100%!important;padding-left:16px!important;padding-right:16px!important}}`,
+    `@media (max-width:640px){${p} .ays-survey-section-header{padding:16px!important}${p} .ays-survey-section-title{font-size:22px!important}${p} .ays-survey-section-desc{font-size:14px!important}${p} .ays-survey-question{padding:16px!important}${p} .ays-survey-question-answers-grid{grid-template-columns:1fr!important}${p} .ays-survey-other-answer-container{flex-wrap:wrap!important}${p} .ays-survey-answer-label-other,${p} .ays-survey-answer-other-text{width:100%!important}${p} .ays-survey-answer-clear-selection-container{justify-self:start!important}${btn}{flex:1 1 0!important}${btn} .ays-survey-section-button-content,${btnInput}{width:100%!important;padding-left:16px!important;padding-right:16px!important}}`,
   ].join("");
 };
 
 function SurveyFrame() {
   const [src, setSrc] = useState<string | null>(null);
+  const observerRef = useRef<ResizeObserver | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -204,6 +209,8 @@ function SurveyFrame() {
     start();
     return () => {
       cancelled = true;
+      observerRef.current?.disconnect();
+      observerRef.current = null;
     };
   }, []);
 
@@ -214,17 +221,35 @@ function SurveyFrame() {
       src={src}
       width="100%"
       height="750"
-      style={{ border: "none" }}
+      scrolling="no"
+      style={{ border: "none", overflow: "hidden" }}
       title="Customer Feedback Survey"
       onLoad={(event) => {
         try {
-          const doc = event.currentTarget.contentDocument;
+          const iframe = event.currentTarget;
+          const doc = iframe.contentDocument;
           const container = doc?.querySelector(".ays-survey-container");
-          if (!doc || !container?.id || doc.getElementById("order-received-survey-style")) return;
-          const style = doc.createElement("style");
-          style.id = "order-received-survey-style";
-          style.textContent = buildSurveyCss(container.id);
-          doc.body.appendChild(style);
+          if (!doc || !container?.id) return;
+          if (!doc.getElementById("order-received-survey-style")) {
+            const style = doc.createElement("style");
+            style.id = "order-received-survey-style";
+            style.textContent = buildSurveyCss(container.id);
+            doc.body.appendChild(style);
+          }
+          const syncHeight = () => {
+            const next = doc.documentElement.scrollHeight;
+            const current = iframe.getBoundingClientRect().height;
+            if (Math.abs(next - current) > 1) {
+              iframe.style.height = `${next}px`;
+            }
+          };
+          iframe.style.height = `${doc.documentElement.scrollHeight}px`;
+          observerRef.current?.disconnect();
+          if (typeof ResizeObserver !== "undefined" && doc.body) {
+            const observer = new ResizeObserver(syncHeight);
+            observer.observe(doc.body);
+            observerRef.current = observer;
+          }
         } catch {
           // Cross-origin or blocked: keep the survey's default styling.
         }
@@ -567,7 +592,7 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
           </li>
         )}
         {email && (
-          <li>
+          <li className="order-received-summary-email">
             <span>Email</span>
             <strong>{email}</strong>
           </li>
