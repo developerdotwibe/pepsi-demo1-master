@@ -127,6 +127,14 @@ function parseFulfilment(note?: string) {
 // Same-origin survey iframe. For a logged-in customer, WordPress first issues
 // a session for the existing Bearer login (via /api/survey-session) so that
 // Survey Maker records the real user; guests simply load the survey.
+// Presentation only: restyles the same-origin survey page inside the iframe.
+// The iframe itself is dark-filtered in order-received.css, so buttons carry a
+// counter-filter here to keep their real colour.
+// If the frame cannot be reached, the survey simply keeps its own look.
+const SURVEY_FRAME_CSS =
+  "html,body{background:transparent!important;font-family:Inter,sans-serif!important}" +
+  "button,input[type=button],input[type=submit]{background:#0000fe!important;color:#fff!important;border:0!important;border-radius:999px!important;padding:10px 26px!important;font-weight:700!important;cursor:pointer!important;filter:hue-rotate(-46deg) invert(1)!important}";
+
 function SurveyFrame() {
   const [src, setSrc] = useState<string | null>(null);
 
@@ -164,6 +172,18 @@ function SurveyFrame() {
       height="750"
       style={{ border: "none" }}
       title="Customer Feedback Survey"
+      onLoad={(event) => {
+        try {
+          const doc = event.currentTarget.contentDocument;
+          if (!doc || doc.getElementById("order-received-survey-style")) return;
+          const style = doc.createElement("style");
+          style.id = "order-received-survey-style";
+          style.textContent = SURVEY_FRAME_CSS;
+          doc.head.appendChild(style);
+        } catch {
+          // Cross-origin or blocked: keep the survey's default styling.
+        }
+      }}
     />
   );
 }
@@ -313,7 +333,56 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
   };
 
   if (state.kind === "loading") {
-    return <div className="order-received-status">Loading your order...</div>;
+    return (
+      <div className="order-received" aria-busy="true">
+        <p className="order-received-sr-only" role="status" aria-live="polite">
+          Loading your order...
+        </p>
+
+        <div className="order-received-hero">
+          <div className="order-received-skeleton-head">
+            <div className="order-received-skeleton-box os-circle" />
+            <div className="order-received-skeleton-stack">
+              <div className="order-received-skeleton-box os-title" />
+              <div className="order-received-skeleton-box os-text" />
+            </div>
+          </div>
+          <div className="order-received-skeleton-chips">
+            <div className="order-received-skeleton-box os-chip" />
+            <div className="order-received-skeleton-box os-chip" />
+            <div className="order-received-skeleton-box os-chip" />
+            <div className="order-received-skeleton-box os-chip" />
+          </div>
+        </div>
+
+        <div className="order-received-columns">
+          <div className="order-received-col-main">
+            <div className="order-received-section">
+              <div className="order-received-skeleton-box os-heading" />
+              <div className="order-received-skeleton-box os-item" />
+              <div className="order-received-skeleton-box os-item" />
+              <div className="order-received-skeleton-box os-item" />
+              <div className="order-received-skeleton-box os-line" />
+              <div className="order-received-skeleton-box os-line" />
+            </div>
+          </div>
+          <div className="order-received-col-side">
+            <div className="order-received-section">
+              <div className="order-received-skeleton-box os-heading-sm" />
+              <div className="order-received-skeleton-box os-line" />
+              <div className="order-received-skeleton-box os-line" />
+              <div className="order-received-skeleton-box os-line" />
+            </div>
+            <div className="order-received-section">
+              <div className="order-received-skeleton-box os-heading-sm" />
+              <div className="order-received-skeleton-box os-line" />
+              <div className="order-received-skeleton-box os-line" />
+              <div className="order-received-skeleton-box os-line" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (state.kind === "error") {
