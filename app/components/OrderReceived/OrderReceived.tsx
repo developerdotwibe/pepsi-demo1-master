@@ -147,7 +147,8 @@ const buildSurveyCss = (id: string) => {
     `${qTitle} p{color:#fff!important;font-size:19px!important;font-weight:600!important;line-height:1.4!important;margin:0!important}`,
     `${qTitle}::before{content:counter(survey-q)!important;flex:0 0 28px!important;width:28px!important;height:28px!important;border-radius:999px!important;background-color:#0a0f3a!important;border:1px solid #2f3bd6!important;color:#9aa0ff!important;font-size:13px!important;font-weight:600!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important}`,
     `${p} .ays-survey-question-text-message{color:#d6d9ec!important}`,
-    `${p} .ays-survey-question-answers-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;align-items:stretch!important}`,
+    `${p} .ays-survey-question-answers-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;align-items:stretch!important;justify-items:stretch!important}`,
+    `${p} .ays-survey-answer,${p} .ays-survey-answer-grid,${p} .ays-survey-answer-label,${p} .ays-survey-answer-label-grid{width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box!important}`,
     `${p} .ays-survey-answer{display:flex!important;align-items:center!important;gap:10px!important;min-height:52px!important;height:100%!important;padding:0 16px!important;margin:0!important;background-color:#0d0d17!important;border:1px solid #2a2a40!important;border-radius:12px!important;color:#dcdcec!important;font-size:16px!important;box-sizing:border-box!important;transition:border-color .15s ease,background-color .15s ease!important}`,
     `${p} .ays-survey-answer:hover{border-color:#3b46d8!important}`,
     `${p} .ays-survey-answer:has(input:checked){border-color:#2f3bd6!important;background-color:#0a0f3a!important;color:#fff!important}`,
@@ -159,10 +160,10 @@ const buildSurveyCss = (id: string) => {
     `${p} .ays-survey-answer-label input[type="radio"]~.ays-survey-answer-label-content .ays-survey-answer-icon-content .ays-survey-answer-icon-content-3,${p} .ays-survey-answer-label input[type="checkbox"]~.ays-survey-answer-label-content .ays-survey-answer-icon-content .ays-survey-answer-icon-content-3{background-color:#1f35ff!important;border-color:#1f35ff!important}`,
     `${p} .ays-survey-answer-label:hover .ays-survey-answer-icon-ink{background-color:rgba(31,53,255,.18)!important}`,
     `${p} input.ays-survey-input:not(.ays-survey-answer-other-input),${p} textarea.ays-survey-question-input{color:#fff!important;background-color:#0d0d17!important;border:1px solid #2b389f!important;border-radius:8px!important}`,
-    `${p} .ays-survey-other-answer-container{grid-column:1/-1!important;display:flex!important;align-items:center!important;gap:12px!important;padding:8px 16px!important}`,
+    `${p} .ays-survey-other-answer-container{grid-column:auto!important;display:flex!important;align-items:center!important;gap:12px!important;flex-wrap:nowrap!important;padding:0 16px!important;min-height:52px!important;height:100%!important;width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box!important}`,
     `${p} .ays-survey-answer-label-other{flex:none!important;width:auto!important;margin:0!important}`,
     `${p} .ays-survey-answer-other-text{flex:1 1 auto!important;min-width:0!important}`,
-    `${p} .ays-survey-answer-other-input{width:100%!important;height:40px!important;border-radius:8px!important;background-color:#141524!important;border:1px solid #2a2a40!important;color:#fff!important;padding:0 12px!important;margin:0!important;box-sizing:border-box!important}`,
+    `${p} .ays-survey-answer-other-input{width:100%!important;height:36px!important;border-radius:8px!important;background-color:#141524!important;border:1px solid #2a2a40!important;color:#fff!important;padding:0 12px!important;margin:0!important;box-sizing:border-box!important}`,
     `${p} .ays-survey-answer-other-input:focus{border-color:#1f35ff!important;outline:none!important}`,
     `${p} .ays-survey-input-underline,${p} .ays-survey-input-underline-animation{display:none!important}`,
     `${p} .ays-survey-answer-clear-selection-container{grid-column:1/-1!important;justify-self:end!important;margin-top:4px!important;margin-left:0!important;margin-right:0!important;text-align:initial!important}`,
@@ -179,7 +180,7 @@ const buildSurveyCss = (id: string) => {
     `${btnInput}.ays-survey-prev-button:hover{background-color:rgba(47,59,214,.15)!important;border-color:#3b46d8!important;color:#fff!important}`,
     `${p} .ays-survey-thank-you-page,${p} .ays-survey-thank-you-page *{color:#fff!important}`,
     `${p} .lds-ellipsis[data-role="loader"] div{background-color:#9fb0ff!important}`,
-    `@media (max-width:640px){${p} .ays-survey-section-header{padding:16px!important}${p} .ays-survey-section-title{font-size:22px!important}${p} .ays-survey-section-desc{font-size:14px!important}${p} .ays-survey-question{padding:16px!important}${p} .ays-survey-question-answers-grid{grid-template-columns:1fr!important}${p} .ays-survey-other-answer-container{flex-wrap:wrap!important}${p} .ays-survey-answer-label-other,${p} .ays-survey-answer-other-text{width:100%!important}${p} .ays-survey-answer-clear-selection-container{justify-self:start!important}${btn}{flex:1 1 0!important}${btn} .ays-survey-section-button-content,${btnInput}{width:100%!important;padding-left:16px!important;padding-right:16px!important}}`,
+    `@media (max-width:640px){${p} .ays-survey-section-header{padding:16px!important}${p} .ays-survey-section-title{font-size:22px!important}${p} .ays-survey-section-desc{font-size:14px!important}${p} .ays-survey-question{padding:16px!important}${p} .ays-survey-question-answers-grid{grid-template-columns:1fr!important}${p} .ays-survey-answer-clear-selection-container{justify-self:start!important}${btn}{flex:1 1 0!important}${btn} .ays-survey-section-button-content,${btnInput}{width:100%!important;padding-left:16px!important;padding-right:16px!important}}`,
   ].join("");
 };
 
