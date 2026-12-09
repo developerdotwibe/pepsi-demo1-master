@@ -142,9 +142,12 @@ const buildSurveyCss = (id: string) => {
     "html,body{background:transparent!important;font-family:Inter,sans-serif!important}",
     `${p} .ays-survey-form{counter-reset:survey-q}`,
     `${p} .ays-survey-section-header{background-color:#141524!important;border-radius:12px!important;border-top-color:#0000fe!important}`,
-    `${p} .ays-survey-section-title{font-size:28px!important;line-height:1.25!important}`,
     `${p} .ays-survey-question{background-color:#141524!important;border:1px solid #262a4a!important;border-radius:16px!important;padding:24px!important;margin:0 0 16px 0!important;box-sizing:border-box!important;counter-increment:survey-q}`,
     `${p} .ays-survey-section-header,${p} .ays-survey-section-header *{color:#fff!important}`,
+    // Survey header card: subtle gradient, thin blue accent bar, no white outline.
+    `${q} .ays-survey-section-header{background:linear-gradient(135deg,#1a1d3d 0%,#141524 65%)!important;border:1px solid #262a4a!important;border-top:4px solid #0000fe!important;border-radius:16px!important;padding:24px 28px!important;margin:0 0 16px 0!important;box-shadow:none!important;box-sizing:border-box!important;overflow:hidden!important}`,
+    `${q} .ays-survey-section-header .ays-survey-section-title,${q} .ays-survey-section-header .ays-survey-section-title *{color:#fff!important;font-size:26px!important;font-weight:700!important;line-height:1.25!important;letter-spacing:-0.01em!important;margin:0 0 8px 0!important}`,
+    `${q} .ays-survey-section-header .ays-survey-section-desc,${q} .ays-survey-section-header .ays-survey-section-desc *{color:#b8bad0!important;font-size:15px!important;font-weight:400!important;line-height:1.6!important;margin:0!important}`,
     `${qTitle}{display:flex!important;align-items:flex-start!important;gap:12px!important;color:#fff!important;font-size:19px!important;font-weight:600!important;line-height:1.4!important}`,
     `${qTitle} p{color:#fff!important;font-size:19px!important;font-weight:600!important;line-height:1.4!important;margin:0!important}`,
     `${qTitle}::before{content:counter(survey-q)!important;flex:0 0 28px!important;width:28px!important;height:28px!important;border-radius:999px!important;background-color:#0a0f3a!important;border:1px solid #2f3bd6!important;color:#9aa0ff!important;font-size:13px!important;font-weight:600!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important}`,
@@ -184,7 +187,7 @@ const buildSurveyCss = (id: string) => {
     `${btnInput}.ays-survey-prev-button:hover{background-color:rgba(47,59,214,.15)!important;border-color:#3b46d8!important;color:#fff!important}`,
     `${p} .ays-survey-thank-you-page,${p} .ays-survey-thank-you-page *{color:#fff!important}`,
     `${p} .lds-ellipsis[data-role="loader"] div{background-color:#9fb0ff!important}`,
-    `@media (max-width:640px){${p} .ays-survey-section-header{padding:16px!important}${p} .ays-survey-section-title{font-size:22px!important}${p} .ays-survey-section-desc{font-size:14px!important}${p} .ays-survey-question{padding:16px!important}${p} .ays-survey-question-answers-grid{grid-template-columns:1fr!important}${p} .ays-survey-answer-clear-selection-container{justify-self:start!important}${btn}{flex:1 1 0!important}${btn} .ays-survey-section-button-content,${btnInput}{width:100%!important;padding-left:16px!important;padding-right:16px!important}}`,
+    `@media (max-width:640px){${q} .ays-survey-section-header{padding:18px 18px!important}${q} .ays-survey-section-header .ays-survey-section-title,${q} .ays-survey-section-header .ays-survey-section-title *{font-size:21px!important}${q} .ays-survey-section-header .ays-survey-section-desc,${q} .ays-survey-section-header .ays-survey-section-desc *{font-size:14px!important}${p} .ays-survey-question{padding:16px!important}${p} .ays-survey-question-answers-grid{grid-template-columns:1fr!important}${p} .ays-survey-answer-clear-selection-container{justify-self:start!important}${btn}{flex:1 1 0!important}${btn} .ays-survey-section-button-content,${btnInput}{width:100%!important;padding-left:16px!important;padding-right:16px!important}}`,
   ].join("");
 };
 
