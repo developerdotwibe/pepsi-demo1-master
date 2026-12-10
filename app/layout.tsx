@@ -61,9 +61,22 @@ const geistMono = Geist_Mono({
     subsets: ["latin"],
 });
 
+const indexingEnabled =
+    process.env.ROBOTS_INDEXING_ENABLED === "true";
+
 export const metadata: Metadata = {
     title: "Pepsi Home Delivery",
     description: "Delivering Pepsi products to your doorstep",
+
+    robots: {
+        index: indexingEnabled,
+        follow: indexingEnabled,
+        googleBot: {
+            index: indexingEnabled,
+            follow: indexingEnabled,
+            noimageindex: !indexingEnabled,
+        },
+    },
 };
 
 async function getGeneralSettings() {
