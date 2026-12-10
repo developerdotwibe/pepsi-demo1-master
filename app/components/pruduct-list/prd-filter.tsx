@@ -333,7 +333,7 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
 
                     {/* Tab Panel */}
                     {showFilters && (
-                        <div className="filter-tab-panel">
+                        <div className="filter-tab-panel" data-lenis-prevent>
 
                             {/* Left Side - Tabs */}
                             <div className="filter-tab-buttons">

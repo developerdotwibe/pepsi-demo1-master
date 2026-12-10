@@ -368,6 +368,7 @@
     }
     .product-list-wrapp .prd-filter-row.mob {
         display: flex;
+        flex-wrap: nowrap;
         align-items: flex-end;
         gap: 12px;
         width: 100%;
@@ -376,14 +377,14 @@
         position: relative;
     }
     .product-list-wrapp .prd-filter-row.mob .prft-col1 {
-        flex: 1 1 auto;
+        flex: 1 1 0;
         min-width: 0;
         width: auto;
     }
     .product-list-wrapp .prd-filter-row.mob .filter-main-wrapper {
         flex: 0 0 48px;
         width: 48px;
-        margin-top: 0;
+        margin: 0;
     }
     .product-list-wrapp .prd-filter-row.mob .filter-main-btn {
         width: 48px;
@@ -409,10 +410,20 @@
     .product-list-wrapp .prd-filter-row.mob .filter-main-wrapper .filter-tab-panel .filter-tab-content {
         min-width: 0;
         box-sizing: border-box;
+        max-height: 260px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
     }
     .product-list-wrapp .prd-filter-row.mob .filter-main-wrapper .filter-tab-panel .filter-tab-content .filter-options-list {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         box-sizing: border-box;
+        max-height: 260px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
     }
     .product-list-wrapp .prd-filter-row.mob .filter-main-wrapper .filter-tab-panel .filter-tab-content .filter-options-list .filter-option {
         min-width: 0;

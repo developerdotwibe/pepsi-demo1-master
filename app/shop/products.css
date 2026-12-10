@@ -283,8 +283,23 @@ margin: 12px 0 24px;
     }
     .products-card-btn {
         width: 100%;
+        min-height: 52px;
+        padding: 0 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        text-overflow: clip;
+        font-size: 15px;
+        letter-spacing: 0;
         box-sizing: border-box;
         text-align: center;
+    }
+}
+
+@media (max-width: 360px) {
+    .products-card-btn {
+        font-size: clamp(13px, 4vw, 14px);
     }
 }
 
