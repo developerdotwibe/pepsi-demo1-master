@@ -128,13 +128,13 @@ footer .nav-items ul:has(img) {
 @media (min-width: 700px) and (max-width: 991px) {
     footer > .container {
         display: grid;
-        grid-template-columns: auto auto 1fr auto;
-        gap: 24px;
+        grid-template-columns: 96px repeat(3, minmax(0, 1fr));
+        column-gap: 24px;
         align-items: start;
     }
 
     footer .foot-logo {
-        width: 72px;
+        width: 96px;
     }
 
     footer .foot-logo img {
@@ -145,8 +145,21 @@ footer .nav-items ul:has(img) {
         display: contents;
     }
 
+    footer .nav-items .nav-item-col1 {
+        min-width: 0;
+    }
+
+    footer .nav-items h4 {
+        font-size: 16px;
+    }
+
     footer .nav-items ul a {
-        font-size: 15px;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    footer .nav-items ul:has(img) {
+        justify-content: flex-start;
     }
 }
 
