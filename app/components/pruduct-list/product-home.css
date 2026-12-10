@@ -261,23 +261,32 @@
     width: 100%;
 }
 .product-list-wrapp .prd-filter-row .filter-main-wrapper .filter-tab-panel .filter-tab-content {
-    max-height: 400px;
-    overflow-y: auto;
+    overflow: visible;
 }
 
-.product-list-wrapp .prd-filter-row .filter-main-wrapper .filter-tab-panel .filter-tab-content::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+.product-list-wrapp .prd-filter-row .filter-main-wrapper .filter-tab-panel .filter-tab-buttons,
+.product-list-wrapp .prd-filter-row .filter-main-wrapper .filter-tab-panel .filter-tab-content .filter-options-list {
+    scrollbar-width: thin;
+    scrollbar-color: #ff5a66 transparent;
 }
-.product-list-wrapp .prd-filter-row .filter-main-wrapper .filter-tab-panel .filter-tab-content::-webkit-scrollbar-track {
-  background: #2a2a31;
+
+.product-list-wrapp .prd-filter-row .filter-main-wrapper .filter-tab-panel .filter-tab-buttons::-webkit-scrollbar,
+.product-list-wrapp .prd-filter-row .filter-main-wrapper .filter-tab-panel .filter-tab-content .filter-options-list::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
 }
-.product-list-wrapp .prd-filter-row .filter-main-wrapper .filter-tab-panel .filter-tab-content::-webkit-scrollbar-thumb {
-  background: #ff5a66;
-  border-radius: 10px;
+.product-list-wrapp .prd-filter-row .filter-main-wrapper .filter-tab-panel .filter-tab-buttons::-webkit-scrollbar-track,
+.product-list-wrapp .prd-filter-row .filter-main-wrapper .filter-tab-panel .filter-tab-content .filter-options-list::-webkit-scrollbar-track {
+    background: transparent;
 }
-.product-list-wrapp .prd-filter-row .filter-main-wrapper .filter-tab-panel .filter-tab-content::-webkit-scrollbar-thumb:hover {
-  background: #d91533;
+.product-list-wrapp .prd-filter-row .filter-main-wrapper .filter-tab-panel .filter-tab-buttons::-webkit-scrollbar-thumb,
+.product-list-wrapp .prd-filter-row .filter-main-wrapper .filter-tab-panel .filter-tab-content .filter-options-list::-webkit-scrollbar-thumb {
+    background: #ff5a66;
+    border-radius: 10px;
+}
+.product-list-wrapp .prd-filter-row .filter-main-wrapper .filter-tab-panel .filter-tab-buttons::-webkit-scrollbar-thumb:hover,
+.product-list-wrapp .prd-filter-row .filter-main-wrapper .filter-tab-panel .filter-tab-content .filter-options-list::-webkit-scrollbar-thumb:hover {
+    background: #d91533;
 }
 
 
@@ -406,8 +415,12 @@
         grid-template-columns: minmax(0, 35%) minmax(0, 1fr);
         gap: 0;
     }
-    .product-list-wrapp .prd-filter-row.mob .filter-main-wrapper .filter-tab-panel .filter-tab-buttons,
     .product-list-wrapp .prd-filter-row.mob .filter-main-wrapper .filter-tab-panel .filter-tab-content {
+        min-width: 0;
+        box-sizing: border-box;
+        overflow: visible;
+    }
+    .product-list-wrapp .prd-filter-row.mob .filter-main-wrapper .filter-tab-panel .filter-tab-buttons {
         min-width: 0;
         box-sizing: border-box;
         max-height: 260px;
