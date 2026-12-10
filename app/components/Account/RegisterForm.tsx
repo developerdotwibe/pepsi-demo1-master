@@ -16,7 +16,7 @@ export default function RegisterForm() {
   const [loading, setLoading] = useState(false);
   const recaptchaRef = useRef<ReCAPTCHA>(null);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
-  const ENABLE_CAPTCHA = false; 
+  const ENABLE_CAPTCHA = false;
 
   const handleRegister = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -129,7 +129,7 @@ export default function RegisterForm() {
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
-              {showPassword ? (
+              {!showPassword ? (
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none"
                   stroke="currentColor" strokeWidth="2" strokeLinecap="round"
                   strokeLinejoin="round">
@@ -168,7 +168,7 @@ export default function RegisterForm() {
               onClick={() => setShowConfirmPassword((prev) => !prev)}
               aria-label={showConfirmPassword ? "Hide password" : "Show password"}
             >
-              {showConfirmPassword ? (
+              {!showConfirmPassword ? (
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none"
                   stroke="currentColor" strokeWidth="2" strokeLinecap="round"
                   strokeLinejoin="round">
@@ -214,12 +214,12 @@ export default function RegisterForm() {
         )}
 
         <div className="register-privacy-notice">
-            <p>
-                Your personal data will be used to support your experience
-                throughout this website, to manage access to your account,
-                and for other purposes described in our{" "}
-                <Link href="/privacy/">privacy policy</Link>.
-            </p>
+          <p>
+            Your personal data will be used to support your experience
+            throughout this website, to manage access to your account,
+            and for other purposes described in our{" "}
+            <Link href="/privacy/">privacy policy</Link>.
+          </p>
         </div>
 
         {message && (

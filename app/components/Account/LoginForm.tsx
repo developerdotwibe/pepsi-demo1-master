@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import UserProfile from "./UserProfile";
-import {initializeCustomerCart, mergeGuestCart, isCustomerCartToken} from "@/app/lib/cart-api";
+import { initializeCustomerCart, mergeGuestCart, isCustomerCartToken } from "@/app/lib/cart-api";
 import { useCart } from "@/app/context/CartContext";
 
 interface User {
@@ -277,7 +277,7 @@ export default function LoginForm() {
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
-              {showPassword ? (
+              {!showPassword ? (
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none"
                   stroke="currentColor" strokeWidth="2" strokeLinecap="round"
                   strokeLinejoin="round">
