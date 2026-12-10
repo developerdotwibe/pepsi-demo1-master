@@ -13,6 +13,7 @@ interface OrderItem {
   key: string;
   id: number;
   name: string;
+  permalink?: string;
   quantity: number;
   images?: { src: string; thumbnail?: string; alt?: string }[];
   totals: { line_subtotal: string; line_total: string };
@@ -287,6 +288,43 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
   const [state, setState] = useState<ViewState>({ kind: "loading" });
   const [snapshot, setSnapshot] = useState<OrderSnapshot>({});
   const [emailInput, setEmailInput] = useState("");
+  const [metaFields, setMetaFields] = useState<{
+    createdDate: string;
+    paymentMethod: string;
+    deliveryOrPickup: string;
+  } | null>(null);
+
+  // Extra order details (created date, payment method, delivery/pickup).
+  // Failures are ignored so the rest of the page keeps working.
+  useEffect(() => {
+    if (!/^\d+$/.test(orderId)) return;
+    const controller = new AbortController();
+    const text = (value: unknown) =>
+      typeof value === "string" ? value.trim() : "";
+
+    (async () => {
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_WORDPRESS_API_URL}/order-metafields?orderid=${encodeURIComponent(orderId)}`,
+          { cache: "no-store", signal: controller.signal }
+        );
+        if (!response.ok) return;
+        const data = await response.json();
+        const entry = Array.isArray(data) ? data[0] : data;
+        if (!entry || typeof entry !== "object") return;
+        const payment = entry.all_meta?._payment_method_title;
+        setMetaFields({
+          createdDate: text(entry.created_date),
+          paymentMethod: text(Array.isArray(payment) ? payment[0] : payment),
+          deliveryOrPickup: text(entry.delivery_or_pickup),
+        });
+      } catch {
+        // Optional details; ignore errors and aborts.
+      }
+    })();
+
+    return () => controller.abort();
+  }, [orderId]);
 
   const loadOrder = useCallback(
     async (billingEmail: string, signal?: AbortSignal) => {
@@ -567,7 +605,11 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
 
   const placed = PLACED_STATUSES.includes(order.status || "");
   const orderNumber = order.order_number || String(order.id);
-  const paymentLabel = order.payment_method_title || snapshot.paymentMethod || "";
+  const paymentLabel =
+    metaFields?.paymentMethod ||
+    order.payment_method_title ||
+    snapshot.paymentMethod ||
+    "";
   const dateSource = order.date_created || snapshot.placedAt;
   const placedAt = dateSource ? new Date(dateSource) : null;
   const placedAtLabel =
@@ -600,10 +642,16 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
             <span>Order number</span>
             <strong>{orderNumber}</strong>
           </li>
-          {statusLabel && (
+          {/* {statusLabel && (
             <li>
               <span>Status</span>
               <strong>{statusLabel}</strong>
+            </li>
+          )} */}
+          {metaFields?.createdDate && (
+            <li>
+              <span>Created Date</span>
+              <strong>{metaFields.createdDate}</strong>
             </li>
           )}
           {placedAtLabel && (
@@ -684,7 +732,7 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
                               height={64}
                             />
                           )}
-                          <span>{item.name}</span>
+                          <a href={item.permalink}>{item.name}</a>
                         </div>
                       </td>
                       <td data-label="Qty">{item.quantity}</td>
@@ -695,6 +743,12 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
                 })}
               </tbody>
               <tfoot>
+                {metaFields?.deliveryOrPickup && (
+                  <tr>
+                    <th colSpan={3}>How would you like to get your order:</th>
+                    <td>{metaFields.deliveryOrPickup}</td>
+                  </tr>
+                )}
                 <tr>
                   <th colSpan={3}>Subtotal</th>
                   <td>{formatPrice(totals.subtotal)}</td>
