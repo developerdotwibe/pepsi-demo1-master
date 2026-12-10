@@ -98,6 +98,7 @@
 .privacy-section-content {
   width: 100%;
   min-width: 0;
+  margin-bottom: 20px;
 }
 
 .privacy-intro + .privacy-section {
