@@ -13,7 +13,13 @@ interface User {
   name: string;
 }
 
-export default function LoginForm() {
+interface LoginFormProps {
+  /** Checkout mode: no page heading/profile view, notify the parent instead of showing the profile. */
+  embedded?: boolean;
+  onLoginSuccess?: () => void;
+}
+
+export default function LoginForm({ embedded = false, onLoginSuccess }: LoginFormProps = {}) {
   const { refreshCartCount } = useCart();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -140,6 +146,7 @@ export default function LoginForm() {
       setMessageType("success");
 
       setPassword("");
+      onLoginSuccess?.();
     } catch (error) {
       localStorage.removeItem("auth_token");
 
@@ -200,6 +207,10 @@ export default function LoginForm() {
     }
   };
 
+  if (embedded && (checkingProfile || user)) {
+    return null;
+  }
+
   if (checkingProfile) {
     return (
       <div className="account-dashboard account-skeleton-shell">
@@ -242,8 +253,12 @@ export default function LoginForm() {
 
   return (
     <div className="login-wrapper">
-      <h1>My Account</h1>
-      <p className="login-subtitle">Sign in to your account</p>
+      {!embedded && (
+        <>
+          <h1>My Account</h1>
+          <p className="login-subtitle">Sign in to your account</p>
+        </>
+      )}
 
       <form onSubmit={handleLogin} className="login-form">
         <div className="form-group">

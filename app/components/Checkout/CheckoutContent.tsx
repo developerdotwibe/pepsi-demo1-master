@@ -6,7 +6,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/app/context/CartContext";
 import { saveOrderSnapshot } from "@/app/lib/order-snapshot";
-import StripeCardForm, { STRIPE_ENABLED, type StripeCardHandle } from "./StripeCardForm";
+import LoginForm from "@/app/components/Account/LoginForm";
+import "@/app/my-account/my-account.css";
+import StripeCardForm,{ STRIPE_ENABLED, type StripeCardHandle } from "./StripeCardForm";
 import { buildStripePaymentData, parseStripeNextAction, waitForPaidOrder, STRIPE_GATEWAY_ID } from "@/app/lib/stripe-checkout";
 import { cartRequest, updateCheckout, selectShippingRate, processCheckout, assertAddressesApplied, selectShippingRateByMethod, updateCustomerAddresses } from "@/app/lib/cart-api";
 
@@ -401,6 +403,24 @@ export default function CheckoutContent() {
   const dateBounds = useMemo(() => getDateBounds(new Date()), []);
   const [checkoutFields, setCheckoutFields] = useState<CheckoutFields | null>(null);
   const [enlargedWarehouseImage, setEnlargedWarehouseImage] = useState<string | null>(null);
+  // null until the stored login state has been read on the client.
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    setIsLoggedIn(!!localStorage.getItem("auth_token"));
+  }, []);
+
+  // After an inline login the customer cart token may have changed (guest cart
+  // merged), so refresh only the cart. Addresses and other entries stay untouched.
+  const handleCheckoutLogin = async () => {
+    setIsLoggedIn(true);
+    try {
+      const refreshed = await cartRequest("cart");
+      if (refreshed?.items?.length) setCart(refreshed as CartData);
+    } catch {
+      // Keep the existing cart on screen if the refresh fails.
+    }
+  };
 
   const handleWarehouseClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement;
@@ -974,6 +994,17 @@ export default function CheckoutContent() {
       <div className="checkout-heading">
         <h1>Checkout</h1>
       </div>
+
+      {isLoggedIn === false && (
+        <div className="checkout-login">
+          <p className="checkout-login-message">
+            If you have shopped with us before, please enter your details below. If you are a new customer, please proceed to the Billing section.
+          </p>
+          <div className="my-account-page checkout-login-form">
+            <LoginForm embedded onLoginSuccess={handleCheckoutLogin} />
+          </div>
+        </div>
+      )}
 
       {/* <div className="checkout-coupon">
         <span>Have a coupon?</span>{" "}

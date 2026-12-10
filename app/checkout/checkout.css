@@ -1546,3 +1546,8 @@
     overflow: hidden;
   }
 }
+/* Inline login for guests */
+.checkout-login { margin: 0 0 32px; }
+.checkout-login-message { margin: 0 0 20px; color: inherit; font-size: 15px; line-height: 1.6; }
+.checkout-login-form.my-account-page { min-height: 0; padding: 0; background: transparent; justify-content: flex-start; }
+.checkout-login-form.my-account-page .login-wrapper { margin: 0; }
