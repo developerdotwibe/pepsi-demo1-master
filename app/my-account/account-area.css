@@ -29,9 +29,11 @@
 /* Match Cart / site .container width */
 :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .container {
   display: block;
+  width: 100%;
   max-width: 1340px;
   margin-inline: auto;
   padding: 0;
+  box-sizing: border-box;
 }
 
 :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-dashboard {
