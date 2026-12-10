@@ -1547,7 +1547,143 @@
   }
 }
 /* Inline login for guests */
-.checkout-login { margin: 0 0 32px; }
-.checkout-login-message { margin: 0 0 20px; color: inherit; font-size: 15px; line-height: 1.6; }
-.checkout-login-form.my-account-page { min-height: 0; padding: 0; background: transparent; justify-content: flex-start; }
-.checkout-login-form.my-account-page .login-wrapper { margin: 0; }
+.checkout-login {
+  width: 100%;
+  max-width: none;
+  background: #0d0d17;
+  border: 1px solid #2b389f;
+  border-radius: 16px;
+  padding: 24px;
+  margin: 0 0 24px;
+  box-sizing: border-box;
+}
+.checkout-login-message {
+  margin: 0 0 16px;
+  color: #d6d9ec;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.checkout-login-form.my-account-page {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  justify-content: flex-start;
+  width: 100%;
+}
+.checkout-login-form.my-account-page .login-wrapper {
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+.checkout-login-form.my-account-page .login-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+.checkout-login-form.my-account-page .form-group {
+  margin: 0;
+  min-width: 0;
+  text-align: left;
+}
+.checkout-login-form.my-account-page .form-group label {
+  display: block;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #9fb0ff;
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+}
+.checkout-login-form.my-account-page .form-group input {
+  width: 100%;
+  height: 46px;
+  box-sizing: border-box;
+  background: #141524;
+  border: 1px solid #2b389f;
+  border-radius: 10px;
+  color: #ffffff;
+  padding: 0 14px;
+  font-size: 14px;
+  outline: none;
+}
+.checkout-login-form.my-account-page .form-group input:focus {
+  border-color: #1f35ff;
+}
+.checkout-login-form.my-account-page .password-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+.checkout-login-form.my-account-page .password-input-wrapper input {
+  padding-right: 44px;
+}
+.checkout-login-form.my-account-page .password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.checkout-login-form.my-account-page .login-submit {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 48px;
+  border-radius: 999px;
+  background: #0000fe;
+  color: #ffffff;
+  border: none;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.checkout-login-form.my-account-page .login-submit:hover {
+  background: #c8002d;
+}
+.checkout-login-form.my-account-page .forgot-password-link {
+  grid-column: 1 / -1;
+  text-align: right;
+  margin: 0;
+}
+.checkout-login-form.my-account-page .forgot-password-link a {
+  color: #9fb0ff;
+  text-decoration: none;
+}
+.checkout-login-form.my-account-page .forgot-password-link a:hover {
+  color: #ff5a66;
+}
+.checkout-login-form.my-account-page .create-account-link {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #c9cfee;
+  font-size: 14px;
+  margin: 0;
+}
+.checkout-login-form.my-account-page .create-account-link a {
+  color: #9fb0ff;
+  text-decoration: underline;
+}
+.checkout-login-form.my-account-page .login-message {
+  grid-column: 1 / -1;
+}
+@media (max-width: 991px) {
+  .checkout-login-form.my-account-page .login-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .checkout-login {
+    padding: 16px;
+  }
+}
