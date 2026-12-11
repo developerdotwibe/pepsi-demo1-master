@@ -83,7 +83,9 @@
   grid-area: login;
   min-width: 0;
   max-width: 100%;
+  box-sizing: border-box;
   margin-bottom: 16px;
+  padding: 28px;
   background: #0d0d17;
   border: 1px solid #2b389f;
   border-radius: 20px;
@@ -94,7 +96,7 @@
 .checkout-page .checkout-login-toggle {
   width: 100%;
   min-height: 48px;
-  padding: 0 16px;
+  padding: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -102,17 +104,30 @@
   background: transparent;
   border: none;
   color: var(--checkout-text);
-  font-size: 14px;
-  font-weight: 600;
   cursor: pointer;
   text-align: left;
+}
+
+.checkout-page .checkout-login-toggle-left {
+  min-width: 0;
+  font-family: var(--font-pepsi), "PepsiFont", "pepsifont", "Unbounded", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--checkout-text);
+  overflow-wrap: break-word;
 }
 
 .checkout-page .checkout-login-toggle-right {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
+  white-space: nowrap;
   gap: 6px;
   color: var(--checkout-accent);
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -125,8 +140,15 @@
 }
 
 .checkout-page .checkout-login-card .checkout-login {
-  padding: 0 16px 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  width: 100%;
+  max-width: none;
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .checkout-page .checkout-order {
@@ -1157,11 +1179,21 @@
 
   .checkout-page .checkout-login-card {
     margin-bottom: 0;
-    border-radius: 16px;
+    padding: 24px;
+    border-radius: 18px;
   }
 
   .checkout-page .checkout-main {
     gap: 20px;
+  }
+
+  .checkout-page .checkout-login-card {
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  .checkout-page .checkout-login-toggle-left {
+    font-size: 16px;
   }
 
   .checkout-page .checkout-section,
@@ -1258,6 +1290,15 @@
   .checkout-page .checkout-layout,
   .checkout-page .checkout-main {
     gap: 16px;
+  }
+
+  .checkout-page .checkout-login-card {
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  .checkout-page .checkout-login-toggle-left {
+    font-size: 16px;
   }
 
   .checkout-page .checkout-section,
@@ -1628,8 +1669,8 @@
   box-sizing: border-box;
 }
 .checkout-login-message {
-  margin: 0 0 16px;
-  color: #d6d9ec;
+  margin: 12px 0 16px;
+  color: #b8bad0;
   font-size: 14px;
   line-height: 1.6;
 }
@@ -1651,8 +1692,8 @@
 }
 .checkout-login-form.my-account-page .login-form {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
   width: 100%;
 }
 .checkout-login-form.my-account-page .form-group {
@@ -1694,9 +1735,11 @@
 }
 .checkout-login-form.my-account-page .password-toggle {
   position: absolute;
-  right: 12px;
+  right: 2px;
   top: 50%;
   transform: translateY(-50%);
+  min-width: 44px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1724,10 +1767,10 @@
 .checkout-login-form.my-account-page .forgot-password-link {
   grid-column: 1 / -1;
   text-align: right;
-  margin: 0;
+  margin: -2px 0 0;
 }
 .checkout-login-form.my-account-page .forgot-password-link a {
-  color: #9fb0ff;
+  color: #9aa0ff;
   text-decoration: none;
 }
 .checkout-login-form.my-account-page .forgot-password-link a:hover {
@@ -1741,7 +1784,7 @@
   margin: 0;
 }
 .checkout-login-form.my-account-page .create-account-link a {
-  color: #9fb0ff;
+  color: #9aa0ff;
   text-decoration: underline;
 }
 .checkout-login-form.my-account-page .login-message {
