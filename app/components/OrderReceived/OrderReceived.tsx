@@ -153,6 +153,7 @@ const buildSurveyCss = (id: string) => {
     `${qTitle} p{color:#fff!important;font-size:19px!important;font-weight:600!important;line-height:1.4!important;margin:0!important}`,
     `${qTitle}::before{content:counter(survey-q)!important;flex:0 0 28px!important;width:28px!important;height:28px!important;border-radius:999px!important;background-color:#0a0f3a!important;border:1px solid #2f3bd6!important;color:#9aa0ff!important;font-size:13px!important;font-weight:600!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important}`,
     `${p} .ays-survey-question-text-message{color:#d6d9ec!important}`,
+    `${p} .ays-survey-question-answers,${p} .ays-survey-question-answers-grid{margin-bottom:0!important;padding-bottom:0!important}`,
     `${p} .ays-survey-question-answers-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;align-items:stretch!important;justify-items:stretch!important}`,
     `${p} .ays-survey-answer,${p} .ays-survey-answer-grid,${p} .ays-survey-answer-label,${p} .ays-survey-answer-label-grid{width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box!important}`,
     `${p} .ays-survey-answer{display:flex!important;align-items:center!important;gap:10px!important;min-height:52px!important;height:100%!important;padding:0 16px!important;margin:0!important;background-color:#0d0d17!important;border:1px solid #2a2a40!important;border-radius:12px!important;color:#dcdcec!important;font-size:16px!important;box-sizing:border-box!important;transition:border-color .15s ease,background-color .15s ease!important}`,
@@ -174,6 +175,7 @@ const buildSurveyCss = (id: string) => {
     `${q} .ays-survey-other-answer-container .ays-survey-answer-other-input{display:block!important;width:100%!important;height:36px!important;border-radius:8px!important;background-color:#141524!important;border:1px solid #2a2a40!important;color:#fff!important;padding:0 12px!important;margin:0!important;box-sizing:border-box!important}`,
     `${q} .ays-survey-other-answer-container .ays-survey-answer-other-input:focus{border-color:#1f35ff!important;outline:none!important}`,
     `${p} .ays-survey-input-underline,${p} .ays-survey-input-underline-animation{display:none!important}`,
+    `${p} .ays-survey-answer-clear-selection-container.ays-survey-visibility-none{display:none!important}`,
     `${p} .ays-survey-answer-clear-selection-container{grid-column:1/-1!important;justify-self:end!important;margin-top:4px!important;margin-left:0!important;margin-right:0!important;text-align:initial!important}`,
     `${p} .ays-survey-answer-clear-selection-container .ays-survey-simple-button-container{margin-left:0!important;margin-right:0!important;text-align:initial!important}`,
     `${p} .ays-survey-answer-clear-selection-text{display:inline-flex!important;align-items:center!important;justify-content:center!important;color:#9fb0ff!important;background:transparent!important;border:1px solid #2a2a40!important;border-radius:999px!important;padding:8px 16px!important;min-height:36px!important;font-size:13px!important;line-height:1!important;box-sizing:border-box!important;cursor:pointer!important;text-decoration:none!important;transition:color .2s ease,border-color .2s ease,box-shadow .2s ease!important}`,
@@ -744,7 +746,7 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
               </tbody>
               <tfoot>
                 {metaFields?.deliveryOrPickup && (
-                  <tr>
+                  <tr className="order-received-delivery-method">
                     <th colSpan={3}>How would you like to get your order:</th>
                     <td>{metaFields.deliveryOrPickup}</td>
                   </tr>
