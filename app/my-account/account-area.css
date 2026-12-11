@@ -36,6 +36,12 @@
   box-sizing: border-box;
 }
 
+@media (max-width: 1440px) {
+  :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .container {
+    width: 94%;
+  }
+}
+
 :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-dashboard {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
@@ -57,7 +63,9 @@
 }
 
 :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-nav-link {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   width: 100%;
   padding: 11px 16px;
   border: none;
@@ -69,6 +77,10 @@
   text-decoration: none;
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+:is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-nav-link svg {
+  flex-shrink: 0;
 }
 
 :is(.account-orders-page, .my-account-page:has(.account-dashboard)) .account-nav-link:hover {
