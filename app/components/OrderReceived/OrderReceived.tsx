@@ -294,6 +294,7 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
     createdDate: string;
     paymentMethod: string;
     deliveryOrPickup: string;
+    checkDeliveryOrPickup: string;
   } | null>(null);
 
   // Extra order details (created date, payment method, delivery/pickup).
@@ -319,6 +320,7 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
           createdDate: text(entry.created_date),
           paymentMethod: text(Array.isArray(payment) ? payment[0] : payment),
           deliveryOrPickup: text(entry.delivery_or_pickup),
+          checkDeliveryOrPickup: text(entry.check_delivery_or_pickup).toLowerCase(),
         });
       } catch {
         // Optional details; ignore errors and aborts.
@@ -632,6 +634,15 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
   return (
     <div className="order-received">
       <div className="order-received-hero">
+        {metaFields?.checkDeliveryOrPickup === "pickup" && (
+          <div className="order-received-pickup-notice">
+            <strong>
+              For Warehouse Pick Up, you must come to the office first and sign
+              for your order. Pick up is available 8 AM - 12 PM and 1 PM to 4 PM
+              weekdays. Thanks!
+            </strong>
+          </div>
+        )}
         <div className="order-received-heading">
           <h1>Thank you!</h1>
           <p className="order-received-thanks">
@@ -805,20 +816,21 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
             </address>
           </section>
 
-          {shippingLines.length > 0 && (
-            <section className="order-received-section">
-              <h2>Shipping details</h2>
-              <address>
-                {shippingLines.map((line, index) => (
-                  <span key={index}>
-                    {line}
-                    <br />
-                  </span>
-                ))}
-                {shipping_.phone && <span>Phone: {shipping_.phone}</span>}
-              </address>
-            </section>
-          )}
+          {metaFields?.checkDeliveryOrPickup !== "pickup" &&
+            shippingLines.length > 0 && (
+              <section className="order-received-section">
+                <h2>Shipping details</h2>
+                <address>
+                  {shippingLines.map((line, index) => (
+                    <span key={index}>
+                      {line}
+                      <br />
+                    </span>
+                  ))}
+                  {shipping_.phone && <span>Phone: {shipping_.phone}</span>}
+                </address>
+              </section>
+            )}
         </div>
       </div>
 

@@ -72,7 +72,7 @@ export async function fetchProfile(signal?: AbortSignal): Promise<AccountUser> {
 
   if (!response.ok || !data?.success || !data.user) {
     throw new AccountApiError(
-      data?.message || "Unable to fetch your profile.",
+      "You've been signed out. Please sign in again to continue.",
       response.status === 401 || response.status === 403 ? 401 : response.status || 500
     );
   }
