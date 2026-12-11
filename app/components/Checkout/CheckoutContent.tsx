@@ -405,6 +405,7 @@ export default function CheckoutContent() {
   const [enlargedWarehouseImage, setEnlargedWarehouseImage] = useState<string | null>(null);
   // null until the stored login state has been read on the client.
   const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
+  const [isLoginOpen, setIsLoginOpen] = useState(false);
 
   useEffect(() => {
     setIsLoggedIn(!!localStorage.getItem("auth_token"));
@@ -414,6 +415,7 @@ export default function CheckoutContent() {
   // merged), so refresh only the cart. Addresses and other entries stay untouched.
   const handleCheckoutLogin = async () => {
     setIsLoggedIn(true);
+    setIsLoginOpen(false);
     try {
       const refreshed = await cartRequest("cart");
       if (refreshed?.items?.length) setCart(refreshed as CartData);
@@ -995,17 +997,6 @@ export default function CheckoutContent() {
         <h1>Checkout</h1>
       </div>
 
-      {isLoggedIn === false && (
-        <div className="checkout-login">
-          <p className="checkout-login-message">
-            If you have shopped with us before, please enter your details below. If you are a new customer, please proceed to the Billing section.
-          </p>
-          <div className="my-account-page checkout-login-form">
-            <LoginForm embedded onLoginSuccess={handleCheckoutLogin} />
-          </div>
-        </div>
-      )}
-
       {/* <div className="checkout-coupon">
         <span>Have a coupon?</span>{" "}
         <button
@@ -1021,6 +1012,47 @@ export default function CheckoutContent() {
       </div> */}
 
       <div className="checkout-layout">
+        {isLoggedIn === false && (
+          <div className="checkout-login-card">
+            <button
+              type="button"
+              className="checkout-login-toggle"
+              aria-expanded={isLoginOpen}
+              aria-controls="checkout-login-panel"
+              onClick={() => setIsLoginOpen((prev) => !prev)}
+            >
+              <span className="checkout-login-toggle-left">Returning customer?</span>
+              <span className="checkout-login-toggle-right">
+                <span>Log in</span>
+                <svg
+                  className={`checkout-login-chevron${isLoginOpen ? " is-open" : ""}`}
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </span>
+            </button>
+
+            {isLoginOpen && (
+              <div id="checkout-login-panel" className="checkout-login">
+                <p className="checkout-login-message">
+                  If you have shopped with us before, please enter your details below. If you are a new customer, please proceed to the Billing section.
+                </p>
+                <div className="my-account-page checkout-login-form">
+                  <LoginForm embedded onLoginSuccess={handleCheckoutLogin} />
+                </div>
+              </div>
+            )}
+          </div>
+        )}
         <div className="checkout-main">
           {/* Delivery / Pickup selection */}
           <section className="checkout-section checkout-fulfilment">
