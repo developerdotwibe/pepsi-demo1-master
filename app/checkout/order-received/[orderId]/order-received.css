@@ -108,28 +108,49 @@
 
 /* ===== Mobile ===== */
 @media (max-width: 640px) {
-  .order-received-page { padding: 28px 0 40px; }
+  .order-received-page { padding: 28px 0 104px; }
   .order-received { gap: 16px; }
-  .order-received-hero, .order-received-section { padding: 16px; }
-  .order-received-heading { grid-template-columns: 48px minmax(0, 1fr); }
-  .order-received-heading h1 { font-size: clamp(30px, 9vw, 40px); }
-  .order-received-heading::before { width: 48px; height: 48px; font-size: 24px; }
-  .order-received-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .order-received-summary .order-received-summary-email { grid-column: 1 / -1; }
+  .order-received-hero { padding: 20px 16px; }
+  .order-received-section { padding: 16px; }
+
+  /* Hero: icon + title block on one row, icon centered with the text */
+  .order-received-heading { grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; margin-bottom: 16px; }
+  .order-received-heading::before { width: 44px; height: 44px; font-size: 22px; }
+  .order-received-heading h1 { font-size: clamp(26px, 8.5vw, 34px); line-height: 1.1; white-space: nowrap; }
+  .order-received-thanks { margin-top: 4px; font-size: 14px; line-height: 1.4; }
+
+  /* Summary: clean pairs, left aligned, Email last and full width */
+  .order-received-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; padding-top: 16px; }
+  .order-received-summary li { text-align: left; }
+  .order-received-summary li span { margin-bottom: 0; }
+  .order-received-summary strong { font-size: 15px; text-align: left; }
+  .order-received-summary .order-received-summary-email { grid-column: 1 / -1; order: 99; }
+
   .order-received-columns, .order-received-col-main, .order-received-col-side { gap: 16px; }
   .order-received-col-side { grid-template-columns: 1fr; }
-  .order-received-table tbody tr { grid-template-columns: 64px max-content minmax(0, 1fr); grid-template-areas: "img name name" "img qty price" ". total total"; column-gap: 12px; row-gap: 6px; padding: 12px 16px; }
+  .order-received address { text-align: left; line-height: 1.6; }
+
+  /* Item cards: image | name, then Qty badge + each price + total on ONE row */
+  .order-received-table tbody tr { grid-template-columns: 64px max-content max-content minmax(0, 1fr); grid-template-areas: "img name name name" "img qty price total"; column-gap: 12px; row-gap: 8px; padding: 12px; }
+  .order-received-product img { align-self: start; }
   .order-received-table tbody td[data-label="Qty"], .order-received-table tbody td[data-label="Price"] { justify-self: start; }
-  .order-received-table tbody td[data-label="Total"] { justify-self: end; margin-top: 4px; font-size: 16px; }
+  .order-received-table tbody td[data-label="Total"] { justify-self: end; align-self: center; margin: 0; font-size: 16px; }
   .order-received-grand-total td { font-size: 22px; }
+
   .order-received-email-form { flex-direction: column; }
   .order-received-button { width: 100%; }
-  .order-received-skeleton-box.os-circle { width: 48px; height: 48px; }
+  .order-received-skeleton-box.os-circle { width: 44px; height: 44px; }
   .order-received-skeleton-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+}
+
+/* ===== Narrow mobile: not enough width for badge + each price + total on one row ===== */
+@media (max-width: 400px) {
+  .order-received-table tbody tr { grid-template-columns: 64px max-content minmax(0, 1fr); grid-template-areas: "img name name" "img qty price" ". total total"; }
+  .order-received-table tbody td[data-label="Total"] { margin-top: 2px; }
 }
 
 /* ===== Small mobile ===== */
 @media (max-width: 380px) {
-  .order-received-heading h1 { font-size: 28px; }
-  .order-received-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-} 
+  .order-received-heading h1 { font-size: 26px; }
+  .order-received-summary { gap: 12px; }
+}
