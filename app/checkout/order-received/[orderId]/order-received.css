@@ -55,12 +55,12 @@
 .order-received-table tfoot tr { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; color: #d6d9ec; font-size: 14px; }
 .order-received-table tfoot th { display: block; flex: 1; min-width: 0; width: auto; padding: 0; border: 0; text-align: left; font-weight: 400; overflow-wrap: anywhere; }
 .order-received-table tfoot td { display: block; width: auto; padding: 0; border: 0; font-weight: 700; white-space: nowrap; }
-.order-received-table tfoot tr.order-received-delivery-method { flex-direction: column; align-items: stretch; gap: 4px; width: 100%; border: 1px solid #2b389f; background: #0a0f3a; border-radius: 12px; padding: 12px 16px; margin: 12px 0; box-sizing: border-box; }
-.order-received-table tfoot tr.order-received-delivery-method th { color: #9fb0ff; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
-.order-received-table tfoot tr.order-received-delivery-method td { color: #fff; font-weight: 600; font-size: 14px; line-height: 1.5; white-space: normal; overflow-wrap: anywhere; text-align: left; }
 .order-received-table tfoot .order-received-grand-total { align-items: center; margin-top: 4px; padding-top: 14px; border-top: 1px solid #2b389f; color: #fff; }
 .order-received-grand-total th { font-size: 16px; font-weight: 700; }
 .order-received-grand-total td { color: #ff5a66; font-size: 26px; font-weight: 800; }
+
+/* ===== Delivery method card ===== */
+.order-received-delivery-value { margin: 0; color: #fff; font-weight: 600; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
 
 /* ===== Survey ===== */
 .order-received-survey iframe { display: block; width: 100%; max-width: 100%; border-radius: 12px; background: transparent; }
@@ -109,6 +109,7 @@
 @media (min-width: 641px) and (max-width: 991px) {
   .order-received-hero, .order-received-section { padding: 24px; }
   .order-received-col-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  .order-received-col-side > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 
 /* ===== Mobile ===== */

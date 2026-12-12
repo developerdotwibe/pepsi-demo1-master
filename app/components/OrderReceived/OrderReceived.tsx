@@ -696,25 +696,6 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
 
       <div className="order-received-columns">
         <div className="order-received-col-main">
-          {fulfilment && (
-            <section className="order-received-section order-received-fulfilment">
-              <h2>{fulfilment.isPickup ? "Pickup details" : "Delivery details"}</h2>
-              <p>
-                <strong>{fulfilment.label}</strong>
-              </p>
-              {fulfilment.date && (
-                <p>
-                  {fulfilment.isPickup ? "Pickup date" : "Delivery date"}:{" "}
-                  <strong>{formatIsoDate(fulfilment.date)}</strong>
-                </p>
-              )}
-              {fulfilment.isPickup && <p>Pick up at: {WAREHOUSE_ADDRESS}</p>}
-              {!fulfilment.isPickup && fulfilment.instructions && (
-                <p>Delivery instructions: {fulfilment.instructions}</p>
-              )}
-            </section>
-          )}
-
           <section className="order-received-section">
             <h2>Order details</h2>
 
@@ -758,12 +739,6 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
                 })}
               </tbody>
               <tfoot>
-                {metaFields?.deliveryOrPickup && (
-                  <tr className="order-received-delivery-method">
-                    <th colSpan={3}>How would you like to get your order:</th>
-                    <td>{metaFields.deliveryOrPickup}</td>
-                  </tr>
-                )}
                 <tr>
                   <th colSpan={3}>Subtotal</th>
                   <td>{formatPrice(totals.subtotal)}</td>
@@ -817,6 +792,34 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
               {email && <span>Email: {email}</span>}
             </address>
           </section>
+
+          {metaFields?.deliveryOrPickup && (
+            <section className="order-received-section order-received-delivery-card">
+              <h2>Delivery method</h2>
+              <p className="order-received-delivery-value">
+                {metaFields.deliveryOrPickup}
+              </p>
+            </section>
+          )}
+
+          {fulfilment && (
+            <section className="order-received-section order-received-fulfilment">
+              <h2>{fulfilment.isPickup ? "Pickup details" : "Delivery details"}</h2>
+              <p>
+                <strong>{fulfilment.label}</strong>
+              </p>
+              {fulfilment.date && (
+                <p>
+                  {fulfilment.isPickup ? "Pickup date" : "Delivery date"}:{" "}
+                  <strong>{formatIsoDate(fulfilment.date)}</strong>
+                </p>
+              )}
+              {fulfilment.isPickup && <p>Pick up at: {WAREHOUSE_ADDRESS}</p>}
+              {!fulfilment.isPickup && fulfilment.instructions && (
+                <p>Delivery instructions: {fulfilment.instructions}</p>
+              )}
+            </section>
+          )}
 
           {metaFields?.checkDeliveryOrPickup !== "pickup" &&
             shippingLines.length > 0 && (
