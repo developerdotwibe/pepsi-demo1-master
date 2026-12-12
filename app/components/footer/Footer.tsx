@@ -168,7 +168,7 @@ export default function Footer({ generalSettings }: FooterProps) {
                                     Contact
                                 </a>
                             </li>
-                            <li><Link href="/about">About us</Link></li>
+                            <li><Link href="/about-us">About us</Link></li>
                         </ul>
                     </div>
 
