@@ -634,15 +634,6 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
   return (
     <div className="order-received">
       <div className="order-received-hero">
-        {metaFields?.checkDeliveryOrPickup === "pickup" && (
-          <div className="order-received-pickup-notice">
-            <strong>
-              For Warehouse Pick Up, you must come to the office first and sign
-              for your order. Pick up is available 8 AM - 12 PM and 1 PM to 4 PM
-              weekdays. Thanks!
-            </strong>
-          </div>
-        )}
         <div className="order-received-heading">
           <h1>Thank you!</h1>
           <p className="order-received-thanks">
@@ -691,6 +682,17 @@ export default function OrderReceived({ orderId }: { orderId: string }) {
           )}
         </ul>
       </div>
+
+      {metaFields?.checkDeliveryOrPickup === "pickup" && (
+        <div className="order-received-notice" role="note">
+          <span className="order-received-notice-icon" aria-hidden="true">!</span>
+          <p>
+            For Warehouse Pick Up, you must come to the office first and sign
+            for your order. Pick up is available 8 AM - 12 PM and 1 PM to 4 PM
+            weekdays. Thanks!
+          </p>
+        </div>
+      )}
 
       <div className="order-received-columns">
         <div className="order-received-col-main">

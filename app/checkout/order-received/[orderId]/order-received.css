@@ -16,6 +16,11 @@
 .order-received-summary li span { color: #9fb0ff; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
 .order-received-summary strong { color: #fff; font-size: 14.5px; font-weight: 700; overflow-wrap: anywhere; }
 
+/* ===== Warehouse pickup notice ===== */
+.order-received-notice { display: flex; align-items: flex-start; gap: 12px; padding: 14px 18px; background: #2a111a; border: 1px solid #5a2430; border-radius: 12px; color: #f0d6da; font-size: 14px; line-height: 1.6; min-width: 0; }
+.order-received-notice p { margin: 0; overflow-wrap: anywhere; }
+.order-received-notice-icon { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #ff6b7a; color: #2a111a; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+
 /* ===== Two-column body ===== */
 .order-received-columns { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
 .order-received-columns > * { min-width: 0; }
@@ -111,6 +116,7 @@
   .order-received-page { padding: 28px 0 104px; }
   .order-received { gap: 16px; }
   .order-received-hero { padding: 20px 16px; }
+  .order-received-notice { padding: 12px 14px; font-size: 13.5px; }
   .order-received-section { padding: 16px; }
 
   /* Hero: icon + title block on one row, icon centered with the text */
