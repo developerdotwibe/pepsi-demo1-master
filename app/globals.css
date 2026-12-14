@@ -1114,10 +1114,22 @@ html.lenis, html.lenis body {
     justify-content: center;
   }
 }
-
+@media (max-width:575px) {
+  .product-list-wrapp .product-grid .product-col1{     padding: 20px 20px 20px; }
+}
 @media (max-width: 480px) {
     .pepsi-scroll-section,
     .pepsi-scroll-section.is-mobile {
       height: auto;
     }
+
+.product-list-wrapp .product-grid .product-col1 .product-img img {
+    width: 100%;
+    height: auto;
+    max-width: 180px;
+}
+
+
+
+
 }
