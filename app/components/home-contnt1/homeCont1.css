@@ -12,3 +12,27 @@
     height: 100%;
     transform: scale(1.65);
 }
+
+@media (min-width: 1900px){
+.home-cont1 .homecont-video iframe {
+    transform: scale(2.25);
+}
+}
+
+@media (min-width: 2800px){
+.home-cont1 .homecont-video iframe {
+    transform: scale(3.25);
+}
+}
+
+@media (min-width: 3600px) {
+    .home-cont1 .homecont-video iframe {
+        transform: scale(4);
+    }
+}
+
+@media (min-width: 4600px) {
+    .home-cont1 .homecont-video iframe {
+        transform: scale(5);
+    }
+}
