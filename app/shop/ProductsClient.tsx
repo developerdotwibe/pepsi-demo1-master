@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import PrdFilter, { FilterValues, } from "../components/pruduct-list/prd-filter";
 import { ProductCategory } from "../data/products";
+import { decodeEntities } from "../lib/decode-entities";
 import SmoothScroll from "../components/SmoothScroll";
 import "./products.css";
 import PageLoader from "../components/PageLoader";
@@ -29,12 +30,6 @@ export default function ProductsClient({
     const [isFiltered, setIsFiltered] = useState(initialIsFiltered);
     const [filters, setFilters] = useState<FilterValues>(initialFilters);
     const router = useRouter();
-
-    const decodeHtmlEntities = (value: string) => {
-        const textarea = document.createElement("textarea");
-        textarea.innerHTML = value;
-        return textarea.value;
-    };
 
     const hasProducts = categories.some( (category) => category.products && category.products.length > 0 );
 
@@ -208,7 +203,7 @@ export default function ProductsClient({
                                         >
                                             {!isFiltered && (
                                                 <h2 className="products-category-title">
-                                                    {decodeHtmlEntities(category.name)}
+                                                    {decodeEntities(category.name)}
                                                 </h2>
                                             )}
 

@@ -59,6 +59,11 @@ export default function Header({ generalSettings, menuItems }: HeaderProps) {
         return match?.[1] || "";
     };
 
+    const getProductCategoryHref = (item: ApiMenuItem) => {
+        const slug = getProductCategorySlug(item);
+        return slug ? `/product-category/${encodeURIComponent(slug)}/` : "/shop";
+    };
+
     // Close the menu and search bar when the page changes
     useEffect(() => {
         setOpen(false);
@@ -95,13 +100,8 @@ export default function Header({ generalSettings, menuItems }: HeaderProps) {
 
     const handleProductCategoryClick = (e: React.MouseEvent < HTMLAnchorElement > , product: ApiMenuItem) => {
         e.preventDefault();
-        const slug = getProductCategorySlug(product);
-        if (!slug) return;
         setOpen(false);
-        const params = new URLSearchParams();
-        params.set("category", slug);
-        params.set("search", "1");
-        window.location.href = `/shop?${params.toString()}`;
+        window.location.href = getProductCategoryHref(product);
     };
 
     return (
@@ -251,15 +251,10 @@ export default function Header({ generalSettings, menuItems }: HeaderProps) {
                                                     <div className="container">
                                                         <ul className="products-list">
                                                             {productMenu.map((product) => {
-                                                                const productHref =
-                                                                    product.url.replace(/\/$/, "") || "/shop";
-
                                                                 return (
                                                                     <li key={product.id}>
                                                                         <Link
-                                                                            href={`/shop?category=${encodeURIComponent(
-                                                                                getProductCategorySlug(product)
-                                                                            )}&search=1`}
+                                                                            href={getProductCategoryHref(product)}
                                                                             onClick={(e) => handleProductCategoryClick(e, product)}
                                                                         >
                                                                             <span className="product-thumb">
