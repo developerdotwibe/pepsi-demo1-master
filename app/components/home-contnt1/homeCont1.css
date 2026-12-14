@@ -13,6 +13,12 @@
     transform: scale(1.65);
 }
 
+@media (max-width: 481px){
+    .home-cont1 .homecont-video iframe {
+    transform: scale(3);
+}
+}
+
 @media (min-width: 1900px){
 .home-cont1 .homecont-video iframe {
     transform: scale(2.25);
