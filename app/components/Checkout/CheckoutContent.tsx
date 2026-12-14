@@ -99,6 +99,8 @@ interface WooCheckoutResponse {
     email: string;
   };
   shipping_address: Address;
+  payment_methods?: string[];
+  __experimentalCart?: { payment_methods?: string[] };
 }
 
 type CheckoutPageResponse = {
@@ -398,6 +400,7 @@ export default function CheckoutContent() {
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [placingOrder, setPlacingOrder] = useState(false);
   const [paymentChoice, setPaymentChoice] = useState<"cod" | "stripe">("cod");
+  const [paymentMethods, setPaymentMethods] = useState<string[]>([]);
   const stripeCardRef = useRef<StripeCardHandle>(null);
   const [orderSuccess, setOrderSuccess] = useState<{ orderId: number; status: string; orderKey: string } | null>(null);
   const dateBounds = useMemo(() => getDateBounds(new Date()), []);
@@ -406,6 +409,16 @@ export default function CheckoutContent() {
   // null until the stored login state has been read on the client.
   const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
+
+  // Only methods listed in the checkout response are offered. The card form
+  // also needs the Stripe front-end configuration to work.
+  const codAvailable = paymentMethods.includes("cod");
+  const stripeAvailable = STRIPE_ENABLED && paymentMethods.includes(STRIPE_GATEWAY_ID);
+  // Keep the customer's choice while it is available, otherwise fall back.
+  let selectedPayment: "cod" | "stripe" | null = null;
+  if (paymentChoice === "stripe" && stripeAvailable) selectedPayment = "stripe";
+  else if (codAvailable) selectedPayment = "cod";
+  else if (stripeAvailable) selectedPayment = "stripe";
 
   useEffect(() => {
     setIsLoggedIn(!!localStorage.getItem("auth_token"));
@@ -513,6 +526,13 @@ export default function CheckoutContent() {
         setCart(cartResponse as CartData);
 
         const checkoutData = wooCheckoutResponse as WooCheckoutResponse;
+
+        // The Store API nests the list under __experimentalCart.
+        setPaymentMethods(
+          checkoutData.payment_methods ??
+            checkoutData.__experimentalCart?.payment_methods ??
+            []
+        );
 
         setBillingAddress((previous) => ({
           ...previous,
@@ -762,7 +782,7 @@ export default function CheckoutContent() {
 
       // Card payments: create the Stripe PaymentMethod FIRST. Nothing is sent
       // to WooCommerce unless this succeeds. Only the pm_ id is kept.
-      const useStripe = STRIPE_ENABLED && paymentChoice === "stripe";
+      const useStripe = selectedPayment === "stripe";
       if (useStripe) {
         if (!stripeCardRef.current) {
           throw new Error("The card form is not ready. Please try again.");
@@ -1430,37 +1450,32 @@ export default function CheckoutContent() {
 
           <div className="checkout-payment">
             <h3>Payment options</h3>
-            {STRIPE_ENABLED ? (
-              <>
-                <label className="checkout-checkbox">
-                  <input
-                    type="radio"
-                    name="payment-choice"
-                    checked={paymentChoice === "cod"}
-                    onChange={() => setPaymentChoice("cod")}
-                    disabled={placingOrder}
-                  />
-                  <span>Cash on Delivery</span>
-                </label>
-                <label className="checkout-checkbox">
-                  <input
-                    type="radio"
-                    name="payment-choice"
-                    checked={paymentChoice === "stripe"}
-                    onChange={() => setPaymentChoice("stripe")}
-                    disabled={placingOrder}
-                  />
-                  <span>Credit / debit card</span>
-                </label>
-                {paymentChoice === "stripe" && (
-                  <StripeCardForm handleRef={stripeCardRef} disabled={placingOrder} />
-                )}
-              </>
-            ) : (
-              <p>
-                Payment methods will be displayed here when the
-                WooCommerce payment gateway is connected.
-              </p>
+            {codAvailable && (
+              <label className="checkout-checkbox">
+                <input
+                  type="radio"
+                  name="payment-choice"
+                  checked={selectedPayment === "cod"}
+                  onChange={() => setPaymentChoice("cod")}
+                  disabled={placingOrder}
+                />
+                <span>Cash on Delivery</span>
+              </label>
+            )}
+            {stripeAvailable && (
+              <label className="checkout-checkbox">
+                <input
+                  type="radio"
+                  name="payment-choice"
+                  checked={selectedPayment === "stripe"}
+                  onChange={() => setPaymentChoice("stripe")}
+                  disabled={placingOrder}
+                />
+                <span>Credit / debit card</span>
+              </label>
+            )}
+            {selectedPayment === "stripe" && (
+              <StripeCardForm handleRef={stripeCardRef} disabled={placingOrder} />
             )}
 
             <p className="checkout-payment-security">
@@ -1500,10 +1515,10 @@ export default function CheckoutContent() {
               type="button"
               className="checkout-place-order"
               onClick={handleContinue}
-              disabled={placingOrder}
+              disabled={placingOrder || !selectedPayment}
             >
               {placingOrder
-                ? paymentChoice === "stripe" && STRIPE_ENABLED
+                ? selectedPayment === "stripe"
                   ? "Processing payment..."
                   : "Placing Order..."
                 : "Place Order"}
@@ -1514,7 +1529,7 @@ export default function CheckoutContent() {
                 <h3>Order placed successfully!</h3>
                 <p>Order number: <strong>#{orderSuccess.orderId}</strong></p>
                 <p>Order status: {orderSuccess.status}</p>
-                <p>Payment method: {paymentChoice === "stripe" && STRIPE_ENABLED ? "Credit card (Stripe)" : "Cash on Delivery"}</p>
+                <p>Payment method: {selectedPayment === "stripe" ? "Credit card (Stripe)" : "Cash on Delivery"}</p>
               </div>
             )}
           </div>
