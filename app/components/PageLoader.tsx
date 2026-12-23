@@ -85,7 +85,7 @@ export default function PageLoader() {
       <div className="pepsi-loader__center">
         <Image
           className="pepsi-loader__logo"
-          src="/images/pepsi-logo.svg"
+          src="/images/icons/pepsi-cu-bottling-logo.png"
           alt="Pepsi"
           width={110}
           height={110}

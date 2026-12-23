@@ -119,7 +119,7 @@ export default function Header({ generalSettings, menuItems }: HeaderProps) {
                     <div className="head-logo">
                         <Link href="/">
                             <Image
-                                src={"/images/icons/header-logo.svg"}
+                                src={"/images/icons/pepsi-cu-bottling-logo.png"}
                                 alt={"Pepsi Logo"}
                                 width={70}
                                 height={70}

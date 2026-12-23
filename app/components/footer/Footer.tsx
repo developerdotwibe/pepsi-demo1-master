@@ -139,7 +139,7 @@ export default function Footer({ generalSettings }: FooterProps) {
                 <div className="foot-logo">
                     <Link href="/">
                         <Image
-                            src="/images/icons/header-logo.svg"
+                            src="/images/icons/pepsi-cu-bottling-logo.png"
                             alt="Pepsi Logo"
                             width={114}
                             height={114}
