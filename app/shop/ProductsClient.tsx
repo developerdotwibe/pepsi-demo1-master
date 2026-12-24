@@ -40,7 +40,8 @@ export default function ProductsClient({
         setIsFiltered(initialIsFiltered);
     }, [initialCategories, initialError, initialIsFiltered]);
 
-    // Update filters when the URL changes, including browser Back/Forward.
+    // Read filters from the URL on load and on browser Back/Forward. Not on every
+    // server update, which would overwrite text the user is still typing.
     useEffect(() => {
         const sortMap: Record<string, string> = {
             popularity: "popular",
@@ -49,15 +50,22 @@ export default function ProductsClient({
             "price-desc": "price-desc",
         };
 
-        const params = new URLSearchParams(window.location.search);
+        const syncFiltersFromUrl = () => {
+            const params = new URLSearchParams(window.location.search);
 
-        setFilters({
-            search: params.get("searchname") || "",
-            brand: params.get("brand") || "all",
-            type: params.get("category") || "all",
-            size: params.get("packaging") || "all",
-            sort: sortMap[params.get("sortby") || ""] || "",
-        });
+            setFilters({
+                search: params.get("searchname") || "",
+                brand: params.get("brand") || "all",
+                type: params.get("category") || "all",
+                size: params.get("packaging") || "all",
+                sort: sortMap[params.get("sortby") || ""] || "",
+            });
+        };
+
+        syncFiltersFromUrl();
+        window.addEventListener("popstate", syncFiltersFromUrl);
+
+        return () => window.removeEventListener("popstate", syncFiltersFromUrl);
     }, []);
 
     // Scroll smoothly to category hash when arriving from another page or on hash change.
