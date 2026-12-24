@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState, useTransition } from "react";
 import AnimatedDropdown from "../animatedDrop/AnimatedDropdown";
 import "./product-home.css";
 import Image from "next/image";
@@ -40,6 +40,9 @@ interface PrdFilterProps {
     onChange?: (values: Partial<FilterValues>) => void;
 }
 
+// How long the user must stop typing before the search runs.
+const SEARCH_DEBOUNCE_MS = 500;
+
 export const SORT_OPTIONS = [
     { value: "", label: "Select" },
     { value: "price-desc", label: "Price High to Low" },
@@ -50,6 +53,11 @@ export const SORT_OPTIONS = [
 
 export default function PrdFilter({ values, onChange }: PrdFilterProps) {
     const router = useRouter();
+    const [isNavigating, startNavigation] = useTransition();
+
+    // Text typed but not yet searched. Null when no search is waiting, so URL
+    // or parent updates to `values` never trigger a search by themselves.
+    const [pendingSearch, setPendingSearch] = useState<string | null>(null);
 
     const [localValues, setLocalValues] = useState<FilterValues>({
         search: "",
@@ -121,7 +129,7 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
         fetchFilterOptions();
     }, []);
 
-    const navigateToShop = (filterValues: FilterValues) => {
+    const buildShopUrl = (filterValues: FilterValues) => {
         const params = new URLSearchParams();
 
         if (filterValues.search.trim()) {
@@ -157,8 +165,36 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
             params.set("search", "1");
         }
 
-        router.push(`/shop${params.toString() ? `?${params.toString()}` : ""}`);
+        return `/shop${params.toString() ? `?${params.toString()}` : ""}`;
     };
+
+    const navigateToShop = (url: string) => {
+        startNavigation(() => router.push(url));
+    };
+
+    // Reads the latest filters and props without restarting the debounce timer.
+    const runSearch = useEffectEvent((search: string) => {
+        setPendingSearch(null);
+
+        // The homepage has nothing to filter, so an empty search stays put.
+        if (!onChange && !search.trim()) return;
+
+        const url = buildShopUrl({ ...currentValues, search });
+        const currentUrl = `${window.location.pathname.replace(/\/$/, "")}${window.location.search}`;
+
+        // Skip if these results are already showing and nothing is loading.
+        if (!isNavigating && url === currentUrl) return;
+
+        navigateToShop(url);
+    });
+
+    useEffect(() => {
+        if (pendingSearch === null) return;
+
+        const timer = window.setTimeout(() => runSearch(pendingSearch), SEARCH_DEBOUNCE_MS);
+
+        return () => window.clearTimeout(timer);
+    }, [pendingSearch]);
 
     const handleUpdate = (field: keyof FilterValues, val: string) => {
         const updatedValues = {
@@ -172,59 +208,57 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
             setLocalValues(updatedValues);
         }
 
-        // Do not navigate while typing in the search field.
-        if (field === "search") return;
+        // Search text is applied by the debounce timer above.
+        if (field === "search") {
+            setPendingSearch(val);
+            return;
+        }
+
+        // A filter change already carries the current search text.
+        setPendingSearch(null);
 
         // On the homepage, navigate directly to the shop.
         // On the shop page, ProductsClient handles navigation.
         if (!onChange) {
-            navigateToShop(updatedValues);
+            navigateToShop(buildShopUrl(updatedValues));
         }
-    };
-
-    const handleSearch = () => {
-        navigateToShop(currentValues);
     };
 
     const [showFilters, setShowFilters] = useState(false);
     const [activeFilter, setActiveFilter] = useState("brand");
 
+    const searchField = (
+        <div className="prft-col1 col-md-2">
+            <h3>Search</h3>
+            <div className="prd-filter">
+                <input
+                    type="text"
+                    className="prd-filter-select"
+                    placeholder="Search products..."
+                    aria-label="Search products"
+                    value={currentValues.search}
+                    onChange={(e) => handleUpdate("search", e.target.value)}
+                />
+                {/* Decorative: searching happens as the user types. */}
+                <button className="search-btn" type="button" tabIndex={-1} aria-hidden="true">
+                    <Image
+                        src="/images/icons/search-icon.svg"
+                        alt=""
+                        width={19}
+                        height={19}
+                        sizes="(max-width: 768px) 80vw, 25vw"
+                        style={{ objectFit: "contain" }}
+                    />
+                </button>
+            </div>
+        </div>
+    );
+
     return (
         <>
             <div className="prd-filter-row row desk">
                 {/* Search */}
-                <div className="prft-col1 col-md-2">
-                    <h3>Search</h3>
-                    <div className="prd-filter">
-                        <input
-                            type="text"
-                            className="prd-filter-select"
-                            placeholder="Search products..."
-                            value={currentValues.search}
-                            onChange={(e) => handleUpdate("search", e.target.value)}
-                            onKeyDown={(e) => {
-                                if (e.key === "Enter") {
-                                    handleSearch();
-                                }
-                            }}
-                        />
-                        <button
-                            className="search-btn"
-                            type="button"
-                            aria-label="Search"
-                            onClick={handleSearch}
-                        >
-                            <Image
-                                src="/images/icons/search-icon.svg"
-                                alt="Search Icon"
-                                width={19}
-                                height={19}
-                                sizes="(max-width: 768px) 80vw, 25vw"
-                                style={{ objectFit: "contain" }}
-                            />
-                        </button>
-                    </div>
-                </div>
+                {searchField}
 
                 {/* Brand */}
                 <div className="prft-col1 col-md-2">
@@ -282,36 +316,7 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
             <div className="prd-filter-row row mob">
 
                 {/* Search */}
-                <div className="prft-col1 col-md-2">
-                    <h3>Search</h3>
-                    <div className="prd-filter">
-                        <input
-                            type="text"
-                            className="prd-filter-select"
-                            placeholder="Search products..."
-                            value={currentValues.search}
-                            onChange={(e) => handleUpdate("search", e.target.value)}
-                            onKeyDown={(e) => {
-                                if (e.key === "Enter") handleSearch();
-                            }}
-                        />
-                        <button
-                            className="search-btn"
-                            type="button"
-                            aria-label="Search"
-                            onClick={handleSearch}
-                        >
-                            <Image
-                                src="/images/icons/search-icon.svg"
-                                alt="Search Icon"
-                                width={19}
-                                height={19}
-                                sizes="(max-width: 768px) 80vw, 25vw"
-                                style={{ objectFit: "contain" }}
-                            />
-                        </button>
-                    </div>
-                </div>
+                {searchField}
 
                 {/* Filter Button */}
                 <div className="filter-main-wrapper">
