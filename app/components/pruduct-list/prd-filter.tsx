@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useState, useTransition } from "react";
 import AnimatedDropdown from "../animatedDrop/AnimatedDropdown";
 import "./product-home.css";
@@ -53,6 +53,9 @@ export const SORT_OPTIONS = [
 
 export default function PrdFilter({ values, onChange }: PrdFilterProps) {
     const router = useRouter();
+    // The applied search term. The URL changes only after the debounce, and on
+    // Back/Forward, so typing does not trigger requests.
+    const searchTerm = useSearchParams().get("searchname")?.trim() ?? "";
     const [isNavigating, startNavigation] = useTransition();
 
     // Text typed but not yet searched. Null when no search is waiting, so URL
@@ -79,15 +82,26 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
         { value: "all", label: "All Serving Sizes" },
     ]);
 
+    // Names of every option seen so far, and whether any have loaded yet.
+    const [optionLabels, setOptionLabels] = useState<Record<string, string>>({});
+    const [optionsLoaded, setOptionsLoaded] = useState(false);
+
     const currentValues = values || localValues;
 
     useEffect(() => { if (values) { setLocalValues(values); } }, [values]);
 
     useEffect(() => {
+        // Aborted when the term changes, so an older response never wins.
+        const controller = new AbortController();
+
         const fetchFilterOptions = async () => {
             try {
+                const query = searchTerm
+                    ? `?${new URLSearchParams({ searchname: searchTerm })}`
+                    : "";
                 const response = await fetch(
-                    `${process.env.NEXT_PUBLIC_WORDPRESS_API_URL}/productsfilters`
+                    `${process.env.NEXT_PUBLIC_WORDPRESS_API_URL}/productsfilters${query}`,
+                    { signal: controller.signal }
                 );
 
                 if (!response.ok) {
@@ -96,7 +110,18 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
 
                 const result: FilterApiResponse = await response.json();
 
+                if (controller.signal.aborted) return;
+
                 if (result.status && result.data) {
+                    const { brand, type, packaging } = result.data;
+                    setOptionLabels((previous) => ({
+                        ...previous,
+                        ...Object.fromEntries(
+                            [...brand, ...type, ...packaging].map((item) => [item.slug, item.name])
+                        ),
+                    }));
+                    setOptionsLoaded(true);
+
                     setBrandOptions([
                         { value: "all", label: "All Brands" },
                         ...result.data.brand.map((item) => ({
@@ -122,12 +147,26 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
                     ]);
                 }
             } catch (error) {
+                if (controller.signal.aborted) return;
                 console.error("Error fetching product filters:", error);
             }
         };
 
         fetchFilterOptions();
-    }, []);
+
+        return () => controller.abort();
+    }, [searchTerm]);
+
+    // A search can narrow the lists past an active filter. Keep that choice
+    // listed, so the dropdown does not read "All" while it is still applied.
+    const withSelected = (options: DropdownOption[], selected: string) =>
+        !optionsLoaded || selected === "all" || options.some((option) => option.value === selected)
+            ? options
+            : [...options, { value: selected, label: optionLabels[selected] ?? selected }];
+
+    const shownBrandOptions = withSelected(brandOptions, currentValues.brand);
+    const shownTypeOptions = withSelected(typeOptions, currentValues.type);
+    const shownSizeOptions = withSelected(sizeOptions, currentValues.size);
 
     const buildShopUrl = (filterValues: FilterValues) => {
         const params = new URLSearchParams();
@@ -265,7 +304,7 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
                     <h3>Brand</h3>
                     <div className="filter-col">
                         <AnimatedDropdown
-                            options={brandOptions}
+                            options={shownBrandOptions}
                             value={currentValues.brand}
                             onChange={(val) => handleUpdate("brand", val)}
                             placeholder="All Brands"
@@ -278,7 +317,7 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
                     <h3>Type</h3>
                     <div className="filter-col">
                         <AnimatedDropdown
-                            options={typeOptions}
+                            options={shownTypeOptions}
                             value={currentValues.type}
                             onChange={(val) => handleUpdate("type", val)}
                             placeholder="All Types"
@@ -291,7 +330,7 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
                     <h3>Serving Size</h3>
                     <div className="filter-col">
                         <AnimatedDropdown
-                            options={sizeOptions}
+                            options={shownSizeOptions}
                             value={currentValues.size}
                             onChange={(val) => handleUpdate("size", val)}
                             placeholder="All Serving Sizes"
@@ -380,7 +419,7 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
                                     <div>
                                         <h4>Brand</h4>
                                         <div className="filter-options-list">
-                                            {brandOptions.map((option) => (
+                                            {shownBrandOptions.map((option) => (
                                                 <label key={option.value} className="filter-option">
                                                     <input
                                                         type="radio"
@@ -399,7 +438,7 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
                                     <div>
                                         <h4>Type</h4>
                                         <div className="filter-options-list">
-                                            {typeOptions.map((option) => (
+                                            {shownTypeOptions.map((option) => (
                                                 <label key={option.value} className="filter-option">
                                                     <input
                                                         type="radio"
@@ -418,7 +457,7 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
                                     <div>
                                         <h4>Serving Size</h4>
                                         <div className="filter-options-list">
-                                            {sizeOptions.map((option) => (
+                                            {shownSizeOptions.map((option) => (
                                                 <label key={option.value} className="filter-option">
                                                     <input
                                                         type="radio"
