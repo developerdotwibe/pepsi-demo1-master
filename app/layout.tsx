@@ -125,7 +125,7 @@ export default async function RootLayout({
     const [generalSettings, menuItems] = await Promise.all([ getGeneralSettings(), getHeaderMenu(), ]);
 
     return (
-        <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${pepsifont.variable} ${helveticafont.variable} h-full antialiased`}>
+        <html lang="en" data-scroll-behavior="smooth" className={`${geistSans.variable} ${geistMono.variable} ${pepsifont.variable} ${helveticafont.variable} h-full antialiased`}>
             <head>
                 {/* Google Tag Manager */}
                 <Script

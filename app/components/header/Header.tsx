@@ -9,6 +9,7 @@ import "./header.css";
 
 const SOCIALS = [
     { icon: "cart-icon.svg", label: "Cart" },
+    { icon: "search-icon.svg", label: "Search" },
     { icon: "fb-icon.svg", label: "Facebook" },
     { icon: "linkedin-icon.svg", label: "LinkedIn" },
     { icon: "account-icon.svg", label: "Login" },
@@ -62,6 +63,13 @@ export default function Header({ generalSettings, menuItems }: HeaderProps) {
     const getProductCategoryHref = (item: ApiMenuItem) => {
         const slug = getProductCategorySlug(item);
         return slug ? `/product-category/${encodeURIComponent(slug)}/` : "/shop";
+    };
+
+    // Scrolls even when the URL already ends in #our-products, where the
+    // link alone would do nothing. No-op on pages without the section.
+    const handleSearchClick = () => {
+        setOpen(false);
+        document.getElementById("our-products")?.scrollIntoView({ behavior: "smooth" });
     };
 
     // Close the menu and search bar when the page changes
@@ -157,8 +165,11 @@ export default function Header({ generalSettings, menuItems }: HeaderProps) {
                                                 ? facebookUrl
                                                 : s.label === "LinkedIn"
                                                 ? linkedinUrl
+                                                : s.label === "Search"
+                                                ? "/#our-products"
                                                 : "#"
                                         }
+                                        onClick={s.label === "Search" ? handleSearchClick : undefined}
                                         aria-label={s.label === "Cart" ? cartAriaLabel : s.label}
                                         className={s.label === "Cart" ? "header-cart-link" : undefined}
                                         target={
@@ -305,8 +316,11 @@ export default function Header({ generalSettings, menuItems }: HeaderProps) {
                                                     ? facebookUrl
                                                     : s.label === "LinkedIn"
                                                     ? linkedinUrl
+                                                    : s.label === "Search"
+                                                    ? "/#our-products"
                                                     : "#"
                                             }
+                                            onClick={s.label === "Search" ? handleSearchClick : undefined}
                                             aria-label={s.label === "Cart" ? cartAriaLabel : s.label}
                                             className={s.label === "Cart" ? "header-cart-link" : undefined}
                                             target={
