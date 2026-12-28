@@ -1001,9 +1001,9 @@
   width: 80px;
   height: 80px;
   padding: 5px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  background: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  background: #0c0c14;
   cursor: pointer;
   overflow: hidden;
   transition: border-color 0.2s ease;
@@ -1040,9 +1040,9 @@
   height: 420px;
   max-height: none;
   padding: 28px;
-  border: 1px solid #c1c1c1;
-  border-radius: 18px;
-  background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 50%, rgba(0, 30, 255, 0.8) 0%, rgba(0, 15, 190, 0.45) 45%, transparent 70%), #0c0c14;
   object-fit: contain;
 }
 
@@ -1150,7 +1150,7 @@
 
 /* Gallery thumbnails follow the theme blue */
 .product-thumbnail.active {
-  border: 2px solid var(--product-blue);
+  border: 2px solid #1f35ff;
 }
 
 .product-thumbnail:hover {
