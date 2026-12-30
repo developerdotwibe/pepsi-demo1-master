@@ -266,7 +266,7 @@ export default function PepsiHero({ bannerText }: PepsiHeroProps) {
         <video
           ref={videoRef}
           className="pepsi-hero-video"
-          src="/videos/pepsi-video.mp4"
+          src="/videos/hero-banner.mp4"
           muted
           playsInline
           preload="auto"
