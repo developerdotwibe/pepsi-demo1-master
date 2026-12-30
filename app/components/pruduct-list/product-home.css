@@ -304,6 +304,69 @@
     opacity: 0;
 }
 
+/* Clear Filters button (rows without it, as on category pages, are unaffected) */
+.product-list-wrapp .prd-filter-row .clear-filters-btn {
+    height: 48px;
+    box-sizing: border-box;
+    padding: 0 18px;
+    background: #0000fe;
+    border: 1px solid #0000fe;
+    border-radius: 10px;
+    color: #fff;
+    font-family: pepsifont;
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.3s ease-in;
+}
+.product-list-wrapp .prd-filter-row .clear-filters-btn:hover:not(:disabled) {
+    background: #ff5a66;
+    border-color: #ff5a66;
+}
+.product-list-wrapp .prd-filter-row .clear-filters-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.product-list-wrapp .prd-filter-row.desk.has-clear {
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    gap: 1.5%;
+}
+.product-list-wrapp .prd-filter-row.desk.has-clear .prft-col1 {
+    flex: 1 1 0;
+}
+.product-list-wrapp .prd-filter-row.desk.has-clear .clear-filters-btn {
+    flex: 0 0 auto;
+}
+.product-list-wrapp .prd-filter-row.has-clear .filter-main-wrapper .filter-tab-panel {
+    grid-template-rows: auto 1fr;
+}
+.product-list-wrapp .prd-filter-row.has-clear .filter-main-wrapper .filter-tab-panel .clear-filters-btn {
+    grid-column: 1 / -1;
+    margin: 12px;
+    padding: 0 18px;
+    background: #0000fe;
+    border: 1px solid #0000fe;
+    font-size: 15px;
+    text-align: center;
+}
+
+/* Keeps the six-item row on one line without wrapping the dropdown text */
+@media (min-width: 1100px) and (max-width: 1240px) {
+    .product-list-wrapp .prd-filter-row.desk.has-clear {
+        gap: 1%;
+    }
+    .product-list-wrapp .prd-filter-row.desk.has-clear .prd-filter-select {
+        padding-left: 12px;
+        font-size: 14px;
+    }
+    .product-list-wrapp .prd-filter-row.desk.has-clear .clear-filters-btn {
+        padding: 0 14px;
+        font-size: 14px;
+    }
+}
+
 @media (max-width: 1199px) {
     .product-list-wrapp .prd-filter-row h3 {
         font-size: clamp(14px, 1.5vw, 18px);
@@ -340,6 +403,12 @@
         min-width: 0;
     }
     .product-list-wrapp .prd-filter-row.desk .prft-col1:first-child {
+        grid-column: 1 / -1;
+    }
+    .product-list-wrapp .prd-filter-row.desk.has-clear {
+        gap: 16px;
+    }
+    .product-list-wrapp .prd-filter-row.desk.has-clear .clear-filters-btn {
         grid-column: 1 / -1;
     }
 }

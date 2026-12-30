@@ -43,6 +43,14 @@ interface PrdFilterProps {
 // How long the user must stop typing before the search runs.
 const SEARCH_DEBOUNCE_MS = 500;
 
+const DEFAULT_FILTERS: FilterValues = {
+    search: "",
+    brand: "all",
+    type: "all",
+    size: "all",
+    sort: "",
+};
+
 export const SORT_OPTIONS = [
     { value: "", label: "Select" },
     { value: "price-desc", label: "Price High to Low" },
@@ -65,13 +73,7 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
     // or parent updates to `values` never trigger a search by themselves.
     const [pendingSearch, setPendingSearch] = useState<string | null>(null);
 
-    const [localValues, setLocalValues] = useState<FilterValues>({
-        search: "",
-        brand: "all",
-        type: "all",
-        size: "all",
-        sort: "",
-    });
+    const [localValues, setLocalValues] = useState<FilterValues>(DEFAULT_FILTERS);
 
     const [brandOptions, setBrandOptions] = useState<DropdownOption[]>([
         { value: "all", label: "All Brands" },
@@ -251,7 +253,7 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
         if (isPrimary && val === currentValues[field]) return;
 
         const changes: Partial<FilterValues> = isPrimary
-            ? { search: "", brand: "all", type: "all", size: "all", sort: "", [field]: val }
+            ? { ...DEFAULT_FILTERS, [field]: val }
             : { [field]: val };
         const updatedValues = { ...currentValues, ...changes };
 
@@ -276,6 +278,34 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
             navigateToShop(buildShopUrl(updatedValues));
         }
     };
+
+    const hasActiveFilters = (Object.keys(DEFAULT_FILTERS) as (keyof FilterValues)[]).some(
+        (field) => currentValues[field] !== DEFAULT_FILTERS[field]
+    );
+
+    const handleClear = () => {
+        // Cancels a search still waiting on the debounce timer.
+        setPendingSearch(null);
+
+        // As above: ProductsClient navigates on the shop page.
+        if (onChange) {
+            onChange(DEFAULT_FILTERS);
+        } else {
+            setLocalValues(DEFAULT_FILTERS);
+            navigateToShop(buildShopUrl(DEFAULT_FILTERS));
+        }
+    };
+
+    const clearButton = (
+        <button
+            type="button"
+            className="clear-filters-btn"
+            onClick={handleClear}
+            disabled={!hasActiveFilters}
+        >
+            Clear All
+        </button>
+    );
 
     const [showFilters, setShowFilters] = useState(false);
     const [activeFilter, setActiveFilter] = useState("brand");
@@ -309,7 +339,7 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
 
     return (
         <>
-            <div className="prd-filter-row row desk">
+            <div className="prd-filter-row row desk has-clear">
                 {/* Search */}
                 {searchField}
 
@@ -364,9 +394,11 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
                         />
                     </div>
                 </div>
+
+                {clearButton}
             </div>
 
-            <div className="prd-filter-row row mob">
+            <div className="prd-filter-row row mob has-clear">
 
                 {/* Search */}
                 {searchField}
@@ -392,6 +424,8 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
                     {/* Tab Panel */}
                     {showFilters && (
                         <div className="filter-tab-panel" data-lenis-prevent>
+
+                            {clearButton}
 
                             {/* Left Side - Tabs */}
                             <div className="filter-tab-buttons">
