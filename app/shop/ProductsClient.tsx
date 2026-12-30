@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import PrdFilter, { FilterValues, } from "../components/pruduct-list/prd-filter";
@@ -30,6 +30,9 @@ export default function ProductsClient({
     const [isFiltered, setIsFiltered] = useState(initialIsFiltered);
     const [filters, setFilters] = useState<FilterValues>(initialFilters);
     const router = useRouter();
+    const searchParams = useSearchParams();
+    // True while the search box holds text that is not in the URL yet.
+    const hasUnappliedSearch = useRef(false);
 
     const hasProducts = categories.some( (category) => category.products && category.products.length > 0 );
 
@@ -40,8 +43,8 @@ export default function ProductsClient({
         setIsFiltered(initialIsFiltered);
     }, [initialCategories, initialError, initialIsFiltered]);
 
-    // Read filters from the URL on load and on browser Back/Forward. Not on every
-    // server update, which would overwrite text the user is still typing.
+    // Keep the filter controls in step with the URL: on load, Back/Forward and
+    // links to /shop. Text the user is still typing is never overwritten.
     useEffect(() => {
         const sortMap: Record<string, string> = {
             popularity: "popular",
@@ -50,23 +53,27 @@ export default function ProductsClient({
             "price-desc": "price-desc",
         };
 
-        const syncFiltersFromUrl = () => {
-            const params = new URLSearchParams(window.location.search);
+        const urlSearch = searchParams.get("searchname") || "";
+        const keepTypedSearch = hasUnappliedSearch.current;
 
-            setFilters({
-                search: params.get("searchname") || "",
-                brand: params.get("brand") || "all",
-                type: params.get("category") || "all",
-                size: params.get("packaging") || "all",
-                sort: sortMap[params.get("sortby") || ""] || "",
-            });
-        };
+        setFilters((current) => ({
+            search:
+                keepTypedSearch || current.search.trim() === urlSearch
+                    ? current.search
+                    : urlSearch,
+            brand: searchParams.get("brand") || "all",
+            type: searchParams.get("category") || "all",
+            size: searchParams.get("packaging") || "all",
+            sort: sortMap[searchParams.get("sortby") || ""] || "",
+        }));
+    }, [searchParams]);
 
-        syncFiltersFromUrl();
-        window.addEventListener("popstate", syncFiltersFromUrl);
-
-        return () => window.removeEventListener("popstate", syncFiltersFromUrl);
-    }, []);
+    // Once the typed text has reached the URL, the URL is in charge again.
+    useEffect(() => {
+        if (filters.search.trim() === (searchParams.get("searchname") || "")) {
+            hasUnappliedSearch.current = false;
+        }
+    }, [filters.search, searchParams]);
 
     // Scroll smoothly to category hash when arriving from another page or on hash change.
     useEffect(() => {
@@ -113,8 +120,11 @@ export default function ProductsClient({
 
         // Do not navigate while the user is typing in the search field.
         if ("search" in updated && Object.keys(updated).length === 1) {
+            hasUnappliedSearch.current = true;
             return;
         }
+
+        hasUnappliedSearch.current = false;
 
         const params = new URLSearchParams();
 
