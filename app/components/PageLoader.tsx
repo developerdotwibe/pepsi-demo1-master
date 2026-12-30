@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
@@ -10,8 +10,34 @@ gsap.registerPlugin(useGSAP);
 // Safety net: never keep visitors stuck on the loader if an asset hangs.
 const MAX_WAIT_MS = 10000;
 
-export default function PageLoader() {
+// Two loaders can overlap briefly (e.g. Back to the homepage while the shop is
+// still loading), so scrolling is restored only when the last one is finished.
+let scrollLocks = 0;
+
+function lockScroll() {
+  scrollLocks += 1;
+  document.documentElement.style.overflow = "hidden";
+  document.body.style.overflow = "hidden";
+
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    scrollLocks -= 1;
+    if (scrollLocks > 0) return;
+    document.documentElement.style.overflow = "";
+    document.body.style.overflow = "";
+  };
+}
+
+interface PageLoaderProps {
+  /** False while the page content is still on its way; the loader stays up. */
+  ready?: boolean;
+}
+
+export default function PageLoader({ ready = true }: PageLoaderProps) {
   const loaderRef = useRef<HTMLDivElement>(null);
+  const markReadyRef = useRef<() => void>(undefined);
 
   useGSAP(
     () => {
@@ -19,18 +45,9 @@ export default function PageLoader() {
       if (!loader) return;
 
       const logo = loader.querySelector(".pepsi-loader__logo");
-      const html = document.documentElement;
-      const body = document.body;
 
       // Lock page scroll while the loader is visible
-      const prevHtmlOverflow = html.style.overflow;
-      const prevBodyOverflow = body.style.overflow;
-      html.style.overflow = "hidden";
-      body.style.overflow = "hidden";
-      const unlockScroll = () => {
-        html.style.overflow = prevHtmlOverflow;
-        body.style.overflow = prevBodyOverflow;
-      };
+      const unlockScroll = lockScroll();
 
       let cancelled = false;
 
@@ -52,10 +69,15 @@ export default function PageLoader() {
         else window.addEventListener("load", () => resolve(), { once: true });
       }).then(() => document.fonts?.ready);
 
+      // Page content mounted (see the `ready` prop)
+      const contentReady = new Promise<void>((resolve) => {
+        markReadyRef.current = resolve;
+      });
+
       const timeout = new Promise<void>((resolve) => setTimeout(resolve, MAX_WAIT_MS));
 
       // 3) Hide only when BOTH the intro and the real page load are finished
-      Promise.all([introDone, Promise.race([pageLoaded, timeout])]).then(() => {
+      Promise.all([introDone, Promise.race([Promise.all([contentReady, pageLoaded]), timeout])]).then(() => {
         if (cancelled) return;
         gsap.to(loader, {
           opacity: 0,
@@ -75,6 +97,11 @@ export default function PageLoader() {
     },
     { scope: loaderRef }
   );
+
+  // Runs after the setup above, which is a layout effect.
+  useEffect(() => {
+    if (ready) markReadyRef.current?.();
+  }, [ready]);
 
   return (
     <div className="pepsi-loader" ref={loaderRef}>

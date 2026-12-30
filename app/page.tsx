@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 // import Header from "./components/header/Header";
 import { HomeCont2 } from "./components/home-contn2/HomeCont2";
 import HomeCont1 from "./components/home-contnt1/HomeCont1";
-import PageLoader from "./components/PageLoader";
+import { HomeContentReady } from "./components/HomeLoader";
 import PepsiHero from "./components/PepsiHero";
 import ProductListHome from "./components/pruduct-list/product-home-list";
 import SmoothScroll from "./components/SmoothScroll";
@@ -129,7 +129,7 @@ async function HomeContent() {
     return (
         <>
             <SmoothScroll />
-            <PageLoader />
+            <HomeContentReady />
 
             <main>
                 <PepsiHero

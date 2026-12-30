@@ -6,6 +6,7 @@ import HelveticaFont from "next/font/local";
 import { CartProvider } from "./context/CartContext";
 import GlobalContactPopup from "./components/GlobalContactPopup/GlobalContactPopup";
 import FloatingCart from "./components/FloatingCart";
+import HomeLoader from "./components/HomeLoader";
 import SiteLayout from "./components/SiteLayout";
 import Script from "next/script";
 
@@ -196,6 +197,9 @@ export default async function RootLayout({
                         title="Google Tag Manager"
                     />
                 </noscript>
+
+                {/* Before the header, so a direct homepage visit paints it first */}
+                <HomeLoader />
 
                 <CartProvider>
                     <SiteLayout generalSettings={generalSettings} menuItems={menuItems}>
