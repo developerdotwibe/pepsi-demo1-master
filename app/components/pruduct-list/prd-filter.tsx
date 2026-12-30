@@ -51,6 +51,21 @@ const DEFAULT_FILTERS: FilterValues = {
     sort: "",
 };
 
+export function decodeHtmlEntities(text: string): string {
+    if (!text) return text;
+    if (typeof document !== "undefined") {
+        const textarea = document.createElement("textarea");
+        textarea.innerHTML = text;
+        return textarea.value;
+    }
+    return text
+        .replace(/&amp;/g, "&")
+        .replace(/&#038;/g, "&")
+        .replace(/&#8211;/g, "–")
+        .replace(/&#8217;/g, "’")
+        .replace(/&quot;/g, '"');
+}
+
 export const SORT_OPTIONS = [
     { value: "", label: "Select" },
     { value: "price-desc", label: "Price High to Low" },
@@ -127,7 +142,7 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
                     setOptionLabels((previous) => ({
                         ...previous,
                         ...Object.fromEntries(
-                            [...brand, ...type, ...packaging].map((item) => [item.slug, item.name])
+                            [...brand, ...type, ...packaging].map((item) => [item.slug, decodeHtmlEntities(item.name)])
                         ),
                     }));
                     setOptionsLoaded(true);
@@ -136,7 +151,7 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
                         { value: "all", label: "All Brands" },
                         ...result.data.brand.map((item) => ({
                             value: item.slug,
-                            label: item.name,
+                            label: decodeHtmlEntities(item.name),
                         })),
                     ]);
 
@@ -144,7 +159,7 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
                         { value: "all", label: "All Types" },
                         ...result.data.type.map((item) => ({
                             value: item.slug,
-                            label: item.name,
+                            label: decodeHtmlEntities(item.name),
                         })),
                     ]);
 
@@ -152,7 +167,7 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
                         { value: "all", label: "All Serving Sizes" },
                         ...result.data.packaging.map((item) => ({
                             value: item.slug,
-                            label: item.name,
+                            label: decodeHtmlEntities(item.name),
                         })),
                     ]);
                 }

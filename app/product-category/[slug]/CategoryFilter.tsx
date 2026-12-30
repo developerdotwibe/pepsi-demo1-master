@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import AnimatedDropdown from "../../components/animatedDrop/AnimatedDropdown";
-import { SORT_OPTIONS } from "../../components/pruduct-list/prd-filter";
+import { decodeHtmlEntities, SORT_OPTIONS } from "../../components/pruduct-list/prd-filter";
 import type { CategoryFilterOptions, CategoryQuery } from "../../lib/category-api";
 import "../../components/pruduct-list/product-home.css";
 
@@ -48,7 +48,7 @@ export default function CategoryFilter({ values, options, onChange }: CategoryFi
             value: values.brand,
             options: [
                 { value: "", label: "All Brands" },
-                ...options.brand.map((item) => ({ value: item.slug, label: item.name })),
+                ...options.brand.map((item) => ({ value: item.slug, label: decodeHtmlEntities(item.name) })),
             ],
             select: (value: string) => onChange({ brand: value }),
         },
@@ -59,7 +59,7 @@ export default function CategoryFilter({ values, options, onChange }: CategoryFi
             value: values.packaging,
             options: [
                 { value: "", label: "All Serving Sizes" },
-                ...options.packaging.map((item) => ({ value: item.slug, label: item.name })),
+                ...options.packaging.map((item) => ({ value: item.slug, label: decodeHtmlEntities(item.name) })),
             ],
             select: (value: string) => onChange({ packaging: value }),
         },

@@ -68,8 +68,9 @@ export default function CustomSelect({
                 className="prd-filter-select"
                 aria-expanded={open}
                 aria-haspopup="listbox"
+                title={selected?.label || placeholder}
             >
-                <span className={selected ? "" : "text-gray-400"}>
+                <span className={selected ? "prd-filter-select-label" : "prd-filter-select-label text-gray-400"}>
                     {selected?.label || placeholder}
                 </span>
 

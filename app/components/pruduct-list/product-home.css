@@ -72,9 +72,17 @@
     display: flex;
     align-items: center;
     cursor: pointer;
+    padding-right: 44px;
     background: #1c1b1b url('/images/icons/drop-arrow.svg')no-repeat;
-    background-position: right 13px center;
+    background-position: right 16px center;
     background-size: 12px;
+}
+.product-list-wrapp .prd-filter button.prd-filter-select .prd-filter-select-label {
+    min-width: 0;
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 @keyframes dropListMove {
