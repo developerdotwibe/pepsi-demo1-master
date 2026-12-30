@@ -81,8 +81,10 @@ export default function PepsiHero({ bannerText }: PepsiHeroProps) {
 
     // Scroll-to-video smoothing. Increase slightly for more responsiveness;
     // decrease for a softer glide (too low can make the video feel delayed).
-    const DAMPING = 0.16;
-    // The full 19-second source video is used; duration is read from video metadata.
+    const DAMPING = 0.18;
+    const SEEK_THRESHOLD = 0.012;
+    const SETTLE_THRESHOLD = 0.008;
+    // The full source video is used; duration is read from video metadata.
     const HERO_SHOW_START = 0.78;
     const HERO_SHOW_END = 0.92;
 
@@ -153,6 +155,7 @@ export default function PepsiHero({ bannerText }: PepsiHeroProps) {
       const duration = Number.isFinite(video.duration) ? video.duration : 0;
       if (!duration || video.readyState < HTMLMediaElement.HAVE_METADATA) {
         isRunning = false;
+        lastFrameTime = 0;
         return;
       }
 
@@ -162,19 +165,11 @@ export default function PepsiHero({ bannerText }: PepsiHeroProps) {
       const factor = 1 - Math.pow(1 - DAMPING, Math.max(deltaFrames, 0.1));
       currentTime += (targetTime - currentTime) * factor;
 
-      if (Math.abs(targetTime - currentTime) < 0.015) {
+      if (Math.abs(targetTime - currentTime) < SETTLE_THRESHOLD) {
         currentTime = targetTime;
       }
 
-      // Avoid a busy animation loop while the browser decodes a seek.
-      // The seeked event resumes animation with the latest target.
-      if (video.seeking) {
-        isRunning = false;
-        lastFrameTime = 0;
-        return;
-      }
-
-      if (Math.abs(video.currentTime - currentTime) > 0.035) {
+      if (!video.seeking && Math.abs(video.currentTime - currentTime) > SEEK_THRESHOLD) {
         try {
           video.currentTime = currentTime;
         } catch {
@@ -182,11 +177,10 @@ export default function PepsiHero({ bannerText }: PepsiHeroProps) {
         }
       }
 
-      const stillEasing = Math.abs(targetTime - currentTime) >= 0.015;
+      const stillEasing = Math.abs(targetTime - currentTime) >= SETTLE_THRESHOLD;
+      const needsFinalSeek = Math.abs(video.currentTime - targetTime) > SEEK_THRESHOLD;
 
-      if (video.seeking) {
-        isRunning = false;
-      } else if (stillEasing) {
+      if (stillEasing || needsFinalSeek || video.seeking) {
         rafId = requestAnimationFrame(animate);
       } else {
         isRunning = false;
@@ -206,7 +200,7 @@ export default function PepsiHero({ bannerText }: PepsiHeroProps) {
       updateGeometry();
       updateScrollTarget();
       currentTime = targetTime;
-      if (!video.seeking && Math.abs(video.currentTime - currentTime) > 0.02) {
+      if (!video.seeking && Math.abs(video.currentTime - currentTime) > SEEK_THRESHOLD) {
         video.currentTime = currentTime;
       }
       startAnimation();
@@ -216,8 +210,8 @@ export default function PepsiHero({ bannerText }: PepsiHeroProps) {
       if (isDisposed) return;
       // A new scroll target may have arrived while the previous seek was decoding.
       if (
-        Math.abs(video.currentTime - targetTime) > 0.05 ||
-        Math.abs(currentTime - targetTime) > 0.015
+        Math.abs(video.currentTime - targetTime) > SEEK_THRESHOLD ||
+        Math.abs(currentTime - targetTime) >= SETTLE_THRESHOLD
       ) {
         startAnimation();
       }
