@@ -53,11 +53,12 @@ export const SORT_OPTIONS = [
 
 export default function PrdFilter({ values, onChange }: PrdFilterProps) {
     const router = useRouter();
-    // The applied search term and brand. The URL changes only after the debounce,
+    // The applied search term, brand and type. The URL changes only after the debounce,
     // and on Back/Forward, so typing does not trigger requests.
     const searchParams = useSearchParams();
     const searchTerm = searchParams.get("searchname")?.trim() ?? "";
     const appliedBrand = searchParams.get("brand") ?? "";
+    const appliedType = searchParams.get("category") ?? "";
     const [isNavigating, startNavigation] = useTransition();
 
     // Text typed but not yet searched. Null when no search is waiting, so URL
@@ -93,15 +94,17 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
     useEffect(() => { if (values) { setLocalValues(values); } }, [values]);
 
     useEffect(() => {
-        // Aborted when the term or brand changes, so an older response never wins.
+        // Aborted when the term, brand or type changes, so an older response never wins.
         const controller = new AbortController();
 
         const fetchFilterOptions = async () => {
             try {
-                // This endpoint takes only searchname and brand.
+                // This endpoint takes only searchname, brand and type (the shop
+                // URL and the products endpoint call the type "category").
                 const params = new URLSearchParams();
                 if (searchTerm) params.set("searchname", searchTerm);
                 if (appliedBrand && appliedBrand !== "all") params.set("brand", appliedBrand);
+                if (appliedType && appliedType !== "all") params.set("type", appliedType);
                 const query = params.toString();
 
                 const response = await fetch(
@@ -160,7 +163,7 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
         fetchFilterOptions();
 
         return () => controller.abort();
-    }, [searchTerm, appliedBrand]);
+    }, [searchTerm, appliedBrand, appliedType]);
 
     // A search can narrow the lists past an active filter. Keep that choice
     // listed, so the dropdown does not read "All" while it is still applied.
@@ -241,14 +244,15 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
     }, [pendingSearch]);
 
     const handleUpdate = (field: keyof FilterValues, val: string) => {
-        // Picking the brand that is already active changes nothing.
-        if (field === "brand" && val === currentValues.brand) return;
+        // Brand and type are primary filters: changing one clears all the others.
+        const isPrimary = field === "brand" || field === "type";
 
-        // Brand is the primary filter: changing it clears all the others.
-        const changes: Partial<FilterValues> =
-            field === "brand"
-                ? { search: "", brand: val, type: "all", size: "all", sort: "" }
-                : { [field]: val };
+        // Picking the brand or type that is already active changes nothing.
+        if (isPrimary && val === currentValues[field]) return;
+
+        const changes: Partial<FilterValues> = isPrimary
+            ? { search: "", brand: "all", type: "all", size: "all", sort: "", [field]: val }
+            : { [field]: val };
         const updatedValues = { ...currentValues, ...changes };
 
         if (onChange) {
