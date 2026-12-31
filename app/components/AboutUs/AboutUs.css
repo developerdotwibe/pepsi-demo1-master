@@ -235,7 +235,6 @@ padding: 20px 0 20px;
 }
 
 .about-description p a {
-    display: inline-block;
     color: #9FB0FF;
     transition: all .3s ease-in-out;
 }
@@ -244,7 +243,6 @@ padding: 20px 0 20px;
 }
 
 .about-note p a {
-    display: inline-block;
     color: #9FB0FF;
     transition: all .3s ease-in-out;
 }

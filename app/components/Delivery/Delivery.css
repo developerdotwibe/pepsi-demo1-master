@@ -133,7 +133,7 @@ p{
   flex: calc(33% - 5%);
     max-width: 33%;
 }
-.delivery-column p a{transition: all .3s ease-in-out;}
+.delivery-column p a{transition: all .3s ease-in-out;display: inline-block;}
 
 
 .delivery-column h3 {

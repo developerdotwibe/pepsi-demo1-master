@@ -305,6 +305,11 @@ align-items: flex-start;
         color: #000;
 }
 
+.cup-info li img {
+    position: relative;
+    top: 5px;
+}
+
 .cup-info li > svg {
   flex: 0 0 auto;
   margin-top: 2px;
