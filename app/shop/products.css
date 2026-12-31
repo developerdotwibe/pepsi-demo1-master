@@ -259,6 +259,7 @@ margin: 12px 0 24px;
     .products-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 20px;
+        margin-top: 0;
     }
     .product-card-info h3 {
         font-size: 22px;
@@ -273,7 +274,7 @@ margin: 12px 0 24px;
         padding-inline: 16px;
     }
     .products-page-main {
-        padding: 40px 0 104px;
+        padding: 40px 0 64px;
     }
     .products-page-main h2,
     .products-category-list .products-category-section h2 {
