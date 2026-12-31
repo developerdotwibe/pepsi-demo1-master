@@ -28,11 +28,11 @@ header .main-header {
 }
 
 header .main-header .head-logo {
-    width: 90px;
+    width: 110px;
 }
 header .main-header .head-logo img {
     width: 100%;
-    height: 90px;
+    height: 110px;
 }
 
 .main-header .social-icons.mob {
