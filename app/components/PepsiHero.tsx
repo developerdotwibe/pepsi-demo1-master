@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
-// Screens at or below this width autoplay the video instead of scrubbing it with scroll
-const MOBILE_QUERY = "(max-width: 767px)";
+// Screens at or below this width (phones and tablets) autoplay the video instead of scrubbing it with scroll
+const MOBILE_QUERY = "(max-width: 991px)";
 
 type Mode = "pending" | "mobile" | "desktop";
 

@@ -1030,7 +1030,7 @@ html.lenis, html.lenis body {
 }
 
 @media (max-width: 991px) {
-  .pepsi-scroll-section,
+  /* .pepsi-scroll-section,
   .pepsi-scroll-section.is-mobile {
     height: auto;
     min-height: 560px;
@@ -1069,7 +1069,7 @@ html.lenis, html.lenis body {
     transform: none;
     width: 100%;
     z-index: 2;
-  }
+  } */
   .pepsi-hero-content {
     position: static;
     transform: none;
@@ -1083,7 +1083,17 @@ html.lenis, html.lenis body {
     line-height: 1.05;
     overflow-wrap: anywhere;
   }
+
+  .pepsi-scroll-section {
+    height: 50svh;
+  }
+  .pepsi-sticky-hero {
+    height: inherit;
+  }
+
 }
+
+
 
 @media (max-width: 640px) {
   .pepsi-scroll-section,

@@ -127,10 +127,9 @@ footer .nav-items ul:has(img) {
 
 @media (min-width: 700px) and (max-width: 991px) {
     footer > .container {
-        display: grid;
-        grid-template-columns: 96px repeat(3, minmax(0, 1fr));
-        column-gap: 24px;
         align-items: start;
+        column-gap: 24px;
+        display: flex;
     }
 
     footer .foot-logo {
@@ -142,7 +141,7 @@ footer .nav-items ul:has(img) {
     }
 
     footer .nav-items {
-        display: contents;
+        display: flex;
     }
 
     footer .nav-items .nav-item-col1 {
