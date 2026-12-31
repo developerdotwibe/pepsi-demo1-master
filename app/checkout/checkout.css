@@ -1001,6 +1001,7 @@
   text-decoration: underline;
   text-underline-offset: 2px;
   transition: color 0.2s ease;
+  display: inline-block;
 }
 
 .checkout-page .checkout-terms a:hover {

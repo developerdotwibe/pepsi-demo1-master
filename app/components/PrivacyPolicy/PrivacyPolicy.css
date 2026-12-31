@@ -418,7 +418,7 @@
 
 @media (max-width: 767px) {
   .privacy-top {
-    padding: 44px 0 calc(104px + env(safe-area-inset-bottom, 0px));
+    padding: 44px 0 calc(60px + env(safe-area-inset-bottom, 0px));
   }
 
   .delivery-breadcrumb {
@@ -475,6 +475,17 @@
   .privacy-page .legal-rich-text ol {
     padding-left: 20px;
   }
+  .privacy-section-content figure {
+    padding-inline: 0;
+    width: 100%;
+    margin-inline: 0;
+}
+.privacy-section-content figure:has(table) {
+    overflow-y: auto;
+}
+.privacy-section-content figure table {
+    min-width: 500px;
+}
 }
 
 @media (max-width: 575px) {
