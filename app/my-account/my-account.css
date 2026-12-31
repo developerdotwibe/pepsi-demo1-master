@@ -208,6 +208,7 @@
   text-decoration: underline;
   text-underline-offset: 2px;
   transition: color 0.2s ease;
+  display:inline-block;
 }
 
 .my-account-page .register-privacy-notice a:hover {
