@@ -322,6 +322,30 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
         </button>
     );
 
+type FilterKey = "brand" | "type" | "size" | "sort";
+
+// Radio list where clicking the selected option again clears it (toggle), and the selected row gets `active`.
+const renderOptions = (key: FilterKey, options: { value: string; label: string }[]) => (
+    <div className="filter-options-list">
+        {options.map((option) => {
+            const isActive = currentValues[key] === option.value;
+            return (
+                <label key={option.value} className={`filter-option${isActive ? " active" : ""}`}>
+                    <input
+                        type="radio"
+                        name={key}
+                        checked={isActive}
+                        onChange={() => handleUpdate(key, option.value)}            // select a new option
+                        onClick={() => { if (isActive) handleUpdate(key, ""); }}      // click the selected one again: clear it
+                    />
+                    <span>{option.label}</span>
+                </label>
+            );
+        })}
+    </div>
+);
+
+
     const [showFilters, setShowFilters] = useState(false);
     const [activeFilter, setActiveFilter] = useState("brand");
 
@@ -421,19 +445,20 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
                 {/* Filter Button */}
                 <div className="filter-main-wrapper">
                     <button
-                        className="filter-main-btn"
+                        type="button"
+                        className={`filter-main-btn${showFilters ? " active" : ""}`}
                         onClick={() => setShowFilters(prev => !prev)}
                         aria-expanded={showFilters}
-                    >   <Image
-                                src="/images/icons/filter-icon.svg"
-                                alt="Search Icon"
-                                width={19}
-                                height={19}
-                                sizes="(max-width: 768px) 80vw, 25vw"
-                                style={{ objectFit: "contain" }}
-                            />
+                    >
+                        <Image
+                            src="/images/icons/filter-icon.svg"
+                            alt=""
+                            width={19}
+                            height={19}
+                            style={{ objectFit: "contain" }}
+                        />
                         <span>Filter</span>
-                        <span>{showFilters ? "−" : "+"}</span>
+                        <span aria-hidden="true">{showFilters ? "−" : "+"}</span>
                     </button>
 
                     {/* Tab Panel */}
@@ -444,35 +469,21 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
 
                             {/* Left Side - Tabs */}
                             <div className="filter-tab-buttons">
-
-                                <button
-                                    className={activeFilter === "brand" ? "active" : ""}
-                                    onClick={() => setActiveFilter("brand")}
-                                >
-                                    Brand
-                                </button>
-
-                                <button
-                                    className={activeFilter === "type" ? "active" : ""}
-                                    onClick={() => setActiveFilter("type")}
-                                >
-                                    Type
-                                </button>
-
-                                <button
-                                    className={activeFilter === "size" ? "active" : ""}
-                                    onClick={() => setActiveFilter("size")}
-                                >
-                                    Serving Size
-                                </button>
-
-                                <button
-                                    className={activeFilter === "sort" ? "active" : ""}
-                                    onClick={() => setActiveFilter("sort")}
-                                >
-                                    Sort By
-                                </button>
-
+                                {([
+                                    ["brand", "Brand"],
+                                    ["type", "Type"],
+                                    ["size", "Serving Size"],
+                                    ["sort", "Sort By"],
+                                ] as const).map(([key, label]) => (
+                                    <button
+                                        key={key}
+                                        type="button"
+                                        className={`${activeFilter === key ? "active" : ""}${currentValues[key] ? " has-value" : ""}`}
+                                        onClick={() => setActiveFilter(key)}
+                                    >
+                                        {label}
+                                    </button>
+                                ))}
                             </div>
 
                             {/* Right Side - Tab Content */}
@@ -481,76 +492,28 @@ export default function PrdFilter({ values, onChange }: PrdFilterProps) {
                                 {activeFilter === "brand" && (
                                     <div>
                                         <h4>Brand</h4>
-                                        <div className="filter-options-list">
-                                            {shownBrandOptions.map((option) => (
-                                                <label key={option.value} className="filter-option">
-                                                    <input
-                                                        type="radio"
-                                                        name="brand"
-                                                        checked={currentValues.brand === option.value}
-                                                        onChange={() => handleUpdate("brand", option.value)}
-                                                    />
-                                                    <span>{option.label}</span>
-                                                </label>
-                                            ))}
-                                        </div>
+                                        {renderOptions("brand", shownBrandOptions)}
                                     </div>
                                 )}
 
                                 {activeFilter === "type" && (
                                     <div>
                                         <h4>Type</h4>
-                                        <div className="filter-options-list">
-                                            {shownTypeOptions.map((option) => (
-                                                <label key={option.value} className="filter-option">
-                                                    <input
-                                                        type="radio"
-                                                        name="type"
-                                                        checked={currentValues.type === option.value}
-                                                        onChange={() => handleUpdate("type", option.value)}
-                                                    />
-                                                    <span>{option.label}</span>
-                                                </label>
-                                            ))}
-                                        </div>
+                                        {renderOptions("type", shownTypeOptions)}
                                     </div>
                                 )}
 
                                 {activeFilter === "size" && (
                                     <div>
                                         <h4>Serving Size</h4>
-                                        <div className="filter-options-list">
-                                            {shownSizeOptions.map((option) => (
-                                                <label key={option.value} className="filter-option">
-                                                    <input
-                                                        type="radio"
-                                                        name="size"
-                                                        checked={currentValues.size === option.value}
-                                                        onChange={() => handleUpdate("size", option.value)}
-                                                    />
-                                                    <span>{option.label}</span>
-                                                </label>
-                                            ))}
-                                        </div>
+                                        {renderOptions("size", shownSizeOptions)}
                                     </div>
                                 )}
 
                                 {activeFilter === "sort" && (
                                     <div>
                                         <h4>Sort By</h4>
-                                        <div className="filter-options-list">
-                                            {SORT_OPTIONS.map((option) => (
-                                                <label key={option.value} className="filter-option">
-                                                    <input
-                                                        type="radio"
-                                                        name="sort"
-                                                        checked={currentValues.sort === option.value}
-                                                        onChange={() => handleUpdate("sort", option.value)}
-                                                    />
-                                                    <span>{option.label}</span>
-                                                </label>
-                                            ))}
-                                        </div>
+                                        {renderOptions("sort", SORT_OPTIONS)}
                                     </div>
                                 )}
 

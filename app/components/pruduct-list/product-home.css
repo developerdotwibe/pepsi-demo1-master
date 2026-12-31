@@ -266,7 +266,8 @@
     border-radius: 6px;
     transition: all 0.3s ease-in;
 }
-.product-list-wrapp .prd-filter-row .filter-main-wrapper .filter-tab-panel .filter-tab-content .filter-options-list .filter-option:hover:before{
+.product-list-wrapp .prd-filter-row .filter-main-wrapper .filter-tab-panel .filter-tab-content .filter-options-list .filter-option:hover:before,
+.product-list-wrapp .prd-filter-row .filter-main-wrapper .filter-tab-panel .filter-tab-content .filter-options-list .filter-option.active:before{
     width: 100%;
 }
 .product-list-wrapp .prd-filter-row .filter-main-wrapper .filter-tab-panel .filter-tab-content {
